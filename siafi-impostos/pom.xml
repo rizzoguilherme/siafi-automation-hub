@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>br.tesouraria.siafi</groupId>
+    <artifactId>siafi-automation-hub</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>siafi-impostos</artifactId>
+  <packaging>jar</packaging>
+
+  <dependencies>
+    <dependency>
+      <groupId>br.tesouraria.siafi</groupId>
+      <artifactId>siafi-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>br.tesouraria.siafi</groupId>
+      <artifactId>siafi-core</artifactId>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <!-- Planilha de impostos (.xlsx) -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>5.5.1</version>
+    </dependency>
+    <!-- PDF da guia DARF -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>3.0.8</version>
+    </dependency>
+  </dependencies>
+
+  <profiles>
+    <!--
+      Diagnóstico do PDF da guia (docs/TESTES-PENDENTES.md, cartão 4). O exec fica desligado no pom raiz; ele só
+      liga neste módulo quando a linha de comando pede esta classe, para não atrapalhar o exec:java do app.
+    -->
+    <profile>
+      <id>diagnostico-guia</id>
+      <activation>
+        <property>
+          <name>exec.mainClass</name>
+          <value>br.tesouraria.siafi.impostos.darf.DiagnosticoGuia</value>
+        </property>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <configuration>
+              <skip>false</skip>
+              <mainClass>br.tesouraria.siafi.impostos.darf.DiagnosticoGuia</mainClass>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

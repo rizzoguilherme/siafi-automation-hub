@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Siafi Automation Hub: um S formado por duas setas (dourada indo, safira voltando), paleta Grafite e safira. -->
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22355c"/>
+      <stop offset="1" stop-color="#1b2a4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fundo)"/>
+  <path d="M44 18H26a8 8 0 0 0 0 16h12" fill="none" stroke="#d9b84a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M20 46h18a8 8 0 0 0 0-16H26" fill="none" stroke="#6ea8ff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M41 12l7 6-7 6" fill="none" stroke="#d9b84a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 40l-7 6 7 6" fill="none" stroke="#6ea8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

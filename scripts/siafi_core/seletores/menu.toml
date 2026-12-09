@@ -1,0 +1,6 @@
+# Menu superior do SIAFI e mensagens. Ids reais; mesmos do seletores.properties do app Java.
+menu_comando = '[id="frmMenu:acessoRapido"]'
+menu_botao_ir = '[id="frmMenu:botaoAcessoRapidoVerificaTipoTransacao"]'
+
+# Mensagem de erro ou aviso do SIAFI (só existe quando há mensagem)
+mensagem_siafi = '[id="mensagens"] .rich-messages-label'

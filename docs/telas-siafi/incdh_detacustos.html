@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Incluir Documento Hábil - INCDH (Detacustos, dados fictícios)</title></head>
+<body>
+<!-- Tela salva e reduzida do SIAFI: aba Detacustos com a linha copiada da origem, em edição. Dados trocados por fictícios
+     (UG Emitente 999001 de uma secundária, Beneficiada 999002 da principal, centro de custo S000123S, SIORG 000999). Só o que a ferramenta lê ou clica; o resto da página foi removido. -->
+<form id="form_manterDocumentoHabil">
+  <div class="unit unitData"><span id="form_manterDocumentoHabil:ugEmitente_output" class="">999001</span></div>
+  <input class="button btn-aba-dh" id="form_manterDocumentoHabil:abaPrincipalComOrcamentoId" value="Principal Com Orçamento" type="button">
+  <input class="button btn-aba-dh btn-aba-dh-selecionada" id="form_manterDocumentoHabil:abaDetacustos" value="Detacustos" disabled="disabled" type="button">
+  <aba-centro-custo>
+    <p-header>
+      <div class="grid-header-totalizador"><div><label>Centro de Custo a informar:</label></div><div class="campo-valor"> 240,00 </div></div>
+      <div class="grid-header-totalizador"><div><label>Centro de Custo informado:</label></div><div class="campo-valor"> 0,00 </div></div>
+    </p-header>
+    <button type="button" label="Informar por Centro de Custo" class="ui-button-secondary"><span class="ui-button-text">Informar por Centro de Custo</span></button>
+    <cpr-item-centro-custo>
+      <input formcontrolname="codigoCentroCusto" maxlength="11" aria-label="Código do Centro de Custo" value="S000123S">
+      <input formcontrolname="unidadeSiorg" maxlength="6" aria-label="Código Unidade SIORG" value="000999">
+      <input formcontrolname="codigoUgBeneficiada" maxlength="6" aria-label="Código da UG Beneficiada" value="999002">
+      <input formcontrolname="valor" maxlength="22" aria-label="Valor do custo" value="240,00">
+      <button type="button" icon="pi pi-check" aria-label="Confirmar" class="icon-button"><span class="ui-button-text">ui-btn</span></button>
+      <button type="button" icon="pi pi-times" aria-label="Descartar" class="icon-button"><span class="ui-button-text">ui-btn</span></button>
+    </cpr-item-centro-custo>
+    <div class="footer"><button type="button" label="Incluir Detalhamento" class="ui-button-secondary"><span class="ui-button-text">Incluir Detalhamento</span></button></div>
+  </aba-centro-custo>
+</form>
+</body>
+</html>

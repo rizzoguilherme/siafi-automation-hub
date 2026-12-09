@@ -1,0 +1,674 @@
+/*
+ * Tema da interface. Toda cor é uma cor nomeada (-cor-...) definida em .root: o tema claro usa as cores das telas do
+ * SIAFI (docs/telas-siafi) e o escuro (.root.escuro, paleta Grafite e safira) só troca os valores. O dourado aparece
+ * só no destaque. Os -fx-base e afins acertam os controles padrão do JavaFX (caixas, barras de rolagem, listas).
+ */
+.root {
+    /* Cores do SIAFI (Tokens.java) */
+    -marinho-profundo: #002b4a;
+    -marinho: #14344f;
+    -aco: #3d6689;
+    -petroleo: #529cad;
+    -petroleo-claro: #6badbd;
+    -dourado: #e5c64f;
+    -dourado-claro: #f0e68c;
+    -papel: #f3f6f9;
+    -ok: #006400;
+    -parou: #8b0000;
+
+    /* Tema claro */
+    -cor-fundo: -papel;
+    -cor-cartao: white;
+    -cor-quadro: #f3f6f9;
+    -cor-campo: white;
+    -cor-linha: #d5dfe7;
+    -cor-texto: -marinho;
+    -cor-texto-suave: -aco;
+    -cor-texto-claro: white;
+    -cor-texto-no-destaque: -marinho;
+    -cor-texto-no-semaforo: white;
+    -cor-destaque: -dourado;
+    -cor-aco: -aco;
+    -cor-borda-campo: -aco;
+    -cor-texto-exemplo: #8295a8;
+    -cor-foco: -marinho;
+    -cor-cabecalho-1: -marinho-profundo;
+    -cor-cabecalho-2: -aco;
+    -cor-botao-cabecalho: rgba(255, 255, 255, 0.18);
+    -cor-trilho-1: -petroleo;
+    -cor-trilho-2: -petroleo-claro;
+    -cor-ok: -ok;
+    -cor-parou: -parou;
+    -cor-fundo-ok: #e3f1e3;
+    -cor-fundo-aviso: #fff3bf;
+    -cor-fundo-aviso-forte: -dourado-claro;
+    -cor-fundo-aviso-cartao: #fff8d6;
+    -cor-fundo-neutro: #e8eef3;
+    -cor-fundo-parou: #f8e3e3;
+    -cor-veu: rgba(0, 43, 74, 0.55);
+    -cor-recomendado: #8a5a00;
+    -cor-dica: -marinho;
+    -cor-texto-dica: white;
+
+    -fx-font-family: "Public Sans", "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: -cor-texto;
+}
+
+/* Tema escuro: Grafite e safira (preto claro, azul safira e dourado), escolhido pelo usuário em 17/10/2026. */
+.root.escuro {
+    -cor-fundo: #16171a;
+    -cor-cartao: #1f2125;
+    -cor-quadro: #1b1d21;
+    -cor-campo: #2a2d33;
+    -cor-linha: #363a42;
+    -cor-texto: #ececee;
+    -cor-texto-suave: #a4a9b3;
+    -cor-texto-claro: white;
+    -cor-texto-no-destaque: #16171a;
+    -cor-texto-no-semaforo: #16171a;
+    -cor-destaque: #d9b84a;
+    -cor-aco: #2c5aa0;
+    -cor-borda-campo: #4a505a;
+    -cor-texto-exemplo: #80868f;
+    -cor-foco: #6ea8ff;
+    -cor-cabecalho-1: #1b2a4a;
+    -cor-cabecalho-2: #2c5aa0;
+    -cor-botao-cabecalho: rgba(255, 255, 255, 0.14);
+    -cor-trilho-1: #2c5aa0;
+    -cor-trilho-2: #6ea8ff;
+    -cor-ok: #72c48e;
+    -cor-parou: #f08c8c;
+    -cor-fundo-ok: #1d2e24;
+    -cor-fundo-aviso: #36301d;
+    -cor-fundo-aviso-forte: #4a3f1c;
+    -cor-fundo-aviso-cartao: #2c2819;
+    -cor-fundo-neutro: #232a36;
+    -cor-fundo-parou: #3a2224;
+    -cor-veu: rgba(0, 0, 0, 0.6);
+    -cor-recomendado: #e0b25a;
+    -cor-dica: #2a2d33;
+    -cor-texto-dica: #ececee;
+
+    /* Controles padrão do JavaFX (modena) */
+    -fx-base: #2a2d33;
+    -fx-background: #16171a;
+    -fx-control-inner-background: #2a2d33;
+    -fx-control-inner-background-alt: #25282d;
+    -fx-accent: #2c5aa0;
+    -fx-focus-color: #6ea8ff;
+    -fx-faint-focus-color: rgba(110, 168, 255, 0.25);
+    -fx-default-button: #2c5aa0;
+}
+
+.janela {
+    -fx-background-color: -cor-fundo;
+}
+
+.cabecalho {
+    -fx-background-color: linear-gradient(to right, -cor-cabecalho-1, -cor-cabecalho-2);
+    -fx-padding: 16 24 16 24;
+}
+
+.cabecalho .label {
+    -fx-text-fill: -cor-texto-claro;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.cartao {
+    -fx-background-color: -cor-cartao;
+    -fx-background-radius: 6;
+    -fx-border-color: -cor-linha;
+    -fx-border-radius: 6;
+    -fx-padding: 20;
+}
+
+.botao-principal {
+    -fx-background-color: -cor-destaque;
+    -fx-text-fill: -cor-texto-no-destaque;
+    -fx-font-weight: bold;
+    -fx-background-radius: 4;
+    -fx-padding: 8 20 8 20;
+    -fx-cursor: hand;
+}
+
+.botao-principal:disabled {
+    -fx-background-color: -cor-linha;
+    -fx-text-fill: -cor-texto-suave;
+}
+
+.botao-secundario {
+    -fx-background-color: -cor-aco;
+    -fx-text-fill: -cor-texto-claro;
+    -fx-background-radius: 4;
+    -fx-padding: 8 20 8 20;
+    -fx-cursor: hand;
+}
+
+.botao-secundario:disabled {
+    -fx-background-color: -cor-linha;
+    -fx-text-fill: -cor-texto-suave;
+}
+
+.trilho-preenchido {
+    -fx-background-color: linear-gradient(to right, -cor-trilho-1, -cor-trilho-2);
+    -fx-background-radius: 3;
+}
+
+.estado-ok { -fx-text-fill: -cor-ok; }
+.estado-aviso { -fx-text-fill: -cor-texto; -fx-background-color: -cor-fundo-aviso-forte; }
+.estado-parou { -fx-text-fill: -cor-parou; }
+
+.texto-parada {
+    -fx-text-fill: -cor-parou;
+    -fx-wrap-text: true;
+}
+
+/* Menu inicial */
+.inicio {
+    -fx-background-color: -cor-fundo;
+}
+
+.pergunta-inicio {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.cartao-menu {
+    -fx-background-radius: 8;
+    -fx-padding: 24;
+    -fx-cursor: hand;
+}
+
+.cartao-menu .titulo-cartao {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.cartao-menu-ativo {
+    -fx-background-color: linear-gradient(to bottom right, -cor-cabecalho-1, -cor-cabecalho-2);
+}
+
+.cartao-menu-ativo .titulo-cartao {
+    -fx-text-fill: -cor-texto-claro;
+}
+
+.cartao-menu-ativo .descricao-cartao {
+    -fx-text-fill: -cor-texto-claro;
+    -fx-font-size: 14px;
+}
+
+.cartao-menu-inativo,
+.cartao-menu-inativo:disabled {
+    -fx-background-color: -cor-cartao;
+    -fx-border-color: -cor-linha;
+    -fx-border-radius: 8;
+    -fx-cursor: default;
+    -fx-opacity: 1;
+}
+
+.cartao-menu-inativo .label,
+.cartao-menu-inativo:disabled .label {
+    -fx-opacity: 1;
+}
+
+.cartao-menu-inativo .titulo-cartao {
+    -fx-text-fill: -cor-texto;
+}
+
+.cartao-menu-inativo .descricao-cartao {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-font-size: 14px;
+}
+
+/* Ícone de traço no canto do cartão do menu */
+.icone-cartao {
+    -fx-fill: transparent;
+    -fx-stroke: -cor-texto-suave;
+    -fx-stroke-width: 1.6;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.cartao-menu-ativo .icone-cartao {
+    -fx-stroke: -cor-destaque;
+}
+
+/* Lembrete fixo embaixo dos cartões */
+.nota-inicio {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-font-size: 13px;
+}
+
+/* Cartão que abre algo, sem ser o destaque do menu: fundo branco como o "em breve", mas clicável. */
+.cartao-menu-neutro {
+    -fx-background-color: -cor-cartao;
+    -fx-border-color: -cor-linha;
+    -fx-border-radius: 8;
+}
+
+.cartao-menu-neutro .titulo-cartao {
+    -fx-text-fill: -cor-texto;
+}
+
+.cartao-menu-neutro .descricao-cartao {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-font-size: 14px;
+}
+
+.selo-abrir {
+    -fx-background-color: -cor-destaque;
+    -fx-text-fill: -cor-texto-no-destaque;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 4;
+    -fx-padding: 4 14 4 14;
+}
+
+.selo-em-breve {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-radius: 4;
+    -fx-padding: 3 12 3 12;
+}
+
+/* Trilho das etapas */
+.trilho {
+    -fx-padding: 4 0 0 0;
+}
+
+.trilho-vazio {
+    -fx-background-color: -cor-linha;
+    -fx-background-radius: 3;
+}
+
+.trilho-preenchido.estado-parou {
+    -fx-background-color: -cor-parou;
+}
+
+.passo .bolha {
+    -fx-background-color: -cor-cartao;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-width: 2;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-text-fill: -cor-texto-suave;
+    -fx-font-weight: bold;
+}
+
+.passo .nome-passo {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-font-size: 14px;
+}
+
+.passo.feito .bolha {
+    -fx-background-color: -cor-aco;
+    -fx-text-fill: -cor-texto-claro;
+}
+
+.passo.ativo .bolha {
+    -fx-background-color: -cor-destaque;
+    -fx-border-color: -cor-destaque;
+    -fx-text-fill: -cor-texto-no-destaque;
+}
+
+.passo.ativo .nome-passo {
+    -fx-text-fill: -cor-texto;
+    -fx-font-weight: bold;
+}
+
+.trilho.parou .passo.ativo .bolha {
+    -fx-background-color: -cor-parou;
+    -fx-border-color: -cor-parou;
+    -fx-text-fill: -cor-texto-no-semaforo;
+}
+
+.trilho.parou .passo.ativo .nome-passo {
+    -fx-text-fill: -cor-parou;
+}
+
+/* Formulários */
+.aviso-aba {
+    -fx-background-color: -cor-fundo-aviso-forte;
+    -fx-text-fill: -cor-texto;
+    -fx-font-weight: bold;
+    -fx-padding: 12;
+    -fx-background-radius: 4;
+}
+
+.rotulo-campo {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-font-size: 12px;
+}
+
+.text-field {
+    -fx-background-color: -cor-campo;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 6 8 6 8;
+}
+
+.text-field,
+.text-area {
+    -fx-prompt-text-fill: -cor-texto-exemplo;
+}
+
+.text-field:focused {
+    -fx-border-color: -cor-foco;
+    -fx-border-width: 2;
+}
+
+/* Tabelas */
+.table-view {
+    -fx-border-color: -cor-borda-campo;
+    -fx-background-color: -cor-cartao;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: -cor-aco;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -cor-texto-claro;
+    -fx-font-weight: bold;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: -cor-texto;
+}
+
+/* A linha escolhida fica azul-aço com ou sem foco (sem foco, o padrão do JavaFX é cinza-claro com texto branco). */
+.table-row-cell:selected,
+.table-row-cell:selected:focused,
+.table-view:focused .table-row-cell:selected {
+    -fx-background-color: -cor-aco;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -cor-texto-claro;
+}
+
+/* Painel de pergunta por cima da janela */
+.painel-aviso {
+    -fx-background-color: -cor-veu;
+}
+
+.titulo-aviso {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.text-area {
+    -fx-background-color: -cor-campo;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+/* Etapa Preencher */
+.linha-tela {
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 4;
+}
+
+.linha-tela .ponto {
+    -fx-background-color: -cor-linha;
+    -fx-background-radius: 7;
+}
+
+.linha-tela .status-tela {
+    -fx-text-fill: -cor-texto-suave;
+}
+
+.linha-tela.estado-ok .ponto { -fx-background-color: -cor-ok; }
+.linha-tela.estado-ok .status-tela { -fx-text-fill: -cor-ok; -fx-font-weight: bold; }
+.linha-tela.estado-aviso { -fx-background-color: -cor-fundo-aviso-forte; }
+.linha-tela.estado-aviso .ponto { -fx-background-color: -cor-texto; }
+.linha-tela.estado-aviso .status-tela { -fx-text-fill: -cor-texto; -fx-font-weight: bold; }
+.linha-tela.estado-parou .ponto { -fx-background-color: -cor-parou; }
+.linha-tela.estado-parou .status-tela { -fx-text-fill: -cor-parou; -fx-font-weight: bold; }
+
+.detalhes {
+    -fx-font-family: "Consolas", "Menlo", monospace;
+    -fx-font-size: 12px;
+}
+
+/* Rolagem sem moldura */
+.rolagem,
+.rolagem > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Opção de reduzir animações, no cabeçalho */
+.cabecalho .check-box {
+    -fx-text-fill: -cor-texto-claro;
+    -fx-font-size: 12px;
+}
+
+.cabecalho .check-box .box {
+    -fx-background-color: -cor-campo;
+}
+
+/* Faixa de parada acima do conteúdo das etapas 1 a 3 */
+.faixa-parada {
+    -fx-background-color: -cor-cartao;
+    -fx-border-color: -cor-parou;
+    -fx-border-width: 0 0 0 4;
+    -fx-padding: 10 12 10 12;
+}
+
+/* Botão do cabeçalho (voltar ao menu) */
+.botao-cabecalho {
+    -fx-background-color: -cor-botao-cabecalho;
+    -fx-text-fill: -cor-texto-claro;
+    -fx-background-radius: 4;
+    -fx-padding: 4 14 4 14;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.botao-cabecalho:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Faixas de situação (Conferir e Preencher): uma frase grande que dá o resultado sem ler o resto */
+.faixa {
+    -fx-padding: 12 16 12 16;
+    -fx-background-radius: 6;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.faixa-ok { -fx-background-color: -cor-fundo-ok; -fx-text-fill: -cor-ok; }
+.faixa-aviso { -fx-background-color: -cor-fundo-aviso; -fx-text-fill: -cor-texto; }
+.faixa-neutra { -fx-background-color: -cor-fundo-neutro; -fx-text-fill: -cor-texto-suave; }
+.faixa-parou { -fx-background-color: -cor-fundo-parou; -fx-text-fill: -cor-parou; }
+
+/* Selos pequenos: OK, AVISO, INFO (sem depender de símbolos que a fonte pode não ter) */
+.selo {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 10;
+}
+
+.selo-ok { -fx-background-color: -cor-ok; -fx-text-fill: -cor-texto-no-semaforo; }
+.selo-aviso { -fx-background-color: -cor-destaque; -fx-text-fill: -cor-texto-no-destaque; }
+.selo-info { -fx-background-color: -cor-linha; -fx-text-fill: -cor-texto-suave; }
+
+/* Cartão de um aviso do resumo */
+.cartao-aviso {
+    -fx-background-color: -cor-fundo-aviso-cartao;
+    -fx-border-color: -cor-destaque;
+    -fx-border-width: 0 0 0 5;
+    -fx-background-radius: 4;
+    -fx-padding: 12 14 12 14;
+}
+
+.titulo-aviso-cartao {
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+    -fx-font-size: 14px;
+}
+
+/* Blocos de informação */
+.quadro {
+    -fx-background-color: -cor-quadro;
+    -fx-background-radius: 6;
+    -fx-padding: 14 16 14 16;
+}
+
+.secao-titulo {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cor-texto;
+}
+
+.valor-dado { -fx-text-fill: -cor-texto; -fx-font-weight: bold; }
+.valor-info { -fx-text-fill: -cor-texto-suave; }
+.campo-item { -fx-text-fill: -cor-texto-suave; }
+.nome-tela { -fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: -cor-texto; }
+
+/* Um cartão por tela do incdh */
+.quadro-tela {
+    -fx-border-color: -cor-linha;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-background-color: -cor-cartao;
+}
+
+.linha-tela { -fx-cursor: hand; }
+
+.corpo-tela { -fx-padding: 6 12 12 12; }
+
+.item-conferido {
+    -fx-padding: 5 8 5 8;
+    -fx-background-radius: 4;
+}
+
+.item-aviso { -fx-background-color: -cor-fundo-aviso; }
+
+/* Dica da DH de origem: informação com botão, em azul claro (diferente do aviso amarelo) */
+.dica-origem {
+    -fx-background-color: -cor-fundo-neutro;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-width: 0 0 0 5;
+    -fx-background-radius: 4;
+    -fx-padding: 10 14 10 14;
+}
+
+/* Impostos: o que cada cartão faz e o que é com o usuário, logo abaixo do título */
+.dica-cartao {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-background-color: -cor-fundo-neutro;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-width: 0 0 0 4;
+    -fx-background-radius: 4;
+    -fx-padding: 8 12 8 12;
+    -fx-max-width: infinity;
+}
+
+/* Lista de DHs lançadas: célula do credor da NE quando o CNPJ do pedido não é o do favorecido da NE */
+.celula-diferente {
+    -fx-background-color: -cor-fundo-aviso;
+    -fx-text-fill: -cor-texto;
+    -fx-font-weight: bold;
+}
+
+/* A célula destacada mantém o texto escuro mesmo com a linha selecionada */
+.table-row-cell:selected .table-cell.celula-diferente {
+    -fx-text-fill: -cor-texto;
+}
+
+/* Seletor da unidade (Matriz / Secundária) no topo da tela Impostos: dois botões colados, o escolhido preenchido */
+.seletor-unidade {
+    -fx-background-color: -cor-cartao;
+    -fx-border-color: -cor-borda-campo;
+    -fx-text-fill: -cor-texto;
+    -fx-padding: 7 22 7 22;
+    -fx-cursor: hand;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+}
+
+.seletor-unidade:first-child { -fx-background-radius: 4 0 0 4; -fx-border-radius: 4 0 0 4; }
+.seletor-unidade:last-child { -fx-background-radius: 0 4 4 0; -fx-border-radius: 0 4 4 0; }
+
+.seletor-unidade:selected {
+    -fx-background-color: -cor-aco;
+    -fx-border-color: -cor-aco;
+    -fx-text-fill: -cor-texto-claro;
+    -fx-font-weight: bold;
+}
+
+/* Barra de progresso (Impostos): mesmas cores do trilho das etapas */
+.progress-bar > .track {
+    -fx-background-color: -cor-linha;
+    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(to right, -cor-trilho-1, -cor-trilho-2);
+    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+    -fx-padding: 4;
+}
+
+/* Setas de voltar e avançar do cabeçalho */
+.botao-seta {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12 2 12;
+    -fx-min-height: 30;
+}
+
+/* Passos dos cartões de Impostos (PainelPassos) e as caixas de marcar do cartão 3, com o mesmo visual. Sem animação. */
+.painel-passos { -fx-padding: 4 0 4 0; }
+
+.passo-linha {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-padding: 3 8 3 8;
+    -fx-background-radius: 4;
+}
+
+.passo-ok { -fx-text-fill: -cor-ok; }
+.passo-feitos { -fx-cursor: hand; -fx-underline: true; }
+.passo-curso { -fx-background-color: -cor-fundo-neutro; -fx-text-fill: -cor-texto; -fx-font-weight: bold; }
+.passo-voce { -fx-background-color: -cor-fundo-aviso; -fx-text-fill: -cor-texto; -fx-font-weight: bold; }
+.passo-erro { -fx-background-color: -cor-fundo-parou; -fx-text-fill: -cor-parou; -fx-font-weight: bold; }
+
+/* Caixa "Agora é com você": dentro do cartão, no lugar do painel que cobria a janela */
+.caixa-voce {
+    -fx-background-color: -cor-fundo-aviso-cartao;
+    -fx-border-color: -cor-destaque;
+    -fx-border-width: 0 0 0 5;
+    -fx-background-radius: 4;
+    -fx-padding: 12 14 12 14;
+}
+
+.detalhes-tecnicos .title { -fx-text-fill: -cor-texto-suave; }
+
+.recomendado-cartao { -fx-text-fill: -cor-recomendado; }
+.resumo-cartao .title { -fx-text-fill: -cor-texto-suave; }
+
+/* Dicas (tooltips): o balão abre numa janela à parte, fora do .root da janela, então tem cores próprias que servem
+   aos dois temas. */
+.tooltip {
+    -fx-background-color: #2a2d33;
+    -fx-text-fill: #ececee;
+    -fx-font-size: 13px;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent transparent transparent #d9b84a;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 8 12 8 12;
+}
+

@@ -1,0 +1,33 @@
+Siafi Automation Hub (automacoes do SIAFI da Tesouraria) - pacote para Windows
+
+ANTES DE USAR (so uma vez): DESBLOQUEAR O ZIP
+O Windows 11 pode bloquear arquivos que chegaram da internet (WhatsApp, e-mail, navegador) com o aviso do
+"Controle inteligente de aplicativos". Para evitar, desbloqueie o ZIP ANTES de descompactar:
+  1. Clique com o botao direito no arquivo .zip e escolha Propriedades.
+  2. Na parte de baixo, marque "Desbloquear" e clique em OK.
+  3. Agora descompacte.
+Se ja descompactou e o aviso apareceu: abra o PowerShell na pasta siafi-automation-hub e rode
+  Get-ChildItem -Recurse | Unblock-File
+Receber o pacote por pasta de rede ou pendrive, em vez de WhatsApp ou e-mail, tambem evita o bloqueio.
+So desbloqueie um pacote que voce recebeu de quem confia.
+
+COMO USAR
+1. Descompacte esta pasta num lugar fixo, por exemplo C:\Users\SEU-USUARIO\siafi-automation-hub
+   (nao rode de dentro do .zip e nao coloque em pasta protegida como Arquivos de Programas).
+2. Dois cliques em "Abrir Siafi Automation Hub.cmd".
+3. Opcional: dois cliques em "Criar atalhos.cmd" para ter o atalho no Menu Iniciar e na area de trabalho.
+
+NAO PRECISA instalar Java: a pasta "jre" ja traz um Java com assinatura digital.
+NAO PRECISA de administrador.
+
+SEGURANCA
+- A ferramenta nunca clica em Verificar Consistencia, Salvar Rascunho nem Registrar. Esses cliques sao seus.
+- Nao guarda senha, PIN, certificado nem dados bancarios.
+- Os dados locais (apelidos lembrados) ficam em %LOCALAPPDATA%\siafi-automation-hub\dados.db.
+
+ATUALIZAR: apague a pasta antiga e descompacte a nova no mesmo lugar. Os dados em %LOCALAPPDATA%\siafi-automation-hub sao mantidos.
+VINDO DA VERSAO "SIAFI Liquidacao": apague a pasta SiafiLiquidacao e rode "Criar atalhos.cmd" da pasta nova (ele troca os
+atalhos antigos pelos novos). Na primeira abertura a ferramenta copia os dados de %LOCALAPPDATA%\siafi-liq para
+%LOCALAPPDATA%\siafi-automation-hub; a pasta antiga fica intacta e pode ser apagada depois de conferir que esta tudo la.
+O login no Chrome da ferramenta e feito de novo (o perfil do Chrome nao e copiado).
+REMOVER: apague a pasta e os atalhos. Para apagar tambem os dados, apague %LOCALAPPDATA%\siafi-automation-hub (e %LOCALAPPDATA%\siafi-liq, se ainda existir).

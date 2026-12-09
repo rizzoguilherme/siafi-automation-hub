@@ -1,0 +1,248 @@
+package br.tesouraria.siafi.dh.dados;
+
+import br.tesouraria.siafi.dh.deducao.DadosDeducao;
+import br.tesouraria.siafi.dh.catalogo.ClassificacaoNp;
+import org.junit.jupiter.api.Test;
+import br.tesouraria.siafi.core.texto.NumeroNE;
+import br.tesouraria.siafi.dh.NotaFiscal;
+import br.tesouraria.siafi.dh.PedidoDh;
+import br.tesouraria.siafi.dh.dados.DhLancadaRepository.DhLancada;
+import br.tesouraria.siafi.dh.dados.DhLancadaRepository.NfJaLancada;
+import br.tesouraria.siafi.dh.dados.DhLancadaRepository.Situacao;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class InMemoryDhLancadaRepositoryTest {
+    private static final String CNPJ = "11222333000181";
+    private static final String OUTRO_CNPJ = "99888777000166";
+
+    private final InMemoryDhLancadaRepository dhs = new InMemoryDhLancadaRepository(
+            Clock.fixed(Instant.parse("2026-10-13T15:00:00Z"), ZoneOffset.UTC));
+
+    private static NotaFiscal nf(String numero, String emissao, String valor) {
+        return new NotaFiscal(numero, LocalDate.parse(emissao), new BigDecimal(valor));
+    }
+
+    private static PedidoDh pedido(int numeroNe, String cnpj, NotaFiscal... nfs) {
+        return new PedidoDh(new NumeroNE(2026, numeroNe), "2026NP000100", cnpj, "ACME", "DESCRICAO", "17",
+                List.of(nfs), LocalDate.of(2026, 10, 20), LocalDate.of(2026, 10, 12));
+    }
+
+    @Test
+    void registrarPreenchidaGuardaADhComTotalEData() {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00"),
+                nf("5071", "2026-10-02", "11.02")));
+
+        DhLancada dh = dhs.listar().get(0);
+        assertEquals(id, dh.id());
+        assertEquals("2026NE000333", dh.ne());
+        assertEquals(CNPJ, dh.cnpj());
+        assertEquals("17", dh.subelemento());
+        assertEquals("2026NP000100", dh.origem());
+        assertEquals(new BigDecimal("111.02"), dh.valorTotal());
+        assertEquals(Situacao.PREENCHIDA, dh.situacao());
+        assertEquals(Optional.empty(), Optional.ofNullable(dh.np()));
+        assertEquals(LocalDate.of(2026, 10, 13), dh.criadaEm().toLocalDate());
+    }
+
+    @Test
+    void listaDaMaisNovaParaAMaisAntiga() {
+        long a = dhs.registrarPreenchida(pedido(1, CNPJ, nf("1", "2026-10-01", "1.00")));
+        long b = dhs.registrarPreenchida(pedido(2, CNPJ, nf("2", "2026-10-01", "1.00")));
+        assertEquals(List.of(b, a), dhs.listar().stream().map(DhLancada::id).toList());
+    }
+
+    @Test
+    void nfJaLancadaPedeCnpjNumeroEEmissaoIguais() {
+        dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+
+        List<NfJaLancada> igual = dhs.nfsJaLancadas(CNPJ, List.of(nf("5070", "2026-10-01", "999.00")));
+        assertEquals(1, igual.size());
+        assertEquals("5070", igual.get(0).numero());
+        assertEquals(LocalDate.of(2026, 10, 1), igual.get(0).emissao());
+        assertEquals(LocalDate.of(2026, 10, 13), igual.get(0).dhCriadaEm());
+        assertEquals(Situacao.PREENCHIDA, igual.get(0).situacao());
+
+        assertTrue(dhs.nfsJaLancadas(CNPJ, List.of(nf("5070", "2025-10-01", "100.00"))).isEmpty(), "outra emissão");
+        assertTrue(dhs.nfsJaLancadas(CNPJ, List.of(nf("5071", "2026-10-01", "100.00"))).isEmpty(), "outro número");
+        assertTrue(dhs.nfsJaLancadas(OUTRO_CNPJ, List.of(nf("5070", "2026-10-01", "100.00"))).isEmpty(), "outro CNPJ");
+    }
+
+    @Test
+    void dhNaoRegistradaNaoGeraAvisoDeNfDuplicada() {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+        dhs.marcarNaoRegistrada(id);
+        assertTrue(dhs.nfsJaLancadas(CNPJ, List.of(nf("5070", "2026-10-01", "100.00"))).isEmpty());
+    }
+
+    @Test
+    void informarNpRegistraADhEMostraNpNoAviso() {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+        dhs.informarNp(id, "2026NP000555");
+
+        assertEquals(Situacao.REGISTRADA, dhs.listar().get(0).situacao());
+        assertEquals("2026NP000555", dhs.listar().get(0).np());
+        NfJaLancada aviso = dhs.nfsJaLancadas(CNPJ, List.of(nf("5070", "2026-10-01", "100.00"))).get(0);
+        assertEquals(Situacao.REGISTRADA, aviso.situacao());
+        assertEquals("2026NP000555", aviso.np());
+    }
+
+    @Test
+    void npForaDoFormatoEhRecusadaESemMudarNada() {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+        assertThrows(IllegalArgumentException.class, () -> dhs.informarNp(id, "555"));
+        assertThrows(IllegalArgumentException.class, () -> dhs.informarNp(id, "2026NP55"));
+        assertThrows(IllegalArgumentException.class, () -> dhs.informarNp(id, " "));
+        assertEquals(Situacao.PREENCHIDA, dhs.listar().get(0).situacao());
+    }
+
+    @Test
+    void marcarNaoRegistradaTiraANpMasMantemADhNaLista() throws Exception {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+        dhs.informarNp(id, "2026NP000555");
+        dhs.marcarNaoRegistrada(id); // a NP estava errada: sai de registrada sem apagar a DH
+        DhLancada dh = dhs.listar().get(0);
+        assertEquals(Situacao.NAO_REGISTRADA, dh.situacao());
+        assertNull(dh.np(), "a NP é retirada");
+        assertEquals(1, dhs.listar().size(), "a DH continua na lista");
+        dhs.marcarNaoRegistrada(id); // de novo: não muda nada e não falha
+        assertEquals(Situacao.NAO_REGISTRADA, dhs.listar().get(0).situacao());
+    }
+
+    @Test
+    void depoisDeNaoRegistradaDaParaInformarANpDeNovo() {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+        dhs.marcarNaoRegistrada(id);
+        dhs.informarNp(id, "2026NP000556");
+        assertEquals(Situacao.REGISTRADA, dhs.listar().get(0).situacao());
+        assertEquals("2026NP000556", dhs.listar().get(0).np());
+    }
+
+    @Test
+    void corrigirONumeroDaNpDeUmaDhRegistradaEPermitido() {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+        dhs.informarNp(id, "2026NP000556");
+        dhs.informarNp(id, "2026NP000557");
+        assertEquals("2026NP000557", dhs.listar().get(0).np());
+    }
+
+    @Test
+    void apagarTiraADhEAsNfsDaListaEDosAvisos() {
+        long id = dhs.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00")));
+        long outra = dhs.registrarPreenchida(pedido(334, CNPJ, nf("5071", "2026-10-01", "100.00")));
+        dhs.informarNp(id, "2026NP000555");
+        dhs.apagar(id);
+        assertEquals(List.of(outra), dhs.listar().stream().map(DhLancada::id).toList());
+        assertTrue(dhs.nfsJaLancadas(CNPJ, List.of(nf("5070", "2026-10-01", "1.00"))).isEmpty());
+        assertEquals(Optional.empty(), dhs.origemSugerida("2026NE000333", OUTRO_CNPJ), "nada sobrou da DH apagada");
+        assertEquals(1, dhs.nfsJaLancadas(CNPJ, List.of(nf("5071", "2026-10-01", "1.00"))).size(), "a outra DH fica");
+    }
+
+    @Test
+    void favorecidoDaNeFicaGuardadoParaMostrarSeConfereComOCnpjDoPedido() {
+        dhs.registrarPreenchida(pedido(333, CNPJ, nf("1", "2026-10-01", "1.00")), CNPJ);
+        dhs.registrarPreenchida(pedido(334, CNPJ, nf("2", "2026-10-01", "1.00")), OUTRO_CNPJ);
+        dhs.registrarPreenchida(pedido(335, CNPJ, nf("3", "2026-10-01", "1.00")));
+        assertNull(dhs.listar().get(0).favorecidoNe(), "não lido: não verificado");
+        assertEquals(OUTRO_CNPJ, dhs.listar().get(1).favorecidoNe());
+        assertEquals(CNPJ, dhs.listar().get(2).favorecidoNe());
+    }
+
+    @Test
+    void dhInexistenteEhRecusada() {
+        assertThrows(IllegalArgumentException.class, () -> dhs.informarNp(42, "2026NP000555"));
+        assertThrows(IllegalArgumentException.class, () -> dhs.marcarNaoRegistrada(42));
+        assertThrows(IllegalArgumentException.class, () -> dhs.apagar(42));
+    }
+
+    @Test
+    void origemSugeridaPrefereAMesmaNeDepoisOMesmoCnpjEIgnoraNaoRegistradas() {
+        assertEquals(Optional.empty(), dhs.origemSugerida("2026NE000333", CNPJ));
+
+        long preenchida = dhs.registrarPreenchida(pedido(333, CNPJ, nf("1", "2026-10-01", "1.00")));
+        assertEquals(Optional.empty(), dhs.origemSugerida("2026NE000333", CNPJ), "preenchida não conta");
+
+        dhs.informarNp(preenchida, "2026NP000500");
+        long outraNe = dhs.registrarPreenchida(pedido(400, CNPJ, nf("2", "2026-10-01", "1.00")));
+        dhs.informarNp(outraNe, "2026NP000600");
+
+        assertEquals(Optional.of("2026NP000500"), dhs.origemSugerida("2026NE000333", CNPJ), "mesma NE");
+        assertEquals(Optional.of("2026NP000600"), dhs.origemSugerida("2026NE000777", CNPJ), "mesmo CNPJ, a mais nova");
+        assertEquals(Optional.empty(), dhs.origemSugerida("2026NE000777", OUTRO_CNPJ), "outro CNPJ");
+
+        dhs.marcarNaoRegistrada(dhs.registrarPreenchida(pedido(333, CNPJ, nf("3", "2026-10-01", "1.00"))));
+        assertEquals(Optional.of("2026NP000500"), dhs.origemSugerida("2026NE000333", CNPJ), "descartada não conta");
+    }
+
+    @Test
+    void textoDoAvisoDizEmissaoDataDaDhESituacao() {
+        NfJaLancada preenchida = new NfJaLancada("5070", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 13),
+                Situacao.PREENCHIDA, null);
+        assertEquals("NF 5070 (emitida em 01/10/2026) já foi lançada em 13/10/2026 (DH preenchida, NP ainda não informada).",
+                preenchida.aviso());
+        NfJaLancada registrada = new NfJaLancada("5070", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 13),
+                Situacao.REGISTRADA, "2026NP000555");
+        assertEquals("NF 5070 (emitida em 01/10/2026) já foi lançada em 13/10/2026 (DH registrada, NP 2026NP000555).",
+                registrada.aviso());
+    }
+
+    @Test
+    void semBancoNaoLembraNemGuardaNada() {
+        DhLancadaRepository sem = DhLancadaRepository.semBanco();
+        assertEquals(0L, sem.registrarPreenchida(pedido(333, CNPJ, nf("5070", "2026-10-01", "100.00"))));
+        assertTrue(sem.listar().isEmpty());
+        assertTrue(sem.nfsJaLancadas(CNPJ, List.of(nf("5070", "2026-10-01", "100.00"))).isEmpty());
+        assertEquals(Optional.empty(), sem.origemSugerida("2026NE000333", CNPJ));
+        sem.informarNp(1, "2026NP000555");
+        sem.marcarNaoRegistrada(1);
+        sem.apagar(1);
+    }
+
+    /** Pedido de Não Optante (com dedução), para classificar a DH lançada. */
+    private static PedidoDh naoOptante(int numeroNe, String cnpj, NotaFiscal... nfs) {
+        return new PedidoDh(new NumeroNE(2026, numeroNe), "2026NP000100", cnpj, "ACME", "DESCRICAO", "17",
+                List.of(nfs), LocalDate.of(2026, 10, 20), LocalDate.of(2026, 10, 12),
+                new DadosDeducao("2,2", "6147", "17001"));
+    }
+
+    @Test
+    void registrarGuardaAClassificacaoDoPedidoOptanteOuNaoOptante() {
+        dhs.registrarPreenchida(pedido(1, CNPJ, nf("1", "2026-10-01", "1.00")));
+        dhs.registrarPreenchida(naoOptante(2, CNPJ, nf("2", "2026-10-01", "1.00")));
+        List<DhLancada> lista = dhs.listar();
+        assertEquals(ClassificacaoNp.NAO_OPTANTE, lista.get(0).classificacao());
+        assertEquals(ClassificacaoNp.OPTANTE, lista.get(1).classificacao());
+    }
+
+    @Test
+    void origemSugeridaComFiltroNaoOptanteIgnoraOptanteESemClassificacao() {
+        long optante = dhs.registrarPreenchida(pedido(333, CNPJ, nf("1", "2026-10-01", "1.00")));
+        dhs.informarNp(optante, "2026NP000500");
+        long naoOptante = dhs.registrarPreenchida(naoOptante(333, CNPJ, nf("2", "2026-10-01", "1.00")));
+        dhs.informarNp(naoOptante, "2026NP000600");
+        Optional<ClassificacaoNp> exigeNaoOptante = Optional.of(ClassificacaoNp.NAO_OPTANTE);
+
+        assertEquals(Optional.of("2026NP000600"), dhs.origemSugerida("", "2026NE000333", CNPJ, exigeNaoOptante));
+        assertEquals(Optional.of("2026NP000600"), dhs.origemSugerida("", "2026NE000333", CNPJ, Optional.empty()),
+                "sem filtro: a mais nova, como hoje");
+        assertEquals(Optional.of("2026NP000600"), dhs.origemSugerida("", "2026NE000333", CNPJ),
+                "o de 3 argumentos continua igual");
+
+        long soOptante = dhs.registrarPreenchida(pedido(444, CNPJ, nf("3", "2026-10-01", "1.00")));
+        dhs.informarNp(soOptante, "2026NP000700");
+        assertEquals(Optional.of("2026NP000600"), dhs.origemSugerida("", "2026NE000444", CNPJ, exigeNaoOptante),
+                "mesmo CNPJ, só Não Optante");
+        assertEquals(Optional.empty(), dhs.origemSugerida("", "2026NE000999", OUTRO_CNPJ, exigeNaoOptante));
+    }
+}

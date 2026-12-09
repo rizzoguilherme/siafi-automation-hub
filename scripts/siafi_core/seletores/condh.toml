@@ -1,0 +1,15 @@
+# CONDH (consulta de Documento Hábil). Ids reais; mesmos do condh.properties do app Java.
+condh_filtro_por_filtros = '[id="formConsultarDH:rbtTipoConsulta:0"]'
+condh_filtro_credor = '[id="formConsultarDH:credorDevedor_input"]'
+condh_filtro_tipo_dh = '[id="formConsultarDH:tipoDH_input"]'
+condh_filtro_ano_dh = '[id="formConsultarDH:anoDH_input"]'
+condh_filtro_realizado = '[id="formConsultarDH:chkRealizado"]'
+condh_filtro_pesquisar = '[id="formConsultarDH:btnConsultar"]'
+
+condh_linhas = '[id="formConsultarDH:elementList:tb"] > tr'
+condh_col_documento_habil = "[id$=':tb_doc_habil']"
+condh_col_estado = "[id$=':tb_estado']"
+condh_col_valor_liquido = "[id$=':tb_vlr_liquido']"
+condh_paginador = "table.rich-dtascroller-table"
+condh_pagina_input = '[id="formConsultarDH:inputPagina1_input"]'
+condh_pagina_botao = '[id="formConsultarDH:btnPagina1"]'

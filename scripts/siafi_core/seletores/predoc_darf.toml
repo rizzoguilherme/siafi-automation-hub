@@ -1,0 +1,12 @@
+# Pré-Doc de DARF numerada (incdh). Ids de docs/telas-siafi/incdh-pre-doc-imposto.html.
+# NUNCA entram aqui: btnConfirmarTrocaTipoDARF (troca o tipo de DARF), btnExcluirPredocConfirmar, btnRetornarPredoc,
+# btnVerificarConsistencia, btnRegistrar.
+darf_predoc_botao_abrir = '[id="form_manterDocumentoHabil:itensDadosPagto:0:btnPredoc"]'
+darf_predoc_tipo_darf = '[id="form_manterDocumentoHabil:tipoDARF_out"]'
+darf_predoc_recurso = '[id="form_manterDocumentoHabil:predocDarfModal_recursoItens"]'
+darf_predoc_processo = '[id="form_manterDocumentoHabil:predocDarfModal_processo_input"]'
+darf_predoc_periodo = '[id="form_manterDocumentoHabil:predocDarfModal_periodoApuracao_calendarInputDate"]'
+darf_predoc_observacao = '[id="form_manterDocumentoHabil:observacaoPredoc"]'
+darf_predoc_entrada_manual = '[id="form_manterDocumentoHabil:radioCodigoBarra:0"]'
+darf_predoc_barras = '[id="form_manterDocumentoHabil:codigoBarraManual{n}_input"]'
+darf_predoc_confirmar = '[id="form_manterDocumentoHabil:btnConfirmarPredoc"]'

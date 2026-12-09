@@ -1,0 +1,33 @@
+# Documento Hábil aberto a partir do GERCOMP (consulta): aba Dedução e botão Retornar.
+
+# Botão da aba Dedução e o painel carregado
+aba_deducao = '[id="form_manterDocumentoHabil:abaDeducaoId"]'
+deducao_carregada = '[id^="form_manterDocumentoHabil:listaDeducao:"]'
+
+# Aba Dedução (prefixo e sufixos dos ids)
+deducao_prefixo = "form_manterDocumentoHabil:listaDeducao:"
+deducao_rotulo_codigo = "campoInscricaoA_deducao_rotulo"
+deducao_codigo = "campoInscricaoA_deducao_output"
+deducao_tabela = "deducao_tabela_recolhimentos"
+deducao_recolhedor = "deducao_tabela_recolhimentos_recolhedor_outputText"
+deducao_valor = "deducao_tabela_recolhimentos_valor_recolhimento_output"
+rotulo_codigo_darf = "Código de Recolhimento DARF"
+rotulo_codigo_municipio = "Código do Município"  # DAR (imposto municipal): não tem código de recolhimento
+
+botao_retornar = '[id="form_manterDocumentoHabil:btnRetornarConsulta"]'
+
+# Natureza de Rendimento (campoInscricaoB da dedução; só existe em DARF de retenção federal)
+deducao_natureza = "campoInscricaoB_deducao_output"
+deducao_rotulo_natureza = "campoInscricaoB_deducao_rotulo"
+rotulo_natureza = "Natureza de Rendimento (1XXXX)"
+rotulos_codigo_receita = ["Código de Receita", "Código da Receita"]  # DAR (municipal): o campo B é esse e não entra no Reinf (rótulo real: "de")
+
+# Data de emissão contábil (Dados Básicos)
+data_emissao = '[id="form_manterDocumentoHabil:dataEmissao_outputText"]'
+
+# Pré-Doc de cada dedução (modal só de leitura): botão por dedução, tabela de DARF e observação
+predoc_botao_sufixo = "btnPredoc"
+predoc_tabela = '[id="form_manterDocumentoHabil:lista_PredocDARF"]'
+predoc_linhas = '[id="form_manterDocumentoHabil:lista_PredocDARF:tb"] > tr'
+predoc_observacao = '[id="form_manterDocumentoHabil:observacaoPredoc"]'
+predoc_retornar = '[id="form_manterDocumentoHabil:btnRetornarPredoc"]'

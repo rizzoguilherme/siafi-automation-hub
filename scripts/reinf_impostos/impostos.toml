@@ -1,0 +1,14 @@
+# Beneficiários cujos impostos vão em campos SEPARADOS no Reinf (IR, CSLL, Cofins, PIS/Pasep) em vez do par "agregada".
+# Hoje: só os Correios. O script acha pelo NOME do fornecedor (coluna D da planilha): palavra inteira, sem acento, maiúsculas.
+# Opcionalmente também por CNPJ (14 números). Tudo vazio = todos vão como agregada.
+[separar]
+nomes = ["CORREIOS"]
+cnpjs = []
+
+# Palavras da Observação do Pré-Doc que dizem de qual imposto é a dedução (maiúsculas, sem acento, palavra inteira).
+# Cada observação deve citar exatamente UM imposto; senão o script para.
+[palavras]
+IR = ["IR", "IRRF", "IRPJ", "IMPOSTO DE RENDA"]
+CSLL = ["CSLL"]
+COFINS = ["COFINS"]
+PIS = ["PIS", "PASEP", "PIS/PASEP"]

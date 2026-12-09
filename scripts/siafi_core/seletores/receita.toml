@@ -1,0 +1,28 @@
+# Portal de Serviços da Receita Federal (servicos.receitafederal.gov.br). Saved HTMLs em docs/telas-siafi/.
+receita_url_inicial = "https://servicos.receitafederal.gov.br/"
+receita_trecho_url = "receita"  # servicos.receitafederal.gov.br, cav.receita.fazenda.gov.br, www3.cav.receita...
+receita_avatar = "#avatar-dropdown-trigger"
+receita_logado = "#avatar-iniciais, #btn-sair, representacao-atual"  # qualquer um existe só com a sessão iniciada
+receita_representacao_atual = "representacao-atual"
+receita_cartao_representacao = "card-representacao"
+receita_botao_representar = 'button[aria-label="Representar"]'
+receita_busca = "#searchbox"
+
+# Formulário "Trocar Representação" (usado quando o CNPJ não está nas Representações Recentes)
+receita_campo_cnpj = "#input-representar-cpfcnpj"
+receita_expandir_troca = "button.expandir:has-text('Trocar Representação')"
+receita_perfil_input = "br-select[name='perfil-select'] .ng-select-container"  # o placeholder cobre o <input>: clica no contêiner
+receita_perfil_opcao = ".ng-dropdown-panel .ng-option"
+receita_perfil_nome = "Procurador"
+receita_botao_representar_form = "form button[type='submit']:has-text('Representar')"
+
+# Fechar o menu do usuário (X) e abrir a barra de pesquisa (lupa) depois de representar
+receita_fechar_menu = "button[aria-label='Fechar Menu']"
+receita_abrir_busca = "button[aria-label='Abrir Busca']"
+
+# Resultado da pesquisa de serviços: escolhe pelo título E pela descrição (a busca traz vários resultados)
+receita_bloco_servico = ".servico-busca"
+receita_titulo_servico = ".servico-busca-titulo a"
+receita_descricao_servico = ".servico"
+receita_servico_titulo = "EFD-Reinf"
+receita_servico_descricao = "Declare retenções de tributos"

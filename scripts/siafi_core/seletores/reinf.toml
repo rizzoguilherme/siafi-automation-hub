@@ -1,0 +1,46 @@
+# EFD-Reinf (www3.cav.receita.fazenda.gov.br/reinfweb). Ids e data-testid reais dos HTMLs salvos.
+reinf_boas_vindas = "app-home"
+reinf_menu_r4000 = '[data-testid="menu_rendimentos_pagos_creditados_serie_r4000"]'
+reinf_menu_incluir = '[data-testid="menu_incluir_pagamento_credito"]'
+reinf_botao_r4020 = '[data-testid="botao_inclusao_4020"]'
+
+# Identificação do evento
+reinf_periodo = '#periodo_apuracao, [formcontrolname="mesAnoEvento"]'
+reinf_tipo_estab = '#tipo_inscricao_estabelecimento, [formcontrolname="tpInscEstab"]'
+reinf_num_estab = '#num_inscricao_estab, [formcontrolname="nrInscEstab"]'
+reinf_cnpj_benef = '#cnpj_beneficiario, [formcontrolname="cnpjBenef"]'
+
+# Natureza de rendimento (modal "Identificação do rendimento")
+reinf_incluir_natureza = "#BotaoInclusaoDiv_idePgto"
+reinf_grupo = "#grupo_rendimento"
+reinf_natureza = "#natureza_do_rendimento"
+
+# Detalhamento dos pagamentos (modal); o botão Incluir Novo é um por natureza: sufixo = posição da natureza
+# O botão "Incluir Novo" do detalhamento é achado PELO CÓDIGO da natureza (cada natureza é um bloco com o texto
+# "Natureza de rendimento: <código> - <nome>"): a posição/numeração dos botões não é confiável com mais de uma natureza.
+reinf_bloco_natureza = "xpath=//app-reinf-collapse[.//div[starts-with(normalize-space(.), 'Natureza de rendimento: {codigo}')]]"
+reinf_botao_pagamento_no_bloco = "xpath=.//button[starts-with(@id, 'BotaoInclusaoDiv_infoPgto_')]"
+reinf_rotulos_naturezas = "xpath=//app-reinf-collapse//summary//div[starts-with(normalize-space(.), 'Natureza de rendimento:')]"
+reinf_data_fato = "#data_do_fato_gerador"
+reinf_valor_bruto = "#valor_bruto"
+reinf_base_agregada = "#vlr_base_agregada"
+reinf_retencao_agregada = "#valor_agregado"
+reinf_obs_pagamento = '[data-testid="observacoes"], #observacoes'
+# Reserva: o textarea formcontrolname="observ" do MESMO quadro do detalhamento (a natureza tem outro, com o mesmo nome)
+reinf_obs_pagamento_no_quadro = "xpath=//*[@id='data_do_fato_gerador']/ancestor::*[.//textarea[@formcontrolname='observ']][1]//textarea[@formcontrolname='observ']"
+
+# Mensagens e totalizador (depois que o USUÁRIO envia)
+reinf_mensagens = "app-reinf-mensagens-alerta .message"
+reinf_totalizador = "app-evento4020-totalizador"
+reinf_totalizador_linhas = "app-evento4020-totalizador table.dataGrid tr:has(td)"
+reinf_totalizador_dados = "app-evento4020-totalizador .data span"
+
+# Pares base/retenção do detalhamento (um por imposto). "Agregada" é o padrão; os outros só para quem separa por imposto.
+reinf_base_ir = "#valor_base_ir"
+reinf_retencao_ir = "#valor_ir"
+reinf_base_csll = "#vlr_base_csll"
+reinf_retencao_csll = "#vlr_csll"
+reinf_base_cofins = "#vlr_base_cofins"
+reinf_retencao_cofins = "#vlr_cofins"
+reinf_base_pis = "#vlr_base_pp"
+reinf_retencao_pis = "#vlr_pp"

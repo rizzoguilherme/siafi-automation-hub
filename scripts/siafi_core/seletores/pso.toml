@@ -1,0 +1,22 @@
+# Principal Sem Orçamento (incdh, situações de DARF). Ids de docs/telas-siafi/incdh_principal_sem_orcamento.html.
+# O campo e o botão de Situação (pso_situacao_*) são os do Principal Com Orçamento (ids compartilhados do incdh):
+# a tela salva só tem a situação já registrada, então estes dois ficam a confirmar no teste real.
+# NUNCA entram aqui: lista_PSO_painel_cancelar (Descartar), btnVerificarConsistencia, btnRegistrar.
+pso_aba = '[id="form_manterDocumentoHabil:abaPrincipalSemOrcamentoId"]'
+pso_abas_situacoes = '[id^="form_manterDocumentoHabil:painelAbasSituacoesPSO_repeat:"][id$=":painelAbasSituacoesPSO_link_"]'
+pso_codigo_situacao = '[id="form_manterDocumentoHabil:PSO_codigoSituacao"]'
+pso_nome_situacao = '[id="form_manterDocumentoHabil:PSO_nome_situacao"]'
+pso_situacao_input = '[id="form_manterDocumentoHabil:campo_situacao_input"]'
+pso_situacao_confirmar = '[id="form_manterDocumentoHabil:botao_ConfirmarSituacao"]'
+# Um item por código de DARF, dentro de UMA situação PSO060. {n} = posição do item (0, 1, ...). Depois do Confirmar a
+# linha vira texto (os campos somem); o botão Incluir (lista_PSO_painel_incluir) abre o item seguinte.
+pso_item_fonte_recurso = '[id="form_manterDocumentoHabil:lista_PSO:{n}:item_pso_fonte_recurso_input"]'
+pso_item_categoria_gasto = '[id="form_manterDocumentoHabil:lista_PSO:{n}:item_pso_categoria_gasto"]'
+pso_item_codigo_darf = '[id="form_manterDocumentoHabil:lista_PSO:{n}:PSO_item_campoInscricaoA_input_darf_input"]'
+pso_item_valor = '[id="form_manterDocumentoHabil:lista_PSO:{n}:PSO_item_valor_item_input"]'
+pso_area = '[id="form_manterDocumentoHabil:panel_PSO_principal"]'
+pso_item_incluir = '[id="form_manterDocumentoHabil:lista_PSO_painel_incluir"]'
+pso_confirmar = '[id="form_manterDocumentoHabil:lista_PSO_painel_confirmar"]'
+pso_total = '[id="form_manterDocumentoHabil:collapseTotaisPSO_valor_total"]'
+pso_limpar_tela = '[id="form_manterDocumentoHabil:botoes_situacao_PSO_btn_limpar_tela"]'
+pso_limpar_tela_confirmar = '[id="form_manterDocumentoHabil:modal_limpar_tela_pso_confirmar"]'

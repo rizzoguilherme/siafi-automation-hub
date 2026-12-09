@@ -1,0 +1,596 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!-- saved from url=(0062)https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf -->
+<html xml:lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <script type="text/javascript" async="" src="./pagina-siafi_files/js"></script><script async="" src="./pagina-siafi_files/gtm.js.download"></script><script src="./pagina-siafi_files/framework.pack.js.jsf" type="text/javascript"></script><script src="./pagina-siafi_files/ui.pack.js.jsf" type="text/javascript"></script><link class="component" href="./pagina-siafi_files/eAELXT5DOhSIAQ!sA18_.jsf" rel="stylesheet" type="text/css"><link class="component" href="./pagina-siafi_files/eAELXT5DOhSIAQ!sA18_(1).jsf" rel="stylesheet" type="text/css"><link class="component" href="./pagina-siafi_files/eAELXT5DOhSIAQ!sA18_(2).jsf" rel="stylesheet" type="text/css"><script id="org.ajax4jsf.queue_script" type="text/javascript">if (typeof A4J != 'undefined') { if (A4J.AJAX) { with (A4J.AJAX) {if (!EventQueue.getQueue('org.richfaces.queue.global')) { EventQueue.addQueue(new EventQueue('org.richfaces.queue.global',null,null)) };}}};</script><script type="text/javascript">window.RICH_FACES_EXTENDED_SKINNING_ON=true;</script><link rel="icon" type="image/x-icon" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/weblets/weblets/ui/images/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/weblets/weblets/ui/images/favicon.ico">
+    <title>SIAFI - Sistema Integrado de Administração Financeira do Governo Federal</title>
+    
+
+    <link id="idMasterMinCss" rel="stylesheet" type="text/css" media="all" href="./pagina-siafi_files/master.min.css">
+    <link rel="stylesheet" type="text/css" media="print" href="./pagina-siafi_files/print.css">
+
+    
+    <script>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-KWCX8QGW');
+    </script>
+    
+
+    
+    <script type="text/javascript">
+        var webletsPath = "/siafi2026/cpr-dochabil/weblets/weblets/ui/";
+    </script>
+    <script type="text/javascript">
+        var contextoApp = "/siafi2026/cpr-dochabil";
+        var absolutPath="https://siafi.tesouro.gov.br:443";
+    </script>
+    
+    <script type="text/javascript">
+        var validacao_cliente_campo_obrigatorio = "(ER0007) {1} obrigatório(a).";
+var validacao_cliente_data_inicialMaiorFinal = "(ER0290) {1} deve ser maior ou igual a {2}.";
+var validacao_cliente_periodo_obrigatoriose = "(ER0439) Período {2} obrigatório se o Período {1} for informado.";
+var validacao_cliente_numero_maiorquezero = "(ER0070) {0} deve ser numérico e maior que zero.";
+var validacao_cliente_campo_menorouiguala = "(ER0289) {0} deve ser menor ou igual a {2}.";
+var validacao_cliente_campo_invalido = "(ER0008) {0} inválido(a)!";
+var validacao_cliente_ER0295 = "(ER0295) {2} deve ter tamanho entre {0} e {1}.";
+var validacao_cliente_ER0293 = "(ER0293) {2} deve estar entre {0} e {1}.";
+var validacao_cliente_textarea_caracter_invalido = "(ER0577) Os seguintes caracteres não são permitidos para o campo {0}: ¬<&>\"';=%#";
+var validacao_cliente_grupo_caracter_valido = "(ER0733) O valor informado no campo {0} é inválido. Esse campo aceita somente os caracteres: {1}.";
+
+    </script>
+
+    <script type="text/javascript" charset="utf-8" src="./pagina-siafi_files/browserbackbutton.js.download"></script>
+    <script type="text/javascript" charset="utf-8" src="./pagina-siafi_files/master.min.js.download"></script>
+    <script type="text/javascript" charset="utf-8" src="./pagina-siafi_files/siafi-captura-formulario.js.download"></script>
+    <script type="text/javascript" charset="utf-8" src="./pagina-siafi_files/multiplasAbas.js.download"></script>
+    <script type="text/javascript" src="./pagina-siafi_files/dashboard.js.download" charset="utf-8"></script>
+
+    <link rel="stylesheet" type="text/css" href="./pagina-siafi_files/dashboard.css">
+
+    <link id="tagTemplate" class="producao" rel="stylesheet" type="text/css" media="all" href="./pagina-siafi_files/ajustes_producao.css">
+
+    <style type="text/css">
+        .dashboard-content {
+            min-height: calc(100vh - 143px) !important;
+            padding-top: 0px !important;
+        }
+        .dashboard-body-content {
+          margin: 0 !important;
+          padding: 10px !important;
+          width: calc(100% - 20px) !important;
+        }
+    </style>
+
+<style>.flex-card-acesso-usuario[_ngcontent-tkk-c58]{flex:0 0 24rem}.flex-table-wrapper[_ngcontent-tkk-c58]{flex:1 1 40rem}.flex-table-cards[_ngcontent-tkk-c58]{display:flex;flex-basis:40rem;flex-wrap:wrap;gap:.5rem}.flex-card[_ngcontent-tkk-c58]{flex:1 1 40rem}</style><style>[_nghost-tkk-c37]     .ui-dialog{border:2px solid #fff;border-radius:0;width:190px}[_nghost-tkk-c37]     .ui-dialog .ui-dialog-titlebar{background:#d4cfc7;height:24px!important;min-height:24px!important;padding:4px!important;border-radius:0}[_nghost-tkk-c37]     .ui-dialog .ui-dialog-titlebar span{font-size:12px;padding:0;color:#000}[_nghost-tkk-c37]     .ui-dialog .ui-dialog-content{border:0!important;margin:0!important;padding:.25rem .75rem!important}.aguarde-container[_ngcontent-tkk-c37]{padding:10px 4px;background-color:#fff;width:160px}.aguarde-masker[_ngcontent-tkk-c37]{background-color:#fff;position:absolute}@keyframes placeHolderShimmer{0%{background-position:-160px 0}to{background-position:160x 0}}.aguarde-animacao[_ngcontent-tkk-c37]{animation-duration:6s;animation-fill-mode:forwards;animation-iteration-count:infinite;animation-name:placeHolderShimmer;animation-timing-function:linear;background:red;background:linear-gradient(180deg,hsla(0,0%,100%,.7),hsla(0,0%,100%,0) 33%,hsla(0,0%,100%,0) 67%,rgba(82,156,173,.9)),linear-gradient(135deg,#6badbd 7%,#529cad 0,#529cad 15%,#6badbd 0,#6badbd 22%,#529cad 0,#529cad 30%,#6badbd 0,#6badbd 37%,#529cad 0,#529cad 45%,#6badbd 0,#6badbd 52%,#529cad 0,#529cad 60%,#6badbd 0,#6badbd 67%,#529cad 0,#529cad 75%,#6badbd 0,#6badbd 82%,#529cad 0,#529cad 90%,#6badbd 0,#6badbd 92%,#6badbd 98%,#529cad 0);background-size:160px 16px;height:16px;position:relative;filter:drop-shadow(0 5px 5px #6badbd)}</style><style></style><style>@charset "UTF-8";.cabecalho-destaque[_ngcontent-tkk-c53]{display:flex;justify-content:space-between;align-items:center}.cabecalho-detalhe[_ngcontent-tkk-c53]{font-size:.7rem;font-style:italic;color:#002b4a;padding:.2rem 0}.atividade[_ngcontent-tkk-c53]{padding:.3rem 1rem;border-left:1px solid #3d6689;position:relative;margin:0 .5rem;min-height:3rem}.atividade[_ngcontent-tkk-c53]:nth-child(2n){background:#f9f9f9}.atividade[_ngcontent-tkk-c53]:last-child{border:none}.atividade[_ngcontent-tkk-c53]:before{content:"";font-family:Font Awesome\ 5 Free;font-size:1rem;color:#3d6689;background:#fff;position:absolute;left:-.5rem;top:.3rem}.atividade-header[_ngcontent-tkk-c53]{color:#002b4a;display:flex;justify-content:space-between}.atividade-content[_ngcontent-tkk-c53]{padding-top:.2rem;color:#3d6689;font-style:italic}.atividade-mnemonico[_ngcontent-tkk-c53]{font-weight:700}.atividade-sistema[_ngcontent-tkk-c53]{color:#3d6689;font-style:italic;font-size:.6rem}.spinner-container[_ngcontent-tkk-c53]{width:100%;text-align:center}</style><style>.cabecalho-destaque[_ngcontent-tkk-c54]{display:flex;justify-content:space-between;align-items:center}.cabecalho-detalhe[_ngcontent-tkk-c54]{font-size:.7rem;font-style:italic;color:#002b4a;padding:.2rem 0}.mensagem-erro[_ngcontent-tkk-c54]{color:#3d6689;font-style:italic;padding:1rem!important}</style><style>.cabecalho-destaque[_ngcontent-tkk-c55]{display:flex;justify-content:space-between;align-items:center}.cabecalho-detalhe[_ngcontent-tkk-c55]{font-size:.7rem;font-style:italic;color:#002b4a;padding:.2rem 0}.mensagem-erro[_ngcontent-tkk-c55]{color:#3d6689;font-style:italic;padding:1rem!important}</style><style>.cabecalho-destaque[_ngcontent-tkk-c56]{display:flex;justify-content:space-between;align-items:center}.cabecalho-detalhe[_ngcontent-tkk-c56]{font-size:.7rem;font-style:italic;color:#002b4a;padding:.2rem 0}.mensagem-erro[_ngcontent-tkk-c56]{color:#3d6689;font-style:italic;padding:1rem!important}</style><style>.cabecalho-destaque[_ngcontent-tkk-c51]{display:flex;justify-content:space-between;align-items:center}.cabecalho-detalhe[_ngcontent-tkk-c51]{font-size:.9rem;font-style:italic;color:#002b4a;padding:.2rem 0 .5rem}.analise-op[_ngcontent-tkk-c51]{display:grid;grid-template-columns:14rem 1fr;grid-template-rows:1fr 2rem auto 2rem}.analise-op-header[_ngcontent-tkk-c51]{grid-area:1/1/2/3;border-bottom:1px solid #fd0}.analise-op-col-list[_ngcontent-tkk-c51]{grid-area:2/1/5/2;border:1px solid #ccc;margin:.5rem 0 .5rem .5rem}.analise-op-footer[_ngcontent-tkk-c51]{grid-area:5/1/6/3}.analise-op-detail[_ngcontent-tkk-c51]{grid-area:2/2/5/3;border:1px solid #ccc;border-left:none;padding:.5rem;margin:.5rem 0}.required[_ngcontent-tkk-c51]:after{content:" *";color:red}.detalhe-op[_ngcontent-tkk-c51]{width:100%;min-height:16rem;display:flex;justify-content:center;align-items:center}</style><style>.analise-op-col-header[_ngcontent-tkk-c38]{color:#002b4a;font-size:.8rem;font-weight:700;padding:.5rem}.analise-op-list[_ngcontent-tkk-c38]{overflow-y:scroll;height:22rem}.analise-op-list-item[_ngcontent-tkk-c38]{padding:1rem .5rem;color:#002b4a;font-size:.8rem;display:flex;justify-content:space-between;cursor:pointer;border-top:1px solid #ccc}.analise-op-list-item[_ngcontent-tkk-c38]:last-child{border-bottom:1px solid #ccc}.analise-op-list-item-icon[_ngcontent-tkk-c38]   .fa-circle-exclamation[_ngcontent-tkk-c38]{color:#daa520}.analise-op-list-item-icon[_ngcontent-tkk-c38]   .fa-circle-check[_ngcontent-tkk-c38]{color:#006400}.analise-op-list-item-icon[_ngcontent-tkk-c38]   .fa-circle-xmark[_ngcontent-tkk-c38]{color:#8b0000}.analise-op-list-item.selected[_ngcontent-tkk-c38]{background-color:#d5dfe7}.analise-op-list-item[_ngcontent-tkk-c38]:not(.selected, .blocked)[_ngcontent-tkk-c38]:hover{background-color:#f0f0f0}.analise-op-list-item.blocked[_ngcontent-tkk-c38]{cursor:not-allowed}</style><style>.message[_ngcontent-tkk-c57]{color:#b8860b;border:1px solid #b8860b;background:#fff8dc;padding:.5rem;border-radius:.3rem}.message-header[_ngcontent-tkk-c57]{font-style:italic;font-weight:700}.message-body[_ngcontent-tkk-c57]{size:.8rem}</style></head>
+
+    
+    
+    <body onload="incrementarQtdJanela();testarJanelaAtual(absolutPath);" class="" style="width: 100%;">
+    
+    
+    <noscript>
+        <iframe title="gtmFrame" src="https://www.googletagmanager.com/ns.html?id=GTM-KWCX8QGW" height="0" width="0" style="display: none; visibility: hidden"></iframe>
+    </noscript>
+    
+
+    <script type="text/javascript">
+
+        /* <![CDATA[ */
+        window.onbeforeunload = function(e) {
+            decrementarQtdJanela();
+        };
+
+        jQuery('#BAJBOnBack').ready(function(){
+                window.history.forward();
+        });
+
+        var janelaHod;
+
+        function abrirJanelaHod(url) {
+            janelaHod = window.open(url, '_hod');
+        }
+
+        function fecharJanelaHod() {
+            var janelaRecuperada;
+            if (janelaHod == null) {
+                janelaRecuperada = window.open('', '_hod');
+                janelaRecuperada.close();
+            } else {
+                janelaHod.close();
+            }
+        }
+
+
+       /*]]>*/
+
+    </script>
+
+    <iframe title="BAJBOnBackFrame" src="./pagina-siafi_files/blank.html" style="display: none;" id="BAJBOnBack" onunload="alert(\'de\')" onload="bajb_backdetect.BAJBFrame();"></iframe>
+
+    <div id="capturaFormularioDiv" style="float: left; position: relative; top: 0;"></div>
+
+    <div id="capturaFormularioAvisoDiv" style="display: none;">
+        <div class="splashscreen" style="height: 1356px; width: 2730px;"></div>
+        <div class="imgSplash" style="height: 1356px; width: 2730px;"></div>
+    </div><span id="id_boxAjuda">    
+		<div class="boxAjuda">
+	        <div class="topBoxAjuda">
+	            <h2>Ajuda</h2>
+	        </div>
+	        <div class="containerBoxAjuda">
+	        	<input type="hidden" id="inputHidden" value="http://manualsiafi.tesouro.gov.br/manualsiafi/conteudo_help_view?uid=4513134522e41c5a1bc75f37e585e860">
+	        </div>
+	    </div></span><form id="frmMenuLateral" name="frmMenuLateral" method="post" action="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000" target="">
+	<div id="modalBlock2" style="display: none; position: absolute; z-index: 1; width: 100%; height:300px; background: #ddd; opacity: 0.5;filter:alpha(opacity=50);"></div>
+  	<script type="text/javascript">
+		function incluirDiv (deslocamento){
+		  if(deslocamento == "-400px"){
+		  	jQuery('#modalBlock2').css("height" , jQuery(document).height()).show();
+		  }else if(deslocamento == "-795px"){
+			jQuery('#modalBlock2').hide();
+                  }
+		}
+  	</script><span id="frmMenuLateral:_jQuerysMenu"><script type="text/javascript">//<![CDATA[
+function deslocar(elm, param) {
+	var selector = "";
+	try {
+		selector = eval("");
+	} catch (e) {}
+	
+	jQuery(elm || selector).each(function(){     jQuery('.sliderAba').animate({left: '-795px'},350);     incluirDiv ('-795px');      });
+}
+//]]></script></span><div id="frmMenuLateral:sliderAba" class="sliderAba"><table>
+<tbody>
+<tr>
+<td class="sliderPanelGrid"><div id="frmMenuLateral:abaContentPanel" class="abaContent"><div id="frmMenuLateral:menuHeaderPanel" class="menuHeaderPanel"><table>
+<tbody>
+<tr>
+<td><div style="width: 400px;"></div></td>
+<td><div style="width: 400px; height: 35px;"><div class="abaContentControlPanel"><div style="float: left;"><script type="text/javascript">//<![CDATA[
+function esconderHalfMenu(elm, param) {
+	var selector = "";
+	try {
+		selector = eval("");
+	} catch (e) {}
+	
+	jQuery(elm || selector).each(function(){jQuery('.halfMenuContentPanel').hide();});
+}
+//]]></script><a class="lnkPersonalizarMenu" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenuLateral:lnkPersonalizar" name="frmMenuLateral:lnkPersonalizar" onclick="A4J.AJAX.Submit('frmMenuLateral',event,{'similarityGroupingId':'frmMenuLateral:lnkPersonalizar','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','oncomplete':function(request,event,data){esconderHalfMenu(); deslocar();},'parameters':{'frmMenuLateral:lnkPersonalizar':'frmMenuLateral:lnkPersonalizar'} } );return false;">Personalizar</a></div><div style="float: right;"><a class="lnkExpandirOcultar lnkExpandir" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenuLateral:lnkExpandirOcultar" name="frmMenuLateral:lnkExpandirOcultar" onclick="A4J.AJAX.Submit('frmMenuLateral',event,{'similarityGroupingId':'frmMenuLateral:lnkExpandirOcultar','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','parameters':{'frmMenuLateral:lnkExpandirOcultar':'frmMenuLateral:lnkExpandirOcultar'} } );return false;">Expandir Tudo</a></div></div></div></td>
+</tr>
+</tbody>
+</table>
+</div></div></td>
+<td class=" sliderPanelGrid"><div id="frmMenuLateral:wrapperPanel" class="wrapperPanel"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenuLateral:btnMeuMenuTemp" name="frmMenuLateral:btnMeuMenuTemp" onclick="A4J.AJAX.Submit('frmMenuLateral',event,{'similarityGroupingId':'frmMenuLateral:btnMeuMenuTemp','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','parameters':{'frmMenuLateral:btnMeuMenuTemp':'frmMenuLateral:btnMeuMenuTemp'} } );return false;" style="display:none;"></a><a class="abaMeuMenu" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenuLateral:btnMeuMenu" name="frmMenuLateral:btnMeuMenu" onclick="A4J.AJAX.Submit('frmMenuLateral',event,{'similarityGroupingId':'frmMenuLateral:btnMeuMenu','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','oncomplete':function(request,event,data){deslocar();},'parameters':{'frmMenuLateral:btnMeuMenu':'frmMenuLateral:btnMeuMenu'} } );return false;"></a><a class="abaMenuGeral" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenuLateral:btnMenuGeral" name="frmMenuLateral:btnMenuGeral" onclick="A4J.AJAX.Submit('frmMenuLateral',event,{'similarityGroupingId':'frmMenuLateral:btnMenuGeral','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','oncomplete':function(request,event,data){deslocar();},'parameters':{'frmMenuLateral:btnMenuGeral':'frmMenuLateral:btnMenuGeral'} } );return false;"></a><a class="abaMenuHOD" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenuLateral:idBtnMenuHod" name="frmMenuLateral:idBtnMenuHod" onclick="A4J.AJAX.Submit('frmMenuLateral',event,{'similarityGroupingId':'frmMenuLateral:idBtnMenuHod','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','oncomplete':function(request,event,data){deslocar();},'parameters':{'frmMenuLateral:idBtnMenuHod':'frmMenuLateral:idBtnMenuHod'} } );return false;"></a></div></td>
+</tr>
+</tbody>
+</table>
+</div><input type="hidden" autocomplete="off" name="frmMenuLateral" value="frmMenuLateral"><input type="hidden" autocomplete="off" name="autoScroll" value=""><script type="text/javascript">function clear_frmMenuLateral() {
+_clearJSFFormParameters('frmMenuLateral','',['frmMenuLateral:j_idcl','frmMenuLateral:_link_hidden_']);
+}
+function clearFormHiddenParams_frmMenuLateral(){clear_frmMenuLateral();}
+function clearFormHiddenParams_frmMenuLateral(){clear_frmMenuLateral();}
+clear_frmMenuLateral();</script><input type="hidden" name="javax.faces.ViewState" id="javax.faces.ViewState" value="j_id1" autocomplete="off"></form>
+
+    
+
+    <div class="page liquid">
+        <div id="header"><form id="frmHeader" name="frmHeader" method="post" action="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000" target="">
+
+    <div class="logo"></div>
+    <div class="contentHeader">
+        <div id="infoUser">
+            <div>USUARIO
+            </div>
+            <div class="UG">
+                <div class="textUG">Código da UG:<span style="color: #14344F;">999001</span>
+                </div>
+            </div>
+        </div>
+        <div class="info">
+
+            <div id="infoSystem">
+<script type="text/javascript" src="./pagina-siafi_files/com_sun_faces_sunjsf.js.jsf"></script>
+<a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" title="Sair do sistema" onclick="var a=function(){fecharJanelaHod();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmHeader'),{'frmHeader:j_id28':'frmHeader:j_id28'},'');}return false};return (a()==false) ? false : b();" class="exit">Sair</a>
+                <div class="bg_right_info"></div>
+
+                <div class="links">Sistema: SIAFI2026 Exercício: 2026 
+                        <span>|</span> Versão 2026.01.109-b4185447
+                </div>
+
+            </div>
+
+            <div class="logo_tesouro"></div>
+            <div id="dateHour"><span id="frmHeader:currentTime_labelCurrentTime">Última atualização: 05/10/2026 às 20:12</span>
+            </div>
+        </div>
+
+    </div><input type="hidden" autocomplete="off" name="frmHeader" value="frmHeader"><input type="hidden" autocomplete="off" name="autoScroll" value=""><script type="text/javascript">function clear_frmHeader() {
+_clearJSFFormParameters('frmHeader','',['frmHeader:j_idcl','frmHeader:_link_hidden_']);
+}
+function clearFormHiddenParams_frmHeader(){clear_frmHeader();}
+function clearFormHiddenParams_frmHeader(){clear_frmHeader();}
+clear_frmHeader();</script><input type="hidden" name="javax.faces.ViewState" id="javax.faces.ViewState" value="j_id1" autocomplete="off"></form>
+        </div>
+
+        <div id="left">
+            <div id="right">
+
+                <div id="containerContent"><form id="frmMenu" name="frmMenu" method="post" action="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000" target="">
+
+    
+    <style type="text/css">
+        .item-menu-ajuda, .item-menu-ajuda:hover {
+            background: url("/siafi2026/cpr-dochabil/weblets/weblets/ui/images/icon_help_modal.png") no-repeat 7px 5px !important;
+            background-size: 18px !important;
+            padding-left: 30px !important;
+        }
+    </style>
+
+    <div id="horizontalMenu">
+        <div class="menu">
+                <ul class="sf-menu sf-js-enabled sf-shadow">
+                    
+                    <li class="current"><a id="frmMenu:lnkSelecionarFuncionalidade" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:lnkSelecionarFuncionalidade':'frmMenu:lnkSelecionarFuncionalidade'},'');}return false};return (a()==false) ? false : b();" class="first">Comunica</a>
+                    </li>
+                        <li class="current"><a id="frmMenu:lnkPaginaInicial" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:lnkPaginaInicial':'frmMenu:lnkPaginaInicial'},'');}return false};return (a()==false) ? false : b();">Painel do Usuário</a>
+                        </li>
+                    
+                    <li class="">
+                        <a style="cursor:pointer;" class="sf-with-ul">Configurar Acesso<span class="sf-sub-indicator"> »</span></a>
+                        <ul style="display: none; visibility: hidden;">
+                            <li><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id44':'frmMenu:j_id44'},'');}return false};return (a()==false) ? false : b();">Trocar UG</a>
+                            </li>
+                                <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#ab" class="sf-with-ul">Trocar Sistema<img src="./pagina-siafi_files/ico_breadcrumbs.gif" style="margin-left:20px;">
+                                <span class="sf-sub-indicator"> »</span></a>
+                                    <ul style="display: none; visibility: hidden;">
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id50':'frmMenu:j_id50'},'');}return false};return (a()==false) ? false : b();">SIAFI2027</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id53':'frmMenu:j_id53'},'');}return false};return (a()==false) ? false : b();">SIAFI2025</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id56':'frmMenu:j_id56'},'');}return false};return (a()==false) ? false : b();">SIAFI2024</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id59':'frmMenu:j_id59'},'');}return false};return (a()==false) ? false : b();">SIAFI2023</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id62':'frmMenu:j_id62'},'');}return false};return (a()==false) ? false : b();">SIAFI2022</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id65':'frmMenu:j_id65'},'');}return false};return (a()==false) ? false : b();">SIAFI2021</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id68':'frmMenu:j_id68'},'');}return false};return (a()==false) ? false : b();">SIAFI2020</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id71':'frmMenu:j_id71'},'');}return false};return (a()==false) ? false : b();">SIAFI2019</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id74':'frmMenu:j_id74'},'');}return false};return (a()==false) ? false : b();">SIAFI2018</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id77':'frmMenu:j_id77'},'');}return false};return (a()==false) ? false : b();">SIAFI2017</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id80':'frmMenu:j_id80'},'');}return false};return (a()==false) ? false : b();">SIAFI2016</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id83':'frmMenu:j_id83'},'');}return false};return (a()==false) ? false : b();">SIAFI2015</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id86':'frmMenu:j_id86'},'');}return false};return (a()==false) ? false : b();">SIAFI2014</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id89':'frmMenu:j_id89'},'');}return false};return (a()==false) ? false : b();">SIAFI2013</a>
+                                            </li>
+                                            <li class="current"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" onclick="var a=function(){showModalStatus();};var b=function(){if(typeof jsfcljs == 'function'){jsfcljs(document.getElementById('frmMenu'),{'frmMenu:j_id92':'frmMenu:j_id92'},'');}return false};return (a()==false) ? false : b();">SIAFI2012</a>
+                                            </li>
+                                    </ul>
+                                </li>
+                        </ul>
+                    </li>
+                    
+                    <li><a class="favoritos" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenu:idLinkAdicionarFavoritos" name="frmMenu:idLinkAdicionarFavoritos" onclick="A4J.AJAX.Submit('frmMenu',event,{'similarityGroupingId':'frmMenu:idLinkAdicionarFavoritos','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','parameters':{'frmMenu:idLinkAdicionarFavoritos':'frmMenu:idLinkAdicionarFavoritos'} } );return false;">Adicionar Favoritos</a>
+                    </li>
+
+                    
+                    <li><a class="first" href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenu:lnkArvoreMenu" name="frmMenu:lnkArvoreMenu" onclick="window.linkHod=this.id;;A4J.AJAX.Submit('frmMenu',event,{'similarityGroupingId':'frmMenu:lnkArvoreMenu','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','oncomplete':function(request,event,data){abrirJanelaHod('');  Richfaces.showModalPanel('modalSequence'); },'parameters':{'frmMenu:lnkArvoreMenu':'frmMenu:lnkArvoreMenu'} } );return false;">Siafi Operacional</a>
+                    </li>
+                </ul>
+
+
+                <div class="acessoRapido"><input id="frmMenu:acessoRapido" type="text" name="frmMenu:acessoRapido" class="ac_input" maxlength="10"><script type="text/javascript">//<![CDATA[
+ {
+	var selector = "#frmMenu\\:acessoRapido";
+	try {
+		selector = eval("#frmMenu\\:acessoRapido");
+	} catch (e) {}
+	jQuery(selector).keypress(function(e){if(e.which == 13) e.preventDefault();});;
+}
+//]]></script><script type="text/javascript">//<![CDATA[
+ {
+	var selector = "#frmMenu\\:acessoRapido";
+	try {
+		selector = eval("#frmMenu\\:acessoRapido");
+	} catch (e) {}
+	jQuery(selector).keyup(function(e){         if(e.which == 13){           jQuery('#frmMenu\\:botaoAcessoRapidoVerificaTipoTransacao').focus().click();          };        });;
+}
+//]]></script><script type="text/javascript">//<![CDATA[
+  jQuery(document).ready(function() {
+	var selector = "#frmMenu\\:acessoRapido";
+	try {
+		selector = eval("#frmMenu\\:acessoRapido");
+	} catch (e) {}
+	jQuery(selector).focus();
+ });
+//]]></script><input id="frmMenu:botaoAcessoRapido" type="submit" name="frmMenu:botaoAcessoRapido" value="Acionar" onclick="showModalStatus();" style="display:none" class="buttonGo"><input class="buttonGo" id="frmMenu:botaoAcessoRapidoVerificaTipoTransacao" name="frmMenu:botaoAcessoRapidoVerificaTipoTransacao" onclick="A4J.AJAX.Submit('frmMenu',event,{'similarityGroupingId':'frmMenu:botaoAcessoRapidoVerificaTipoTransacao','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','oncomplete':function(request,event,data){acessaFuncionalidade();},'parameters':{'frmMenu:botaoAcessoRapidoVerificaTipoTransacao':'frmMenu:botaoAcessoRapidoVerificaTipoTransacao'} } );return false;" title="Executar mnemônico digitado" type="button"><input type="text" name="frmMenu:j_id102" size="1" style="visibility:hidden;display:none;"><a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" id="frmMenu:linkHOD" name="frmMenu:linkHOD" onclick="A4J.AJAX.Submit('frmMenu',event,{'similarityGroupingId':'frmMenu:linkHOD','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','oncomplete':function(request,event,data){abrirJanelaHod('');Richfaces.showModalPanel('modalSequence');},'parameters':{'frmMenu:linkHOD':'frmMenu:linkHOD'} } );return false;" style="display:none" target="_hod">HOD</a>
+                </div><input id="frmMenu:hiddenAcessoRapido" type="hidden" name="frmMenu:hiddenAcessoRapido" value="normal"><script type="text/javascript">//<![CDATA[
+function acessaFuncionalidade(elm, param) {
+	var selector = "";
+	try {
+		selector = eval("");
+	} catch (e) {}
+	
+	jQuery(elm || selector).each(function(){        var hiddenAcessoRapido = jQuery('#frmMenu\\:hiddenAcessoRapido');        var isHod = hiddenAcessoRapido.val() == 'hod';                 var isHodManut = hiddenAcessoRapido.val() == 'hod_manut';                 var isErro = hiddenAcessoRapido.val() == 'erro';                              if (!isErro) {                  if (!isHod && !isHodManut) {                            jQuery('#frmMenu\\:botaoAcessoRapido').focus().click();                  } else {                      if (isHodManut) {                          alert('Funcionalidade em manutenção');                      }                      var link = jQuery('#frmMenu\\:linkHOD');                      link.click();                  }                 }        });;
+}
+//]]></script>
+        </div>
+    </div><script id="frmMenu:j_id108" type="text/javascript">//<![CDATA[
+		reRenderModalSequence=function(){A4J.AJAX.Submit('frmMenu',null,{'similarityGroupingId':'frmMenu:j_id108','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','containerId':'frmMenu:j_id107','oncomplete':function(request,event,data){document.getElementById('formModalSequence:codigoSequence').focus();},'parameters':{'frmMenu:j_id108':'frmMenu:j_id108'} } )};
+		//]]></script><span id="frmMenu:panelGroupAjudaModal_modalSequence">
+        <div id="id_boxAjudaModal_modalSequence" style="display:none">
+            <div class="containerBoxAjuda">
+                        <input type="hidden" id="inputHiddenModal_modalSequence" value="http://manualsiafi.tesouro.gov.br/manualsiafi/conteudo_help_view?uid=4513134522e41c5a1bc75f37e585e860">
+            </div>
+        </div></span><div id="frmMenu:modalSequence" style="display: none;"><input autocomplete="off" id="frmMenu:modalSequenceOpenedState" name="frmMenu:modalSequenceOpenedState" type="hidden"><div class="rich-modalpanel infoBox" id="frmMenu:modalSequenceContainer" style="position: absolute; display: none; z-index: 100; background-color: inherit;"><div class="rich-mpnl-mask-div-opaque rich-mpnl-mask-div" id="frmMenu:modalSequenceDiv" style="z-index: -1;"><button class="rich-mpnl-button" id="frmMenu:modalSequenceFirstHref"></button></div><div class="rich-mpnl-panel"><div class="rich-mp-container" id="frmMenu:modalSequenceCDiv" style="position: absolute; left: 0px; top: 0px; z-index: 9;"><div class="rich-mpnl-shadow" id="frmMenu:modalSequenceShadowDiv"></div><div class="rich-mpnl-ovf-hd rich-mpnl-trim rich-mpnl-content" id="frmMenu:modalSequenceContentDiv" style="overflow:hidden;"><table border="0" cellpadding="0" cellspacing="0" class="rich-mp-content-table" id="frmMenu:modalSequenceContentTable" style="height: 100%; width: 100%;"><tbody><tr style="height: 1%;"><td class="rich-mpnl-header-cell"><div class="rich-mpnl-text rich-mpnl-header " id="frmMenu:modalSequenceHeader" style="white-space: nowrap; cursor: move;"><span id="frmMenu:pgTitulo_modalSequence">
+						<div class="titleModal">Código de acesso do Hod</div></span></div></td></tr><tr style="height: 99%"><td class="rich-mpnl-body" valign="top">
+			<div class="infoBoxContent" id="iBC_modalSequence">
+    			<div id="functionsMenu" style="width: 30px !important;">
+					<a href="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/painel.jsf#" class="btAjudaModal ajudaModalControl" title="Obter ajuda" onclick="abrirJanelaAjudaModal('modalSequence');return false;"></a>
+				</div>
+				<div id="bodyContentModal_modalSequence" style="margin: none; width: 95% "><span id="frmMenu:painelValidacaoModalSequence">
+                    <div id="divMsgErroModalSequence" class="container">
+                        <ol></ol>
+                    </div></span><span id="frmMenu:pgModalSequence">
+
+	<div id="pnMsgConfSequence" class="line infoBox" style=""><label id="frmMenu:lbMsgConfirmacaoSequence">
+Copie o código abaixo e informe ao ingressar no Siafi Operacional via HOD.</label>
+
+    </div>
+
+	<div id="pnConfOperacaoSequence" class="line infoBox" style="">
+
+	<div id="txtSequence" class="unit unitGroup " style="">
+
+				<div class="unit unitLabel">
+						<span class="required">*</span><label for="frmMenu:codigoSequence">
+Código de acesso gerado:</label>
+				</div>
+
+				<div class="unit unitData"><textarea id="frmMenu:codigoSequence" name="frmMenu:codigoSequence" onfocus="A4J.AJAX.Submit('frmMenu',event,{'similarityGroupingId':'frmMenu:j_id124','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','containerId':'frmMenu:j_id107','parameters':{'frmMenu:j_id124':'frmMenu:j_id124'} } )" rows="1" style="width: 370px; font-size: 18px;" readonly="readonly"></textarea>
+
+				</div>
+
+    </div>
+
+    </div>
+                    <br>
+
+	<div id="pnBotoesSequence" class="line line containerButtons" style=""><input id="frmMenu:btnCopiarSequence" type="submit" name="frmMenu:btnCopiarSequence" value="Copiar" onclick="                                 if (navigator.clipboard) {                                     navigator.clipboard.writeText('')                                     .then(() =&gt; console.log('Texto copiado com sucesso!'))                                     .catch(err =&gt; console.error('Erro ao copiar texto:', err));                                 } else {                                     const tempInput = document.createElement('input');                                     tempInput.value = '';                                     document.body.appendChild(tempInput);                                     tempInput.select();                                     document.execCommand('copy');                                     document.body.removeChild(tempInput);                                     console.log('Texto copiado com o método antigo.');                                 }                                 Richfaces.hideModalPanel('modalSequence');                                 return false;" class="button"><input class="button" id="frmMenu:btnFecharSequence" name="frmMenu:btnFecharSequence" onclick="Richfaces.hideModalPanel('modalSequence');;A4J.AJAX.Submit('frmMenu',event,{'similarityGroupingId':'frmMenu:btnFecharSequence','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','containerId':'frmMenu:j_id107','parameters':{'frmMenu:btnFecharSequence':'frmMenu:btnFecharSequence'} } );return false;" value="Fechar" type="button">
+
+    </div></span>
+			    </div>
+		    </div></td></tr></tbody></table></div></div></div><div class="rich-mpnl-mask-div rich-mpnl-mask-div-transparent" id="frmMenu:modalSequenceCursorDiv" style="z-index: -200;"><button class="rich-mpnl-button" id="frmMenu:modalSequenceLastHref"></button></div><script type="text/javascript">new ModalPanel('frmMenu:modalSequence',
+				{
+					width: 430,
+					height: 210,
+
+					minWidth: -1,
+					minHeight: -1,
+
+					resizeable: false,
+					moveable: true,
+
+					left: "auto",
+					top: "auto",
+
+					zindex: 100,onresize: '',onmove: '',onshow: function(event){desabilitarBarraRolagemFundo();reRenderModalSequence();},onhide: function(event){habilitarBarraRolagemFundo();},onbeforeshow: '',onbeforehide: '',
+					domElementAttachment: "body",				
+					keepVisualState: false,
+					showWhenRendered: false,
+					selectBehavior: "disable",
+
+					autosized: false,
+					overlapEmbedObjects: false});</script></div><script type="text/javascript"></script></div><input type="hidden" autocomplete="off" name="frmMenu" value="frmMenu"><input type="hidden" autocomplete="off" name="autoScroll" value=""><script type="text/javascript">function clear_frmMenu() {
+_clearJSFFormParameters('frmMenu','',['frmMenu:_link_hidden_','frmMenu:j_idcl']);
+}
+function clearFormHiddenParams_frmMenu(){clear_frmMenu();}
+function clearFormHiddenParams_frmMenu(){clear_frmMenu();}
+clear_frmMenu();</script><input type="hidden" name="javax.faces.ViewState" id="javax.faces.ViewState" value="j_id1" autocomplete="off"></form>
+                    
+
+                    <div id="printHeaderContent">
+                        <div id="print">
+                            <img alt="Siafi" src="./pagina-siafi_files/logo_print.png">
+                        </div>
+                        <div id="printTesouro">
+                            <img alt="STN - Secretaria do Tesouro Nacional" src="./pagina-siafi_files/logo_tesouro_print.png">
+                        </div>
+                    </div>
+
+                    <div id="content" class="dashboard-content">
+                        <noscript>
+                            <div class="warnMessage" style="margin: 0 25px; margin-bottom: 25px;">
+                                <h3>Advert&ecirc;ncia</h3>
+                                <span>Para que a pgina seja exibida corretamente, o
+                                        navegador dever&aacute; suportar Javascript.</span>
+                            </div>
+                        </noscript>
+                        <div id="bodyContent" class="dashboard-body-content"><div id="mensagens"><dl id="j_id134" class="rich-messages" style="display: none; "><dt></dt></dl><span id="idProcessScroll"></span></div>
+		<script type="text/javascript">
+		/* <![CDATA[ */
+		var contShowStatus = 0;		
+		function showModalStatus() {
+			Richfaces.showModalPanel('mpStatus');
+			contShowStatus++;
+		}		
+		function hideModalStatus() {
+			contShowStatus--;
+			if(contShowStatus <= 0) {
+				Richfaces.hideModalPanel('mpStatus');
+				contShowStatus = 0;
+			}
+		}
+
+		//impedir que ESC cancele as requisições AJAX
+		document.onkeydown = function(evt) {
+			if(evt && evt.which == 27) {
+				evt.preventDefault(); 
+			} else if(window.event && window.event.keyCode == 27) {
+				window.event.returnValue = false;
+			}
+		}
+
+		/* ]]> */
+		</script><div id="mpStatus" style="display: none;"><input autocomplete="off" id="mpStatusOpenedState" name="mpStatusOpenedState" type="hidden"><div class="rich-modalpanel " id="mpStatusContainer" style="position: absolute; display: none; z-index: 100; background-color: inherit;"><div class="rich-mpnl-mask-div-opaque rich-mpnl-mask-div" id="mpStatusDiv" style="z-index: -1;"><button class="rich-mpnl-button" id="mpStatusFirstHref"></button></div><div class="rich-mpnl-panel"><div class="rich-mp-container" id="mpStatusCDiv" style="position: absolute; left: 0px; top: 0px; z-index: 9;"><div class="rich-mpnl-shadow" id="mpStatusShadowDiv"></div><div class="rich-mpnl-ovf-hd rich-mpnl-trim rich-mpnl-content" id="mpStatusContentDiv"><table border="0" cellpadding="0" cellspacing="0" class="rich-mp-content-table" id="mpStatusContentTable" style="height: 100%; width: 100%;"><tbody><tr style="height: 1%;"><td class="rich-mpnl-header-cell"><div class="rich-mpnl-text rich-mpnl-header " id="mpStatusHeader" style="white-space: nowrap;">Aguarde...</div></td></tr><tr style="height: 99%"><td class="rich-mpnl-body" valign="top"><img src="./pagina-siafi_files/ajax-loader.gif"></td></tr></tbody></table></div></div></div><div class="rich-mpnl-mask-div rich-mpnl-mask-div-transparent" id="mpStatusCursorDiv" style="z-index: -200;"><button class="rich-mpnl-button" id="mpStatusLastHref"></button></div><script type="text/javascript">new ModalPanel('mpStatus',
+				{
+					width: 185,
+					height: 65,
+
+					minWidth: -1,
+					minHeight: -1,
+
+					resizeable: false,
+					moveable: false,
+
+					left: "auto",
+					top: "auto",
+
+					zindex: 100,onresize: '',onmove: '',onshow: '',onhide: '',onbeforeshow: '',onbeforehide: '',
+					domElementAttachment: "",				
+					keepVisualState: false,
+					showWhenRendered: false,
+					selectBehavior: "disable",
+
+					autosized: false,
+					overlapEmbedObjects: false});</script></div><script type="text/javascript"></script></div>
+	
+	<script type="text/javascript">
+		/* <![CDATA[ */
+		
+		var contShowStatusMainframe = 0;
+		var counter = 0;
+        var intervalID;
+        
+		function showModalStatusMainframe() {
+			contShowStatusMainframe++;
+			if (contShowStatusMainframe == 1) {
+				Richfaces.showModalPanel('carregandoMainframe');
+				startProgress();
+			}
+		}
+				
+		function hideModalStatusMainframe() {
+			counter = 0;
+			contShowStatusMainframe = 0;
+			Richfaces.hideModalPanel('carregandoMainframe'); 
+			clearInterval(intervalID);			
+		}
+		
+        function updateProgress(i) {
+        	counter += 3.33;
+        	document.getElementById('ajaxCarregandoMainframeSubview:formCarregando:progressBar').component.setValue(counter);
+            if (counter > 100) {
+            	document.getElementById('ajaxCarregandoMainframeSubview:formCarregando:mensagemTimeout').style.display = 'block';
+            	document.getElementById('ajaxCarregandoMainframeSubview:formCarregando:btnFecharModalAguarde').style.display = 'block';
+            	document.getElementById('ajaxCarregandoMainframeSubview:formCarregando:mensagemProcessando').style.display = 'none';
+            	clearInterval(intervalID);
+            }
+        }
+            
+		function startProgress(){
+            document.getElementById('ajaxCarregandoMainframeSubview:formCarregando:progressBar').component.enable();
+            document.getElementById('ajaxCarregandoMainframeSubview:formCarregando:progressBar').component.setValue(1);
+        	intervalID = setInterval(updateProgress, 1000);
+        }
+		
+		//impedir que ESC cancele as requisições AJAX
+		document.onkeydown = function(evt) {
+			if(evt && evt.which == 27) {
+				evt.preventDefault(); 
+			} else if(window.event && window.event.keyCode == 27) {
+				window.event.returnValue = false;
+			}
+		}
+		/* ]]> */ 
+	</script><span id="ajaxStatusMainframe"><span id="ajaxStatusMainframe.start" style="display: none"></span><script type="text/javascript">
+window.document.getElementById('ajaxStatusMainframe.start').onstart=function(){showModalStatusMainframe();};
+</script><span id="ajaxStatusMainframe.stop"></span><script type="text/javascript">
+window.document.getElementById('ajaxStatusMainframe.stop').onstop=function(){hideModalStatusMainframe();};
+</script></span><div id="ajaxCarregandoMainframeSubview:carregandoMainframe" style="display: none;"><input autocomplete="off" id="ajaxCarregandoMainframeSubview:carregandoMainframeOpenedState" name="ajaxCarregandoMainframeSubview:carregandoMainframeOpenedState" type="hidden"><div class="rich-modalpanel " id="ajaxCarregandoMainframeSubview:carregandoMainframeContainer" style="position: absolute; display: none; z-index: 100; background-color: inherit;"><div class="rich-mpnl-mask-div-opaque rich-mpnl-mask-div" id="ajaxCarregandoMainframeSubview:carregandoMainframeDiv" style="z-index: -1;"><button class="rich-mpnl-button" id="ajaxCarregandoMainframeSubview:carregandoMainframeFirstHref"></button></div><div class="rich-mpnl-panel"><div class="rich-mp-container" id="ajaxCarregandoMainframeSubview:carregandoMainframeCDiv" style="position: absolute; left: 0px; top: 0px; z-index: 9;"><div class="rich-mpnl-shadow" id="ajaxCarregandoMainframeSubview:carregandoMainframeShadowDiv"></div><div class="rich-mpnl-ovf-hd rich-mpnl-trim rich-mpnl-content" id="ajaxCarregandoMainframeSubview:carregandoMainframeContentDiv"><table border="0" cellpadding="0" cellspacing="0" class="rich-mp-content-table" id="ajaxCarregandoMainframeSubview:carregandoMainframeContentTable" style="height: 100%; width: 100%;"><tbody><tr style="height: 1%;"><td class="rich-mpnl-header-cell"><div class="rich-mpnl-text rich-mpnl-header " id="ajaxCarregandoMainframeSubview:carregandoMainframeHeader" style="white-space: nowrap;">Aguarde...</div></td></tr><tr style="height: 99%"><td class="rich-mpnl-body" valign="top"><form id="ajaxCarregandoMainframeSubview:formCarregando" name="ajaxCarregandoMainframeSubview:formCarregando" method="post" action="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000" target="">
+			<table style="width:100%">
+				<tbody><tr style="height:55px;"><td>
+					<div align="center"><span id="ajaxCarregandoMainframeSubview:formCarregando:mensagemProcessando">Processando...</span><span id="ajaxCarregandoMainframeSubview:formCarregando:mensagemTimeout" class="unit unitLabel" style="display:none">Por motivo inesperado o sistema permanece processando a operação.</span>
+						<br>
+					</div>
+				</td></tr>
+				<tr style="height:40px;"><td><div id="ajaxCarregandoMainframeSubview:formCarregando:progressBar"><div style="" id="ajaxCarregandoMainframeSubview:formCarregando:progressBar:initialState"></div><div class="rich-progress-bar-block rich-progress-bar-width rich-progress-bar-shell-dig " id="ajaxCarregandoMainframeSubview:formCarregando:progressBar:progressState" style="display: none"><div class="rich-progress-bar-width rich-progress-bar-remained rich-progress-bar-padding null" id="ajaxCarregandoMainframeSubview:formCarregando:progressBar:remain"></div><div class="rich-progress-bar-uploaded-dig" id="ajaxCarregandoMainframeSubview:formCarregando:progressBar:upload" style="; width: 0%;"><div class="rich-progress-bar-height-dig rich-progress-bar-width rich-progress-bar-completed rich-progress-bar-padding null" id="ajaxCarregandoMainframeSubview:formCarregando:progressBar:complete"></div></div></div><div id="ajaxCarregandoMainframeSubview:formCarregando:progressBar:completeState" style="display: none"><img src="./pagina-siafi_files/ajax-loader-mainframe.gif"></div><span style="display: none;"><script type="text/javascript">new ProgressBar('ajaxCarregandoMainframeSubview:formCarregando:progressBar',{'mode':'client','markup':[new E('span',{'style':'text\x2Dalign:center'},[new ET(function (context) { return Richfaces.evalMacro("(Math.round(value) == maxValue) ? \'0\' : (Math.round((maxValue\x2Dvalue)/3.33))", context)})])
+],'options':{'similarityGroupingId':'ajaxCarregandoMainframeSubview:formCarregando:progressBar','pollId':'ajaxCarregandoMainframeSubview:formCarregando:progressBar','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','pollinterval':1000,'parameters':{'ajaxCarregandoMainframeSubview:formCarregando:progressBar':'ajaxCarregandoMainframeSubview:formCarregando:progressBar','percent':'percent','ajaxSingle':'ajaxCarregandoMainframeSubview:formCarregando:progressBar'} } ,'value':0} )
+;
+$('ajaxCarregandoMainframeSubview:formCarregando:progressBar').component.renderLabel([new E('span',{'style':'text\x2Dalign:center'},[new ET(function (context) { return Richfaces.evalMacro("(Math.round(value) == maxValue) ? \'0\' : (Math.round((maxValue\x2Dvalue)/3.33))", context)})])
+],null);
+
+$('ajaxCarregandoMainframeSubview:formCarregando:progressBar').component.renderState('initialState');</script></span></div>
+				</td></tr>
+				<tr style="height:30px;"><td>
+					<div align="center"><script id="ajaxCarregandoMainframeSubview:formCarregando:j_id150" type="text/javascript">//<![CDATA[
+		recarregarFuncionalidade=function(){A4J.AJAX.Submit('ajaxCarregandoMainframeSubview:formCarregando',null,{'similarityGroupingId':'ajaxCarregandoMainframeSubview:formCarregando:j_id150','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','parameters':{'ajaxCarregandoMainframeSubview:formCarregando:j_id150':'ajaxCarregandoMainframeSubview:formCarregando:j_id150'} ,'status':'ajaxCarregando'} )};
+		//]]></script><input class="button buttonPage" id="ajaxCarregandoMainframeSubview:formCarregando:btnFecharModalAguarde" name="ajaxCarregandoMainframeSubview:formCarregando:btnFecharModalAguarde" onclick="recarregarFuncionalidade();;A4J.AJAX.Submit('ajaxCarregandoMainframeSubview:formCarregando',event,{'similarityGroupingId':'ajaxCarregandoMainframeSubview:formCarregando:btnFecharModalAguarde','actionUrl':'/siafi2026/cpr\x2Ddochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000','parameters':{'ajaxCarregandoMainframeSubview:formCarregando:btnFecharModalAguarde':'ajaxCarregandoMainframeSubview:formCarregando:btnFecharModalAguarde'} } );return false;" value="Fechar" style="display:none" type="button">
+					</div>
+				</td></tr>
+			</tbody></table><input type="hidden" autocomplete="off" name="ajaxCarregandoMainframeSubview:formCarregando" value="ajaxCarregandoMainframeSubview:formCarregando"><input type="hidden" autocomplete="off" name="autoScroll" value=""><script type="text/javascript">function clear_ajaxCarregandoMainframeSubview_3AformCarregando() {
+_clearJSFFormParameters('ajaxCarregandoMainframeSubview:formCarregando','',['ajaxCarregandoMainframeSubview:formCarregando:_link_hidden_','ajaxCarregandoMainframeSubview:formCarregando:j_idcl']);
+}
+function clearFormHiddenParams_ajaxCarregandoMainframeSubview_3AformCarregando(){clear_ajaxCarregandoMainframeSubview_3AformCarregando();}
+function clearFormHiddenParams_ajaxCarregandoMainframeSubview_formCarregando(){clear_ajaxCarregandoMainframeSubview_3AformCarregando();}
+clear_ajaxCarregandoMainframeSubview_3AformCarregando();</script><input type="hidden" name="javax.faces.ViewState" id="javax.faces.ViewState" value="j_id1" autocomplete="off"></form></td></tr></tbody></table></div></div></div><div class="rich-mpnl-mask-div rich-mpnl-mask-div-transparent" id="ajaxCarregandoMainframeSubview:carregandoMainframeCursorDiv" style="z-index: -200;"><button class="rich-mpnl-button" id="ajaxCarregandoMainframeSubview:carregandoMainframeLastHref"></button></div><script type="text/javascript">new ModalPanel('ajaxCarregandoMainframeSubview:carregandoMainframe',
+				{
+					width: 186,
+					height: 160,
+
+					minWidth: -1,
+					minHeight: -1,
+
+					resizeable: false,
+					moveable: false,
+
+					left: "auto",
+					top: "auto",
+
+					zindex: 100,onresize: '',onmove: '',onshow: '',onhide: '',onbeforeshow: '',onbeforehide: '',
+					domElementAttachment: "",				
+					keepVisualState: false,
+					showWhenRendered: false,
+					selectBehavior: "disable",
+
+					autosized: false,
+					overlapEmbedObjects: false});</script></div><script type="text/javascript"></script></div><span id="_viewRoot:status"><span id="_viewRoot:status.start" style="display: none"></span><script type="text/javascript">
+window.document.getElementById('_viewRoot:status.start').onstart=function(){showModalStatus();};
+</script><span id="_viewRoot:status.stop"></span><script type="text/javascript">
+window.document.getElementById('_viewRoot:status.stop').onstop=function(){hideModalStatus();};
+</script></span><input id="nomeSistema" type="hidden" name="nomeSistema" value="https://siafi.tesouro.gov.br/siafi2026">
+<form id="formDetalharDocumento" name="formDetalharDocumento" method="post" action="https://siafi.tesouro.gov.br/siafi2026/cpr-dochabil/private/pages/transacoes/painel/painel.jsf;jsessionid=SESSAOFICTICIA?usuario=00000000000000000000000000000000" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="formDetalharDocumento" value="formDetalharDocumento">
+<input id="formDetalharDocumento:inputDocumento" type="hidden" name="formDetalharDocumento:inputDocumento"><input id="formDetalharDocumento:btnDetalharDocumento" type="submit" name="formDetalharDocumento:btnDetalharDocumento" value="" onclick="console.log('click detalharDocumento');" style="display: none;"><input type="hidden" name="javax.faces.ViewState" id="javax.faces.ViewState" value="j_id1" autocomplete="off">
+</form>
+                                    <div id="dashboard"><siafi-dashboard _nghost-tkk-c58="" ng-version="9.1.13"><dash-aguarde _ngcontent-tkk-c58="" _nghost-tkk-c37=""><p-dialog _ngcontent-tkk-c37="" class="ng-tns-c36-0"><!----></p-dialog></dash-aguarde><div _ngcontent-tkk-c58="" class="dashboard-title"><div _ngcontent-tkk-c58="" class="dashboard-title-text"><span _ngcontent-tkk-c58="">Siafiweb - Painel do Usuário</span></div><div _ngcontent-tkk-c58=""><a _ngcontent-tkk-c58="" target="_blank" href="https://e-servicos.tesouro.gov.br/#/public/homeUsuario/Area/1/Servico/1380729" class="button-reportar-suspeita"><i _ngcontent-tkk-c58="" class="fa-solid fa-shield-halved"></i> Reportar Atividade Suspeita </a></div></div><div _ngcontent-tkk-c58="" class="ng-star-inserted"><div _ngcontent-tkk-c58="" class="dashboards"><div _ngcontent-tkk-c58=""><dash-anomalias _ngcontent-tkk-c58="" _nghost-tkk-c52=""><p-card _ngcontent-tkk-c52="" class="animate-glow" hidden=""><div class="ui-card ui-widget ui-widget-content ui-corner-all"><!----><div class="ui-card-body"><!----><!----><div class="ui-card-content"><dash-painel-revisar-operacao _ngcontent-tkk-c52="" _nghost-tkk-c51=""><div _ngcontent-tkk-c51="" class="analise-op"><div _ngcontent-tkk-c51="" class="analise-op-header"><div _ngcontent-tkk-c51="" class="cabecalho"><div _ngcontent-tkk-c51="" class="cabecalho-destaque"><h2 _ngcontent-tkk-c51="">Verificação de Ordens de Pagamento fora do padrão</h2></div><div _ngcontent-tkk-c51="" class="cabecalho-detalhe"> As Ordens de Pagamento (OPs) abaixo já foram pagas; contudo, foram classificadas como fora do padrão por nosso sistema de prevenção de fraudes. Sua revisão é muito importante para melhorar a precisão da análise e evitar alertas desnecessários. </div></div></div><div _ngcontent-tkk-c51="" class="analise-op-col-list"><dash-lista-ops-reconhecer _ngcontent-tkk-c51="" _nghost-tkk-c38=""><div _ngcontent-tkk-c38="" class="analise-op-col-header"> OPs Pagas a Verificar </div><div _ngcontent-tkk-c38="" class="analise-op-list"><!----></div></dash-lista-ops-reconhecer></div><div _ngcontent-tkk-c51="" class="analise-op-detail"><div _ngcontent-tkk-c51="" class="detalhe-op ng-star-inserted"><p-progressspinner _ngcontent-tkk-c51=""><div role="alert" aria-busy="true" class="ui-progress-spinner"><svg viewBox="25 25 50 50" class="ui-progress-spinner-svg" style="animation-duration: 2s;"><circle cx="50" cy="50" r="20" stroke-miterlimit="10" class="ui-progress-spinner-circle" fill="none" stroke-width="2"></circle></svg></div></p-progressspinner></div><!----><!----></div></div></dash-painel-revisar-operacao></div><!----></div></div></p-card></dash-anomalias></div><div _ngcontent-tkk-c58="" class="flex-card-acesso-usuario"><dash-acesso-usuario _ngcontent-tkk-c58="" _nghost-tkk-c53=""><div _ngcontent-tkk-c53="" class="dash-acesso-usuario"><p-card _ngcontent-tkk-c53=""><div class="ui-card ui-widget ui-widget-content ui-corner-all"><div class="ui-card-header ng-star-inserted"><p-header _ngcontent-tkk-c53=""><div _ngcontent-tkk-c53="" class="cabecalho"><div _ngcontent-tkk-c53="" class="cabecalho-destaque"><h2 _ngcontent-tkk-c53="">Registros de Acesso</h2></div><div _ngcontent-tkk-c53="" class="cabecalho-detalhe ng-star-inserted"> Últimos 100 registros até sexta-feira, 02 de outubro </div><!----></div></p-header></div><!----><div class="ui-card-body"><!----><!----><div class="ui-card-content"><div _ngcontent-tkk-c53="" class="spinner-container"><!----></div><p-dataview _ngcontent-tkk-c53="" paginatorposition="bottom" class="ng-star-inserted"><div class="ui-dataview ui-widget ui-dataview-list"><!----><!----><div class="ui-dataview-header ui-widget-header ui-corner-top"></div><!----><div class="ui-dataview-content ui-widget-content"><div class="p-grid"><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:18: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">GEROP</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Gerenciar Ordem De Pagamento</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:18: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">TROCAUG</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Troca De Ug</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:18: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">TROCAUG</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Troca De Ug</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:13: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">GEROP</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Gerenciar Ordem De Pagamento</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:13: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">TROCAUG</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Troca De Ug</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:13: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">TROCAUG</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Troca De Ug</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:10: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">GEROP</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Gerenciar Ordem De Pagamento</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 29/09/2026 09:10: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">LOGON</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53=""></span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 22/09/2026 12:12: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">GEROP</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Gerenciar Ordem De Pagamento</span></div></div><!----><div _ngcontent-tkk-c53="" class="atividade ng-star-inserted"><div _ngcontent-tkk-c53="" class="atividade-header"><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="">em 22/09/2026 12:12: </span><span _ngcontent-tkk-c53="" class="atividade-mnemonico">TROCAUG</span></div><div _ngcontent-tkk-c53=""><span _ngcontent-tkk-c53="" class="atividade-sistema">SIAFI2026</span></div></div><div _ngcontent-tkk-c53="" class="atividade-content"><span _ngcontent-tkk-c53="">Troca De Ug</span></div></div><!----><!----><!----></div></div><p-paginator styleclass="ui-paginator-bottom" class="ng-star-inserted"><div class="ui-paginator-bottom ui-paginator ui-widget ui-widget-header ui-unselectable-text ui-helper-clearfix ng-star-inserted"><!----><!----><a class="ui-paginator-first ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-step-backward"></span></a><a class="ui-paginator-prev ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-caret-left"></span></a><span class="ui-paginator-pages"><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ui-state-active ng-star-inserted">1</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">2</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">3</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">4</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">5</a><!----></span><a class="ui-paginator-next ui-paginator-element ui-state-default ui-corner-all" tabindex="0"><span class="ui-paginator-icon pi pi-caret-right"></span></a><a class="ui-paginator-last ui-paginator-element ui-state-default ui-corner-all" tabindex="0"><span class="ui-paginator-icon pi pi-step-forward"></span></a><!----><!----></div><!----></p-paginator><!----><!----></div></p-dataview><!----></div><!----></div></div></p-card></div></dash-acesso-usuario></div><div _ngcontent-tkk-c58="" class="flex-table-wrapper"><div _ngcontent-tkk-c58="" class="flex-table-cards"><div _ngcontent-tkk-c58="" class="flex-card"><dash-ops-assinadas _ngcontent-tkk-c58="" _nghost-tkk-c54=""><div _ngcontent-tkk-c54="" class="dash-ops-assinadas"><div _ngcontent-tkk-c54="" class="flex-card"><p-card _ngcontent-tkk-c54=""><div class="ui-card ui-widget ui-widget-content ui-corner-all"><div class="ui-card-header ng-star-inserted"><p-header _ngcontent-tkk-c54=""><div _ngcontent-tkk-c54="" class="cabecalho"><div _ngcontent-tkk-c54="" class="cabecalho-destaque"><h2 _ngcontent-tkk-c54="">Ordens de Pagamento assinadas por mim</h2><a _ngcontent-tkk-c54="" class="link-dashboard">Acessar GEROP</a></div><div _ngcontent-tkk-c54="" class="cabecalho-detalhe"> Assinadas nos últimos 10 dias </div></div></p-header></div><!----><div class="ui-card-body"><!----><!----><div class="ui-card-content"><!----><!----><p-table _ngcontent-tkk-c54="" paginatorposition="bottom"><div class="ui-table ui-widget"><!----><!----><!----><!----><div class="ui-table-wrapper ng-star-inserted"><table role="grid"><!----><thead class="ui-table-thead"><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><th _ngcontent-tkk-c54="" class="p-text-center" style="width: 12rem;">Ordem de Pagamento</th><th _ngcontent-tkk-c54="" class="p-text-center">Favorecido</th><th _ngcontent-tkk-c54="" class="p-text-center" style="width: 10rem;">Valor</th><th _ngcontent-tkk-c54="" class="p-text-center" style="width: 8rem;">Assinado em</th></tr><!----><!----></thead><tbody class="ui-table-tbody"><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000075 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h45min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000074 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h45min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000073 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h44min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000072 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h44min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000071 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000070 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000069 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000068 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000067 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h41min </td></tr><!----><!----><tr _ngcontent-tkk-c54="" class="ng-star-inserted"><td _ngcontent-tkk-c54="" class="p-text-center"><a _ngcontent-tkk-c54="" class="link-dashboard"> 167777/2026OP000066 </a></td><td _ngcontent-tkk-c54="" class="p-text-left"><span _ngcontent-tkk-c54=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c54="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c54="" class="p-text-center"> 13h41min </td></tr><!----><!----><!----><!----><!----><!----><!----><!----><!----></tbody><!----></table></div><!----><!----><p-paginator styleclass="ui-paginator-bottom" class="ng-star-inserted"><div class="ui-paginator-bottom ui-paginator ui-widget ui-widget-header ui-unselectable-text ui-helper-clearfix ng-star-inserted"><!----><!----><a class="ui-paginator-first ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-step-backward"></span></a><a class="ui-paginator-prev ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-caret-left"></span></a><span class="ui-paginator-pages"><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ui-state-active ng-star-inserted">1</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">2</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">3</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">4</a><!----></span><a class="ui-paginator-next ui-paginator-element ui-state-default ui-corner-all" tabindex="0"><span class="ui-paginator-icon pi pi-caret-right"></span></a><a class="ui-paginator-last ui-paginator-element ui-state-default ui-corner-all" tabindex="0"><span class="ui-paginator-icon pi pi-step-forward"></span></a><!----><!----></div><!----></p-paginator><!----><!----><!----><!----><!----></div></p-table></div><!----></div></div></p-card></div></div></dash-ops-assinadas></div><div _ngcontent-tkk-c58="" class="flex-card"><dash-ops-alteradas _ngcontent-tkk-c58="" _nghost-tkk-c55=""><div _ngcontent-tkk-c55="" class="flex-card"><p-card _ngcontent-tkk-c55=""><div class="ui-card ui-widget ui-widget-content ui-corner-all"><div class="ui-card-header ng-star-inserted"><p-header _ngcontent-tkk-c55=""><div _ngcontent-tkk-c55="" class="cabecalho"><div _ngcontent-tkk-c55="" class="cabecalho-destaque"><h2 _ngcontent-tkk-c55="">Ordens de Pagamento criadas/alteradas por mim</h2><a _ngcontent-tkk-c55="" class="link-dashboard">Acessar GEROP</a></div><div _ngcontent-tkk-c55="" class="cabecalho-detalhe"> Criadas/Alteradas nos últimos 10 dias </div></div></p-header></div><!----><div class="ui-card-body"><!----><!----><div class="ui-card-content"><!----><!----><p-table _ngcontent-tkk-c55="" paginatorposition="bottom"><div class="ui-table ui-widget"><!----><!----><!----><!----><div class="ui-table-wrapper ng-star-inserted"><table role="grid"><!----><thead class="ui-table-thead"><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><th _ngcontent-tkk-c55="" class="p-text-center" style="width: 12rem;">Ordem de Pagamento</th><th _ngcontent-tkk-c55="" class="p-text-center">Favorecido</th><th _ngcontent-tkk-c55="" class="p-text-center" style="width: 10rem;">Valor</th><th _ngcontent-tkk-c55="" class="p-text-center" style="width: 8rem;">Alterado em</th></tr><!----><!----></thead><tbody class="ui-table-tbody"><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000075 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h45min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000074 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h45min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000073 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h44min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000072 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h44min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000071 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000070 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000069 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000068 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000067 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 130,16 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h42min </td></tr><!----><!----><tr _ngcontent-tkk-c55="" class="ng-star-inserted"><td _ngcontent-tkk-c55="" class="p-text-center"><a _ngcontent-tkk-c55="" class="link-dashboard"> 167777/2026OP000066 </a></td><td _ngcontent-tkk-c55="" class="p-text-left"><span _ngcontent-tkk-c55=""> BANCO DO BRASIL SA</span></td><td _ngcontent-tkk-c55="" class="p-text-right"> 195,23 </td><td _ngcontent-tkk-c55="" class="p-text-center"> 13h41min </td></tr><!----><!----><!----><!----><!----><!----><!----><!----><!----></tbody><!----></table></div><!----><!----><p-paginator styleclass="ui-paginator-bottom" class="ng-star-inserted"><div class="ui-paginator-bottom ui-paginator ui-widget ui-widget-header ui-unselectable-text ui-helper-clearfix ng-star-inserted"><!----><!----><a class="ui-paginator-first ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-step-backward"></span></a><a class="ui-paginator-prev ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-caret-left"></span></a><span class="ui-paginator-pages"><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ui-state-active ng-star-inserted">1</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">2</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">3</a><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ng-star-inserted">4</a><!----></span><a class="ui-paginator-next ui-paginator-element ui-state-default ui-corner-all" tabindex="0"><span class="ui-paginator-icon pi pi-caret-right"></span></a><a class="ui-paginator-last ui-paginator-element ui-state-default ui-corner-all" tabindex="0"><span class="ui-paginator-icon pi pi-step-forward"></span></a><!----><!----></div><!----></p-paginator><!----><!----><!----><!----><!----></div></p-table></div><!----></div></div></p-card></div></dash-ops-alteradas></div><div _ngcontent-tkk-c58="" class="flex-card"><dash-predocs-alterados _ngcontent-tkk-c58="" _nghost-tkk-c56=""><div _ngcontent-tkk-c56="" class="dashboard-prodocs-ob-alterados"><div _ngcontent-tkk-c56="" class="flex-card"><p-card _ngcontent-tkk-c56=""><div class="ui-card ui-widget ui-widget-content ui-corner-all"><div class="ui-card-header ng-star-inserted"><p-header _ngcontent-tkk-c56=""><div _ngcontent-tkk-c56="" class="cabecalho"><div _ngcontent-tkk-c56="" class="cabecalho-destaque"><h2 _ngcontent-tkk-c56="">Pré-docs OB criados/alterados por mim</h2><a _ngcontent-tkk-c56="" class="link-dashboard">Acessar CONDH</a></div><div _ngcontent-tkk-c56="" class="cabecalho-detalhe"> Criados/alterados nos últimos 10 dias </div></div></p-header></div><!----><div class="ui-card-body"><!----><!----><div class="ui-card-content"><!----><div _ngcontent-tkk-c56="" class="mensagem-erro ng-star-inserted"><p _ngcontent-tkk-c56="">Não foram encontrados resultados para a pesquisa.</p></div><!----><p-table _ngcontent-tkk-c56="" paginatorposition="bottom"><div class="ui-table ui-widget"><!----><!----><!----><!----><div class="ui-table-wrapper ng-star-inserted"><table role="grid"><!----><thead class="ui-table-thead"><!----><!----></thead><tbody class="ui-table-tbody"><!----><!----><!----><!----><!----><!----><!----><!----><!----></tbody><!----></table></div><!----><!----><p-paginator styleclass="ui-paginator-bottom" class="ng-star-inserted"><div class="ui-paginator-bottom ui-paginator ui-widget ui-widget-header ui-unselectable-text ui-helper-clearfix ng-star-inserted"><!----><!----><a class="ui-paginator-first ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-step-backward"></span></a><a class="ui-paginator-prev ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-caret-left"></span></a><span class="ui-paginator-pages"><a tabindex="0" class="ui-paginator-page ui-paginator-element ui-state-default ui-corner-all ui-state-active ng-star-inserted">1</a><!----></span><a class="ui-paginator-next ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-caret-right"></span></a><a class="ui-paginator-last ui-paginator-element ui-state-default ui-corner-all ui-state-disabled"><span class="ui-paginator-icon pi pi-step-forward"></span></a><!----><!----></div><!----></p-paginator><!----><!----><!----><!----><!----></div></p-table></div><!----></div></div></p-card></div></div></dash-predocs-alterados></div></div></div></div></div><!----><!----><div _ngcontent-tkk-c58="" class="ng-star-inserted"><dash-alerta-conformidade _ngcontent-tkk-c58="" _nghost-tkk-c57=""><p-dialog _ngcontent-tkk-c57="" header="Aviso de Conformidade" class="ng-tns-c36-1"><!----></p-dialog></dash-alerta-conformidade></div><!----></siafi-dashboard></div><script type="text/javascript">//<![CDATA[
+  jQuery(document).ready(function() {
+	var selector = "#dashboard";
+	try {
+		selector = eval("#dashboard");
+	} catch (e) {}
+	jQuery(selector).each(function(){                                             const el = document.createElement('siafi-dashboard');                                             el.addEventListener('transacao', (event) => {                                                 document.getElementById('frmMenu:acessoRapido').value = event.detail ;                                                 document.getElementById('frmMenu:botaoAcessoRapidoVerificaTipoTransacao').click()                                             });                                             el.addEventListener('detalharDocumento', (event) => {                                                 document.getElementById('formDetalharDocumento:inputDocumento').value = event.detail ;                                                 document.getElementById('formDetalharDocumento:btnDetalharDocumento').click();                                             });                                             this.appendChild(el);                                         });
+ });
+//]]></script>
+                        </div>
+                    </div>
+                    <div id="footer">SIAFI - Sistema Integrado de Administração Financeira do
+                        Governo Federal
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</body></html>

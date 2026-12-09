@@ -1,0 +1,3 @@
+Os arquivos .html desta pasta tem dados FICTICIOS (CNPJ, nomes, CPFs, UG, numeros de NE/NP).
+Os .png e os recursos das pastas *_files ficam so nesta maquina (ignorados pelo Git): os prints tem dados reais.
+Se salvar uma tela nova, troque os dados reais por falsos antes de commitar.

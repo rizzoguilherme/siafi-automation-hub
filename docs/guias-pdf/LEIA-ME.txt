@@ -1,0 +1,3 @@
+guia-exemplo-sanitizada.pdf: guia DARF numerada FICTICIA com a mesma estrutura de texto do PDF real da DCTFWeb
+(SENDA 1.8.0), gerada por tests/darf_impostos/conftest.py. CNPJ, nome, DOC N, recibo, valores e codigo de barras sao falsos.
+Nunca guarde aqui o PDF real (o nome do arquivo baixado tem o CNPJ).

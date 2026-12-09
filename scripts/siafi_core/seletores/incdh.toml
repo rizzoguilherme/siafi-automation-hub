@@ -1,0 +1,31 @@
+# incdh (inclusão de Documento Hábil): Copiar de, Dados Básicos e Dados de Pagamento. Ids reais; mapa em
+# docs/telas-siafi/incdh-mapa.md e docs/telas-siafi/incdh-dados-pgt-imposto.html. NUNCA entram aqui:
+# btnVerificarConsistencia, btnRegistrar, Salvar Rascunho, *_painel_cancelar (Descartar).
+incdh_tipo_documento = '[id="form_manterDocumentoHabil:codigoTipoDocHabil_input"]'
+incdh_botao_copiar_de = '[id="form_manterDocumentoHabil:btnCopiarDe"]'
+incdh_copiar_de_numero = '[id="form_manterDocumentoHabil:numeroDocumentoHabilCopiarDe_input"]'
+incdh_copiar_de_confirmar = '[id="form_manterDocumentoHabil:btnConfirmarTipoDocCopiarDe"]'
+
+incdh_ug_emitente = '[id="form_manterDocumentoHabil:ugEmitente_output"]'
+incdh_origem_botao_incluir = '[id="form_manterDocumentoHabil:tableDocsOrigem_painel_incluir"]'
+incdh_origem_data_emissao = '[id^="form_manterDocumentoHabil:tableDocsOrigem:"][id$=":dataEmissaoDocOrigem_calendarInputDate"]'
+incdh_origem_numero = '[id^="form_manterDocumentoHabil:tableDocsOrigem:"][id$=":numeroDocOrigem_input"]'
+incdh_origem_valor = '[id^="form_manterDocumentoHabil:tableDocsOrigem:"][id$=":valorDocOrigem_input"]'
+incdh_origem_botao_confirmar = '[id="form_manterDocumentoHabil:tableDocsOrigem_painel_confirmar"]'
+incdh_origem_numero_confirmado = '[id^="form_manterDocumentoHabil:tableDocsOrigem:"][id$=":numeroDocOrigem_outputText"]'
+incdh_vencimento = '[id="form_manterDocumentoHabil:dataVencimento_calendarInputDate"]'
+incdh_ateste = '[id="form_manterDocumentoHabil:dataAteste_calendarInputDate"]'
+incdh_observacao = '[id="form_manterDocumentoHabil:observacao"]'
+incdh_valor_documento = '[id="form_manterDocumentoHabil:valorPrincipalDocumento_input"]'
+incdh_valor_documento_texto = '[id="form_manterDocumentoHabil:valorPrincipalDocumento_output"]'
+incdh_basicos_confirmar = '[id="form_manterDocumentoHabil:btnConfirmarDadosBasicos"]'
+
+incdh_pgto_aba = '[id="form_manterDocumentoHabil:abaDadosPagRecId"]'
+incdh_pgto_data = '[id="form_manterDocumentoHabil:dataPrevistaPagamento_calendarInputDate"]'
+incdh_pgto_recolhedor = '[id^="form_manterDocumentoHabil:itensDadosPagto:0:dadosPagto_tabela_recolhimentos:"][id$=":dadosPagto_tabela_recolhimentos_recolhedor_input"]'
+incdh_pgto_base = '[id^="form_manterDocumentoHabil:itensDadosPagto:0:dadosPagto_tabela_recolhimentos:"][id$=":dadosPagto_tabela_recolhimentos_base_calculo_input"]'
+incdh_pgto_valor = '[id^="form_manterDocumentoHabil:itensDadosPagto:0:dadosPagto_tabela_recolhimentos:"][id$=":dadosPagto_tabela_recolhimentos_valor_recolhimento_input"]'
+incdh_pgto_multa = '[id^="form_manterDocumentoHabil:itensDadosPagto:0:dadosPagto_tabela_recolhimentos:"][id$=":dadosPagto_tabela_recolhimentos_multa_input"]'
+incdh_pgto_juros = '[id^="form_manterDocumentoHabil:itensDadosPagto:0:dadosPagto_tabela_recolhimentos:"][id$=":dadosPagto_tabela_recolhimentos_juros_input"]'
+incdh_pgto_soma_valor = '[id="form_manterDocumentoHabil:itensDadosPagto:0:dadosPagto_tabela_recolhimentos:dadosPagto_tabela_recolhimentos_soma_valor_recolhimento"]'
+incdh_pgto_confirmar = '[id="form_manterDocumentoHabil:itensDadosPagto:0:dadosPagto_tabela_recolhimentos_painel_confirmar"]'

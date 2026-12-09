@@ -1,0 +1,5 @@
+@echo off
+rem Cria o atalho no Menu Iniciar (grupo Siafi Automation Hub) e na area de trabalho. Rode uma vez depois de descompactar.
+rem Se mudar a pasta de lugar, rode de novo. Apaga os atalhos "SIAFI Liquidacao" da versao antiga, se existirem.
+powershell -NoProfile -Command "$q=[char]34; $d=(Resolve-Path '%~dp0').Path; $w=New-Object -ComObject WScript.Shell; $m=[Environment]::GetFolderPath('Programs'); $a=[Environment]::GetFolderPath('Desktop'); foreach($v in @(($m+'\SIAFI Liquidacao\SIAFI Liquidacao.lnk'),($a+'\SIAFI Liquidacao.lnk'))){ if(Test-Path $v){Remove-Item $v} }; if((Test-Path ($m+'\SIAFI Liquidacao')) -and !(Get-ChildItem ($m+'\SIAFI Liquidacao'))){Remove-Item ($m+'\SIAFI Liquidacao')}; foreach($p in @(($m+'\Siafi Automation Hub'),$a)){ if(!(Test-Path $p)){New-Item -ItemType Directory -Path $p | Out-Null}; $l=$w.CreateShortcut($p+'\Siafi Automation Hub.lnk'); $l.TargetPath=$d+'jre\bin\javaw.exe'; $l.Arguments='--enable-native-access=ALL-UNNAMED -cp '+$q+$d+'app\*'+$q+' br.tesouraria.siafi.app.Main'; $l.WorkingDirectory=$d; $l.Description='Siafi Automation Hub'; $l.IconLocation=$d+'icone.ico,0'; $l.Save() }; Write-Host 'Atalhos criados.'"
+pause

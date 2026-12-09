@@ -1,0 +1,9 @@
+# prints do SIAFI tem dados reais; recursos de terceiros (JS/CSS) sao pesados e desnecessarios
+.claude/worktrees/
+.ua/
+.worktrees/
+__pycache__/
+docs/telas-siafi/*.png
+docs/telas-siafi/*_files/*
+!docs/telas-siafi/*_files/saved_resource.html
+target/

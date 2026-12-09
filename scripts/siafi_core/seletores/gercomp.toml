@@ -1,0 +1,23 @@
+# GERCOMP (Gerenciar Compromissos). Ids reais dos HTMLs salvos em docs/telas-siafi/.
+
+# Filtros
+combo_status = '[id="formComp:combo_status"]'
+combo_tipoCompromisso = '[id="formComp:combo_tipoCompromisso"]'
+combo_agrupamento = '[id="formComp:combo_agrupamento"]'
+data_pagamento_de = '[id="formComp:dataInicialPagamento_calendarInputDate"]'
+data_pagamento_ate = '[id="formComp:dataFinalPagamento_calendarInputDate"]'
+data_vencimento_de = '[id="formComp:dataInicialVencimento_calendarInputDate"]'
+data_vencimento_ate = '[id="formComp:dataFinalVencimento_calendarInputDate"]'
+botao_pesquisar = '[id="formComp:botao_pesquisar"]'
+
+# Resultados
+tabela_resultado = '[id="formComp:tabelaResultadoPesquisa"]'
+link_np = '[id$=":linkNumeroDocHabil"]'
+# sufixos dos ids das células da mesma linha do link da NP
+celula_cnpj = "txtFavorecidoRecolhedor"
+celula_valor = "txtValor"
+
+# Paginador do resultado ("página 1 de 3")
+paginacao = '[id="formComp:dataScrollerCima_table"]'
+pagina_primeira = "[id=\"formComp:dataScrollerCima_table\"] td[onclick*=\"'first'\"]"
+pagina_proxima = "[id=\"formComp:dataScrollerCima_table\"] td[onclick*=\"'next'\"]"
