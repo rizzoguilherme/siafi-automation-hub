@@ -1,4 +1,48 @@
-# Siafi Automation Hub: automações do SIAFI Web da Tesouraria (DH NP Optante e impostos)
+<h1 align="center">SIAFI Automation Hub</h1>
+
+<p align="center">
+  A Windows desktop app that fills in invoice settlements and withheld-tax payments in SIAFI Web, the Brazilian federal finance system, and always stops before the final step so a person can check and submit it.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/JavaFX-desktop-007396" alt="JavaFX">
+  <img src="https://img.shields.io/badge/Playwright-Chrome-2EAD33?logo=playwright&logoColor=white" alt="Playwright">
+  <img src="https://img.shields.io/badge/Maven-multi--module-C71A36?logo=apachemaven&logoColor=white" alt="Maven">
+  <img src="https://img.shields.io/badge/Windows-11-0078D6?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/data-fictitious-lightgrey" alt="fictitious data">
+</p>
+
+## What it is
+
+I'm the treasurer of a military unit. Every supplier invoice has to be settled in SIAFI by typing the same data across several screens, which took at least 5 minutes per invoice. This app reads the commitment note (NE) and the source document straight from SIAFI, fills in the five screens and stops at the pre-document. That takes about 30 seconds. Checking and registering are always done by the person.
+
+It also walks through withheld taxes in four steps: spreadsheet, EFD-Reinf, DCTFWeb and the DARF payment.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U["User types NE, CNPJ<br>and invoices"] --> C["Conferir<br>(read-only)"]
+  C -->|reads| S[("SIAFI Web")]
+  C --> R["Summary to check"]
+  R --> P["Preencher<br>fills 5 screens"]
+  P --> PD["Stops at Pré-Doc"]
+  PD --> H["Person checks<br>and registers"]
+```
+
+## Safety by design
+
+- It never logs in and never stores passwords, PINs or bank data. The user signs in with their own A3 token.
+- It stops at the pre-document. Consistency check, saving and registering stay with the person.
+- Tests run in headless Chrome against saved SIAFI screens with fictitious data, so nothing touches the real system.
+- Module boundaries are enforced by a test (`ArquiteturaTest`): the core never imports the app or the settlement code.
+
+> Public copy of the project I use at work. Every CNPJ, unit code, name and document number here is fictitious, and the commit history was reset. The rest of this README is in Portuguese.
+
+---
+
+# Documentação (português)
 
 > Cópia pública do projeto que uso na tesouraria de uma organização militar. Todo CNPJ, UG, nome e número de documento aqui é fictício, e o histórico de commits foi reiniciado. A ferramenta não faz login, não guarda senha nem PIN e para no Pré-Doc: conferir e registrar é sempre do usuário.
 
