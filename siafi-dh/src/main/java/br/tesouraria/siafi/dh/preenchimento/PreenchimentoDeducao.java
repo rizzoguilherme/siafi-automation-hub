@@ -44,6 +44,7 @@ public final class PreenchimentoDeducao {
     private final PedidoDh pedido;
     private final Feriados feriados;
     private final LocalDate emissaoContabil;
+    private BigDecimal receitaConfirmada;
     private final DeducaoIncdhPage aba;
     private final PredocDeducaoIncdhPage predoc;
 
@@ -116,24 +117,25 @@ public final class PreenchimentoDeducao {
         BigDecimal receitaDoPedido = pedido.valorDaReceita();
         BigDecimal receitaDoSiafi = aba.calcularReceita(dados.percentual());
         if (receitaDoSiafi.compareTo(receitaDoPedido) != 0) {
-            // Para antes do Confirmar do popup: nada foi confirmado, a receita fica para o usuário ver.
-            throw parou("conferir o Valor da Receita", "o SIAFI calculou " + reais(receitaDoSiafi)
-                    + " e a soma dos tributos do percentual " + dados.percentual() + "% é " + reais(receitaDoPedido)
-                    + " (diferença de " + reais(receitaDoSiafi.subtract(receitaDoPedido).abs())
-                    + "). Nada foi confirmado na Dedução.");
+            itens.add(new Conferencia("Valor da Receita", reais(receitaDoPedido),
+                    reais(receitaDoSiafi) + " (usando o cálculo do SIAFI; diferença de "
+                            + reais(receitaDoSiafi.subtract(receitaDoPedido).abs()) + ")",
+                    AVISO));
+        } else {
+            itens.add(new Conferencia("Valor da Receita", reais(receitaDoPedido), reais(receitaDoSiafi), OK));
         }
-        itens.add(new Conferencia("Valor da Receita", reais(receitaDoPedido), reais(receitaDoSiafi), OK));
         aba.confirmarCalculo();
         aba.confirmarLinha();
 
-        // O total da lista de recolhimentos tem que ser a Receita, antes do Confirmar do painel.
+        // O total da lista de recolhimentos tem que ser a Receita calculada pelo SIAFI, antes do Confirmar do painel.
         Optional<BigDecimal> total = Dinheiro.tentar(navegador.texto("incdh.deducao.total_recolhimentos").strip());
-        if (total.isEmpty() || total.get().compareTo(receitaDoPedido) != 0) {
+        if (total.isEmpty() || total.get().compareTo(receitaDoSiafi) != 0) {
             throw parou("conferir o total da lista de recolhimentos", "o total na tela ("
                     + navegador.texto("incdh.deducao.total_recolhimentos").strip() + ") não é o Valor da Receita ("
-                    + reais(receitaDoPedido) + "). O Confirmar do painel não foi clicado.");
+                    + reais(receitaDoSiafi) + "). O Confirmar do painel não foi clicado.");
         }
         aba.confirmarPainel();
+        this.receitaConfirmada = receitaDoSiafi;
         return new ResultadoTela(TELA, itens);
     }
 
@@ -200,6 +202,11 @@ public final class PreenchimentoDeducao {
 
     private static String reais(BigDecimal valor) {
         return REAIS.format(valor);
+    }
+
+    /** Valor da Receita efetivamente calculado e confirmado no SIAFI (ou o do pedido antes da tela). */
+    public BigDecimal valorDaReceita() {
+        return receitaConfirmada != null ? receitaConfirmada : pedido.valorDaReceita();
     }
 
     private static ParadaNoSiafiException parou(String passo, String mensagem) {

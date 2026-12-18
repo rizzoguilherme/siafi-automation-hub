@@ -116,6 +116,15 @@
     -fx-font-weight: bold;
 }
 
+.cabecalho .versao-app {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-opacity: 0.85;
+    -fx-background-color: -cor-botao-cabecalho;
+    -fx-background-radius: 999;
+    -fx-padding: 3 9 3 9;
+}
+
 .cartao {
     -fx-background-color: -cor-cartao;
     -fx-background-radius: 6;

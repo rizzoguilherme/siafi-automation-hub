@@ -72,6 +72,9 @@ public final class SiafiAutomationHubApplication extends Application {
     public void start(Stage palco) {
         this.palco = palco;
         Label titulo = new Label("Siafi Automation Hub");
+        Label versao = new Label("v" + VersaoApp.atual());
+        versao.getStyleClass().add("versao-app");
+        Dicas.em(versao, "Versão em execução do aplicativo.");
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
         for (javafx.scene.control.Button seta : new javafx.scene.control.Button[] {botaoVoltar, botaoAvancar}) {
@@ -84,7 +87,7 @@ public final class SiafiAutomationHubApplication extends Application {
         PreferenciaTema preferencia = PreferenciaTema.padrao();
         HBox setas = new HBox(6, botaoVoltar, botaoAvancar);
         setas.setAlignment(Pos.CENTER_LEFT);
-        HBox marca = new HBox(10, Tema.iconeDoCabecalho(), titulo);
+        HBox marca = new HBox(10, Tema.iconeDoCabecalho(), titulo, versao);
         marca.setAlignment(Pos.CENTER_LEFT);
         HBox cabecalho = new HBox(16, setas, marca, espaco, OpcaoTema.botao(preferencia), OpcaoMovimento.caixa());
         cabecalho.setAlignment(Pos.CENTER_LEFT);

@@ -38,6 +38,10 @@ class SiafiAutomationHubApplicationTest {
                 return s;
             });
             assertEquals("Siafi Automation Hub", FxTeste.naThread(palco::getTitle));
+            String versao = VersaoApp.atual();
+            assertFalse(versao.isBlank() || versao.contains("${"), "versão deve estar resolvida: " + versao);
+            assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("v" + versao),
+                    "cabeçalho deve exibir a versão ao lado do nome do app");
             assertEquals(7, FxTeste.naThread(() -> palco.getIcons().size()), "ícone em todos os tamanhos");
             assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("Liquidação Automática"));
             assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("Impostos Retidos"));

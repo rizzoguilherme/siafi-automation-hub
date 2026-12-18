@@ -49,13 +49,13 @@ public final class TributosDeducao {
             throw new IllegalArgumentException("Falta a base de cálculo da dedução.");
         }
         List<Tributo> tributos = new ArrayList<>();
-        BigDecimal total = BigDecimal.ZERO;
         for (Componente c : composicao) {
             BigDecimal valor = base.multiply(c.aliquota()).divide(CEM, 2, RoundingMode.HALF_UP);
             tributos.add(new Tributo(c.nome(), c.aliquota(), valor));
-            total = total.add(valor);
         }
-        return new TributosDeducao(tributos, total.setScale(2, RoundingMode.HALF_UP));
+        BigDecimal percentualTotal = new BigDecimal(percentualCanonico.replace(',', '.'));
+        BigDecimal valorDaReceita = base.multiply(percentualTotal).divide(CEM, 2, RoundingMode.HALF_UP);
+        return new TributosDeducao(tributos, valorDaReceita);
     }
 
     /** Os cinco percentuais aceitos, na forma canônica (com vírgula). */

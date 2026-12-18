@@ -183,14 +183,30 @@ class PreenchimentoDeducaoTest {
     }
 
     @Test
-    void receitaDivergenteParaComDiferencaESemConfirmarNada() {
+    void receitaDivergenteUsaCalculoDoSiafiComAvisoEConfirma() {
         var aba = telaCom("5,27");
         var deducao = new PreenchimentoDeducao(aba.navegador(), pedido(), Feriados.padrao(), EMISSAO);
 
-        ParadaNoSiafiException e = assertThrows(ParadaNoSiafiException.class, deducao::preencherDeducao);
+        ResultadoTela tela = deducao.preencherDeducao();
 
-        assertTrue(e.getMessage().contains("0,01"), e.getMessage());
-        assertEquals(List.of(), confirmacoes(aba));
+        assertEquals(List.of("popup", "linha", "painel"), confirmacoes(aba));
+        assertEquals(new BigDecimal("5.27"), deducao.valorDaReceita());
+        assertTrue(temAviso(tela, "Valor da Receita"), tela.toString());
+    }
+
+    @Test
+    void usaCalculoDoSiafiQuandoSomaDosTributosDivergePorArredondamento() {
+        var nfs = List.of(new NotaFiscal("5070", LocalDate.of(2026, 10, 1), new BigDecimal("44315.56")));
+        var pedido = new PedidoDh(NumeroNE.interpretar("333", 2026).orElseThrow(), "2026NP000555", CNPJ_PEDIDO,
+                "ACME", "DESCRICAO DA NE", "17", nfs, LocalDate.of(2026, 11, 23), LocalDate.of(2026, 10, 7),
+                new DadosDeducao("5,85", "6147", "17001"));
+        var aba = telaCom("2.592,46");
+        var deducao = new PreenchimentoDeducao(aba.navegador(), pedido, Feriados.padrao(), EMISSAO);
+
+        deducao.preencherDeducao();
+
+        assertEquals(List.of("popup", "linha", "painel"), confirmacoes(aba));
+        assertEquals(new BigDecimal("2592.46"), deducao.valorDaReceita());
     }
 
     private static PedidoDh pedidoComDeducao(DadosDeducao deducao) {

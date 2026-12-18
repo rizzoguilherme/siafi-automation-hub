@@ -533,6 +533,11 @@ public final class PreenchimentoDhService {
      * tem linha; o CNPJ do pedido se for diferente, avisando), valor = soma das NFs menos a Receita. Confirmar, e abre o
      * Pré-Doc.
      */
+    private BigDecimal liquidoNaoOptante() {
+        BigDecimal receita = deducao != null ? deducao.valorDaReceita() : pedido.valorDaReceita();
+        return pedido.total().subtract(receita);
+    }
+
     ResultadoTela preencherDadosDePagamentoNaoOptante() {
         navegador.conferirAbaUnica();
         List<Conferencia> itens = new ArrayList<>();
@@ -549,7 +554,7 @@ public final class PreenchimentoDhService {
 
         tela.incluirFavorecidoSeNaoHouver();
         itens.add(conferirFavorecidoDoPagamento(true));
-        String liquido = dinheiro(pedido.liquido());
+        String liquido = dinheiro(liquidoNaoOptante());
         OptionalInt limite = navegador.limiteDeCaracteres("incdh.pagamento.valor_favorecido", 0);
         if (limite.isEmpty() || liquido.length() > limite.getAsInt()) {
             throw new ParadaNoSiafiException("Não posso digitar o valor " + liquido + " no campo do favorecido (limite "
@@ -594,14 +599,14 @@ public final class PreenchimentoDhService {
 
         itens.add(new Conferencia("Favorecido", "", navegador.texto("incdh.predoc.favorecido").strip() + " - "
                 + navegador.texto("incdh.predoc.nome_favorecido").strip(), INFO));
-        String esperado = dinheiro(pedido.liquido());
+        String esperado = dinheiro(liquidoNaoOptante());
         String lido = navegador.texto("incdh.predoc.valor", 0).strip();
         Optional<BigDecimal> valor = Dinheiro.tentar(lido);
         if (valor.isEmpty()) {
             throw new ParadaNoSiafiException("Não consegui ler o valor do Pré-Doc (esperado " + esperado + ").",
                     lido.isEmpty() ? null : lido);
         }
-        if (valor.get().compareTo(pedido.liquido()) != 0) {
+        if (valor.get().compareTo(liquidoNaoOptante()) != 0) {
             throw new ParadaNoSiafiException("O valor do Pré-Doc (" + lido + ") não bate com o valor do favorecido ("
                     + esperado + ").", null);
         }

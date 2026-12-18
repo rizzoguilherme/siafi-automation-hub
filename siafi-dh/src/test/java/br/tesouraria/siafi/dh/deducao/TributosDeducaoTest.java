@@ -85,4 +85,11 @@ class TributosDeducaoTest {
         assertEquals(java.util.Optional.empty(), TributosDeducao.canonico(""));
         assertEquals(java.util.Optional.empty(), TributosDeducao.canonico(null));
     }
+
+    @Test
+    void cincoVirgulaOitentaECinco_sobre44315_56_calculaReceitaPeloPercentualTotal() {
+        TributosDeducao t = TributosDeducao.de("5,85", v("44315.56"));
+
+        assertEquals(v("2592.46"), t.valorDaReceita());
+    }
 }
