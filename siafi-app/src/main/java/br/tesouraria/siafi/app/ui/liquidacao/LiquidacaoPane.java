@@ -127,7 +127,6 @@ public final class LiquidacaoPane extends StackPane implements LiquidacaoView {
     /** Liga os botões ao coordenador. Tem de ser chamado antes de a janela abrir. */
     public void ligar(LiquidacaoController c) {
         this.coordenador = c;
-        conectar.abrirChrome().setOnAction(e -> c.abrirChrome());
         conectar.conectar().setOnAction(e -> c.conectar());
         botaoLimpar.setOnAction(e -> c.limparPedido());
         botaoConferir.setOnAction(e -> c.conferir());
@@ -381,7 +380,7 @@ public final class LiquidacaoPane extends StackPane implements LiquidacaoView {
         botao.setDisable(!habilitado);
     }
 
-    @Override
+    /** O Chrome está abrindo (pela barra de conexão): Conectar espera. */
     public void conexaoOcupada(boolean ocupada) {
         chromeOcupado = ocupada;
         conectar.habilitar(estado.barraDeConexaoAtiva() && !ocupada);

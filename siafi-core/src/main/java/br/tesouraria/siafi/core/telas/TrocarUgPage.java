@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import br.tesouraria.siafi.core.conexao.UltimaUg;
 import br.tesouraria.siafi.core.navegacao.Navegador;
 import br.tesouraria.siafi.core.navegacao.ParadaNoSiafiException;
 
@@ -26,7 +27,9 @@ public final class TrocarUgPage {
     public String lerUgAtual() {
         if (!navegador.existe("trocaug.ug_atual")) return "";
         Matcher m = UG.matcher(navegador.texto("trocaug.ug_atual"));
-        return m.find() ? m.group() : "";
+        String ug = m.find() ? m.group() : "";
+        UltimaUg.lida(ug);
+        return ug;
     }
 
     /** Passa o mouse em Configurar Acesso, clica em Trocar UG e espera o formulário. Só navegação. */

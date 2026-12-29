@@ -1,7 +1,6 @@
 package br.tesouraria.siafi.app.ui.lancadas;
 
 import br.tesouraria.siafi.app.ui.liquidacao.AvisoPanel;
-import br.tesouraria.siafi.core.conexao.ConexaoController;
 import br.tesouraria.siafi.core.navegacao.ParadaNoSiafiException;
 import br.tesouraria.siafi.dh.catalogo.NpCatalogada;
 import javafx.geometry.Pos;
@@ -21,25 +20,23 @@ import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 
 /**
- * O quadro "Catálogo de notas de pagamento" da tela DHs lançadas: abrir o Chrome, atualizar o catálogo (Matriz e
+ * O quadro "Catálogo de notas de pagamento" da tela DHs lançadas: atualizar o catálogo (Matriz e
  * Secundária), interromper, continuar de onde uma atualização parou e a tabela com o que já está guardado. Só lê o
  * SIAFI. A pergunta de troca de UG aparece no painel da tela.
  */
 public final class CatalogoNpPanel extends VBox {
     static final String TEXTO = "Lê no CONDH as notas de pagamento realizadas do ano, Optantes ou não, da Matriz e da "
             + "Secundária (unidades gestoras definidas na tela Impostos Retidos), e guarda neste computador para a busca "
-            + "da origem ficar mais rápida. Só lê o SIAFI. Abra o Chrome da ferramenta e entre no SIAFI antes. A primeira "
+            + "da origem ficar mais rápida. Só lê o SIAFI. Abra o Chrome na barra do topo e entre no SIAFI antes. A primeira "
             + "vez pode demorar; as seguintes leem só as notas novas.";
 
     private final AtualizacaoCatalogo atualizacao;
     private final Supplier<List<AtualizacaoCatalogo.Alvo>> alvos;
-    private final Supplier<ConexaoController.Mensagem> abridorDeChrome;
     private final Supplier<List<NpCatalogada>> catalogo;
     private final CatalogoNpTabela tabela = new CatalogoNpTabela();
     private final Button continuar = new Button("Continuar de onde parou");
     private final Executor emFundo;
     private final Executor naTela;
-    private final Button abrirChrome = new Button("Abrir Chrome");
     private final Button atualizar = new Button("Atualizar catálogo de NPs");
     private final CheckBox relerTodas = new CheckBox("Reler também as já conhecidas");
     private final Button interromper = new Button("Interromper");
@@ -49,13 +46,11 @@ public final class CatalogoNpPanel extends VBox {
     private boolean rodando;
 
     public CatalogoNpPanel(AtualizacaoCatalogo atualizacao, Supplier<List<AtualizacaoCatalogo.Alvo>> alvos,
-                           Supplier<List<NpCatalogada>> catalogo, Supplier<ConexaoController.Mensagem> abridorDeChrome,
-                           Executor emFundo, Executor naTela) {
+                           Supplier<List<NpCatalogada>> catalogo, Executor emFundo, Executor naTela) {
         super(8);
         this.atualizacao = atualizacao;
         this.alvos = alvos;
         this.catalogo = catalogo;
-        this.abridorDeChrome = abridorDeChrome;
         this.emFundo = emFundo;
         this.naTela = naTela;
         Label titulo = new Label("Catálogo de notas de pagamento");
@@ -64,7 +59,6 @@ public final class CatalogoNpPanel extends VBox {
         Label nota = new Label(TEXTO);
         nota.setWrapText(true);
         nota.getStyleClass().add("rotulo-campo");
-        abrirChrome.getStyleClass().add("botao-secundario");
         atualizar.getStyleClass().add("botao-principal");
         interromper.getStyleClass().add("botao-secundario");
         interromper.setDisable(true);
@@ -72,7 +66,6 @@ public final class CatalogoNpPanel extends VBox {
         continuar.setVisible(false);
         continuar.setManaged(false);
         continuar.setOnAction(e -> continuar());
-        abrirChrome.setOnAction(e -> abrirOChrome());
         atualizar.setOnAction(e -> atualizar());
         interromper.setOnAction(e -> {
             interromper.setDisable(true);
@@ -81,7 +74,7 @@ public final class CatalogoNpPanel extends VBox {
         });
         andamento.setWrapText(true);
         resumo.setWrapText(true);
-        HBox botoes = new HBox(12, abrirChrome, atualizar, continuar, relerTodas, interromper);
+        HBox botoes = new HBox(12, atualizar, continuar, relerTodas, interromper);
         botoes.setAlignment(Pos.CENTER_LEFT);
         getChildren().addAll(titulo, nota, botoes, andamento, resumo, tabela);
         recarregarTabela();
@@ -129,23 +122,6 @@ public final class CatalogoNpPanel extends VBox {
                 return;
             }
             naTela.execute(() -> tabela.mostrar(lidas, nomes));
-        });
-    }
-
-    private void abrirOChrome() {
-        abrirChrome.setDisable(true);
-        emFundo.execute(() -> {
-            ConexaoController.Mensagem m;
-            try {
-                m = abridorDeChrome.get();
-            } catch (RuntimeException e) {
-                m = new ConexaoController.Mensagem(false, "Não consegui abrir o Chrome da ferramenta.");
-            }
-            ConexaoController.Mensagem resposta = m;
-            naTela.execute(() -> {
-                andamento.setText(resposta.ok() ? "Chrome aberto. Entre no SIAFI com o token e deixe só essa aba." : resposta.texto());
-                abrirChrome.setDisable(false);
-            });
         });
     }
 

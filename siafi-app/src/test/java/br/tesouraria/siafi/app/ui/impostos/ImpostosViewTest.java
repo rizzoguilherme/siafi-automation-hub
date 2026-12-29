@@ -57,7 +57,6 @@ class ImpostosViewTest {
     private final EstadoImpostos estado = new EstadoImpostos(Unidade.MATRIZ);
     private final EstadoImpostos estadoSec = new EstadoImpostos(Unidade.SECUNDARIA);
     private UnidadesImpostos unidades;
-    private final AtomicInteger aberturasDoChrome = new AtomicInteger();
     private final AtomicLong relogio = new AtomicLong(1_000_000L);
     private final DialogoFx dialogo = new DialogoFx();
     @TempDir Path pasta;
@@ -88,10 +87,7 @@ class ImpostosViewTest {
         controladorMatriz = controladores.get(Unidade.MATRIZ);
         controladores.put(Unidade.SECUNDARIA, new ImpostosController(estadoSec, acoes, executor));
         unidades = new UnidadesImpostos(controladores, UnidadesConfig.carregar(null), pasta.resolve("unidades.properties"));
-        return FxTeste.naThread(() -> new ImpostosView(unidades, () -> {
-            aberturasDoChrome.incrementAndGet();
-            return new ConexaoController.Mensagem(true, "Chrome aberto.");
-        }, dialogo, Runnable::run, naTela, seletor, relogio::get));
+        return FxTeste.naThread(() -> new ImpostosView(unidades, dialogo, naTela, seletor, relogio::get));
     }
 
 
@@ -213,18 +209,6 @@ class ImpostosViewTest {
         String detalhes = FxTeste.naThread(() -> FxTeste.textos(tela.cartao(Fase.PLANILHA).detalhesTecnicos().getContent()));
         assertTrue(detalhes.contains("ER0001 inválido"), detalhes);
         assertTrue(FxTeste.naThread(() -> tela.cartao(Fase.PLANILHA).rotuloTexto().getStyleClass()).contains("estado-parou"));
-    }
-
-    @Test
-    void abrirChromeUsaOAbridorEMostraAMensagem() throws Exception {
-        assumeTrue(FxTeste.disponivel());
-        Movimento.definirLigado(false);
-        ImpostosView tela = tela((e, in, nav) -> { }, null);
-        FxTeste.naThread(() -> { tela.abrirChrome().fire(); return null; });
-        assertEquals(1, aberturasDoChrome.get());
-        assertEquals(ImpostosView.TEXTO_CHROME_ABERTO, FxTeste.naThread(() -> tela.rotuloMensagem().getText()));
-        assertFalse(ImpostosView.TEXTO_CHROME_ABERTO.contains("Conectar"), "aqui não existe o botão Conectar");
-        assertFalse(FxTeste.naThread(() -> tela.abrirChrome().isDisable()));
     }
 
     @Test

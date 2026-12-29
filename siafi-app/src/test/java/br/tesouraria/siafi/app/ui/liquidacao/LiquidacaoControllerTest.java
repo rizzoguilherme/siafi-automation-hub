@@ -4,7 +4,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import br.tesouraria.siafi.core.conexao.ConexaoController;
 import br.tesouraria.siafi.core.conexao.LogErros;
 import br.tesouraria.siafi.core.navegacao.ExecutorSiafi;
 import br.tesouraria.siafi.core.navegacao.Navegador;
@@ -58,8 +57,6 @@ class LiquidacaoControllerTest {
     private boolean confirmacaoManual;
     private Consumer<Boolean> respostaPendente;
     private Runnable antesDeResponder;
-    private java.util.function.Supplier<ConexaoController.Mensagem> abridor = () -> new ConexaoController.Mensagem(true, "Chrome aberto.");
-    private int aberturasDeChrome;
     private ConfirmadorOrigem confirmadorDoTeste = ConfirmadorOrigem.SEMPRE_USAR;
 
     private static PedidoDh pedido() {
@@ -132,7 +129,6 @@ class LiquidacaoControllerTest {
         @Override public void detalheDeTela(String texto) { chamadas.add("detalhe:" + texto); }
         @Override public void limparDetalhes() { chamadas.add("limparDetalhes"); }
         @Override public void estadoMudou() { chamadas.add("estadoMudou"); }
-        @Override public void conexaoOcupada(boolean ocupada) { chamadas.add("conexaoOcupada:" + ocupada); }
         @Override public void pedirConfirmacaoDoPreencher(Consumer<Boolean> resposta) {
             pedidosDeConfirmacao++;
             if (confirmacaoManual) { respostaPendente = resposta; return; }
@@ -189,8 +185,7 @@ class LiquidacaoControllerTest {
     void montar() {
         estado = new JanelaController();
         executor = new ExecutorSiafi(SessaoFalsa::new);
-        coordenador = new LiquidacaoController(estado,
-                () -> { aberturasDeChrome++; return abridor.get(); }, executor, operacoes, vista,
+        coordenador = new LiquidacaoController(estado, executor, operacoes, vista,
                 Runnable::run, new LogErros(dir.resolve("erros.log")), credores, nes, dhsLancadas, Runnable::run);
     }
 
@@ -220,7 +215,7 @@ class LiquidacaoControllerTest {
     void conectarQuePerdeASessaoVoltaADesconectada() throws Exception {
         executor.close();
         executor = new ExecutorSiafi(() -> { throw new ParadaNoSiafiException("O Chrome da ferramenta não está aberto.", null); });
-        coordenador = new LiquidacaoController(estado, () -> new ConexaoController.Mensagem(true, "x"), executor,
+        coordenador = new LiquidacaoController(estado, executor,
                 operacoes, vista, Runnable::run, new LogErros(dir.resolve("erros.log")));
         coordenador.conectar().get();
         assertEquals(JanelaController.Estado.DESCONECTADA, estado.estado());
@@ -810,12 +805,6 @@ class LiquidacaoControllerTest {
     }
 
     @Test
-    void abrirChromeMostraAMensagemDoControlador() throws Exception {
-        coordenador.abrirChrome().get();
-        assertTrue(mensagens.contains("conexao:OK:Chrome aberto."), mensagens.toString());
-    }
-
-    @Test
     void confirmacaoVelhaNaoQuebraNemApagaOAndamento() throws Exception {
         comResumo();
         antesDeResponder = coordenador::formularioMudou; // o resumo some enquanto a pergunta está aberta
@@ -837,22 +826,6 @@ class LiquidacaoControllerTest {
         primeira.get();
         assertEquals(1, preencherChamadas);
     }
-
-    @Test
-    void abrirChromeDuasVezesSoAbreUmaEBloqueiaOsBotoesEnquantoIsso() throws Exception {
-        CompletableFuture<Void> destrava = new CompletableFuture<>();
-        abridor = () -> { destrava.join(); return new ConexaoController.Mensagem(true, "Chrome aberto."); };
-        CompletableFuture<Void> primeira = coordenador.abrirChrome();
-        coordenador.abrirChrome();
-        assertTrue(chamadas.contains("conexaoOcupada:true"));
-        coordenador.conectar();
-        assertEquals(JanelaController.Estado.DESCONECTADA, estado.estado(), "Conectar espera o Chrome abrir");
-        destrava.complete(null);
-        primeira.get();
-        assertTrue(chamadas.contains("conexaoOcupada:false"));
-        assertEquals(1, aberturasDeChrome);
-    }
-
 
     @Test
     void naoOptanteNaoEMaisBloqueado() throws Exception {

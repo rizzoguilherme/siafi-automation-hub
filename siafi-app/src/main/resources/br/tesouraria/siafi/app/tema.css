@@ -125,6 +125,36 @@
     -fx-padding: 3 9 3 9;
 }
 
+/* Faixa do estado da conexão, embaixo do cabeçalho em todas as telas */
+.barra-conexao {
+    -fx-background-color: -cor-cartao;
+    -fx-border-color: transparent transparent -cor-linha transparent;
+    -fx-padding: 8 24 8 24;
+    -fx-spacing: 6;
+}
+
+.item-conexao {
+    -fx-text-fill: -cor-texto-suave;
+    -fx-graphic-text-gap: 8;
+}
+
+.item-conexao .ponto {
+    -fx-background-color: -cor-linha;
+    -fx-background-radius: 5;
+    -fx-min-width: 10;
+    -fx-min-height: 10;
+    -fx-max-width: 10;
+    -fx-max-height: 10;
+}
+
+.item-conexao.estado-ok, .item-conexao.estado-aviso { -fx-text-fill: -cor-texto; }
+.item-conexao.estado-aviso { -fx-background-color: transparent; }
+.item-conexao.estado-ok .ponto { -fx-background-color: -cor-ok; }
+.item-conexao.estado-aviso .ponto { -fx-background-color: -cor-destaque; }
+.item-conexao.estado-parou .ponto { -fx-background-color: -cor-parou; }
+
+.botao-da-barra { -fx-padding: 5 14 5 14; }
+
 .cartao {
     -fx-background-color: -cor-cartao;
     -fx-background-radius: 6;

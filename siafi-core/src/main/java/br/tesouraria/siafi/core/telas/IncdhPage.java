@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.regex.Pattern;
+import br.tesouraria.siafi.core.conexao.UltimaUg;
 import br.tesouraria.siafi.core.navegacao.Navegador;
 import br.tesouraria.siafi.core.navegacao.ParadaNoSiafiException;
 import br.tesouraria.siafi.core.texto.Texto;
@@ -239,6 +240,7 @@ public final class IncdhPage {
         if (!UG.matcher(ug).matches()) {
             throw parou(passo, "Código da UG Emitente em formato inesperado (formato: " + CamposDePagina.forma(ug) + ")");
         }
+        UltimaUg.lida(ug);
         return ug;
     }
 

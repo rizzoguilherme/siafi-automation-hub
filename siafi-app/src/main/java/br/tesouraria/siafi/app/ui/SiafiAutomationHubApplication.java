@@ -1,5 +1,7 @@
 package br.tesouraria.siafi.app.ui;
 
+import java.util.concurrent.Executors;
+import java.util.concurrent.Executor;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -11,7 +13,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import br.tesouraria.siafi.app.ui.conexao.BarraConexao;
 import br.tesouraria.siafi.app.ui.inicio.InicioView;
 import br.tesouraria.siafi.app.ui.lancadas.DhsLancadasView;
 import br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoController;
@@ -63,6 +67,7 @@ public final class SiafiAutomationHubApplication extends Application {
     private br.tesouraria.siafi.app.ui.lancadas.CatalogoNpPanel catalogoNp;
     private ImpostosView impostos;
     private String avisoDoBanco;
+    private BarraConexao barra;
 
     public static void iniciar(String[] args) {
         Application.launch(SiafiAutomationHubApplication.class, args);
@@ -93,7 +98,8 @@ public final class SiafiAutomationHubApplication extends Application {
         cabecalho.setAlignment(Pos.CENTER_LEFT);
         cabecalho.getStyleClass().add("cabecalho");
         BorderPane raiz = new BorderPane(conteudo);
-        raiz.setTop(cabecalho);
+        barra = barraDeConexao();
+        raiz.setTop(new VBox(cabecalho, barra));
         raiz.getStyleClass().add("janela");
         Scene cena = new Scene(raiz, 960, 720);
         Tema.aplicar(cena);
@@ -114,6 +120,18 @@ public final class SiafiAutomationHubApplication extends Application {
         palco.show();
     }
 
+    /** O estado da conexão e o botão Abrir Chrome, no topo de todas as telas. */
+    private static BarraConexao barraDeConexao() {
+        ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
+                ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), LogErros.padrao());
+        Executor emFundo = Executors.newCachedThreadPool(tarefa -> {
+            Thread thread = new Thread(tarefa, "barra-conexao");
+            thread.setDaemon(true);
+            return thread;
+        });
+        return new BarraConexao(conexao::estado, conexao::abrirChrome, emFundo, Platform::runLater);
+    }
+
     /** Abre a Liquidação; se já foi aberta antes, volta a ela como estava (formulário e conexão intactos). */
     void abrirLiquidacao() {
         historico.ir(Historico.Tela.LIQUIDACAO);
@@ -126,19 +144,19 @@ public final class SiafiAutomationHubApplication extends Application {
             return;
         }
         LogErros log = LogErros.padrao();
-        ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
-                ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), log);
         ExecutorSiafi executor = executor();
         JanelaController estado = new JanelaController();
         fluxo = new LiquidacaoPane(estado);
         LiquidacaoPane tela = fluxo;
         Armazenamento dados = armazenamento();
-        fluxo.ligar(new LiquidacaoController(estado, conexao::abrirChrome, executor,
+        fluxo.ligar(new LiquidacaoController(estado, executor,
                 OperacoesDh.reais(dados.catalogoEmOutraThread()), fluxo,
                 Platform::runLater, log, dados, dados, dados, dados.executor()));
         if (avisoDoBanco != null) {
             tela.avisoRodape(avisoDoBanco, br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoView.Tom.NEUTRO);
         }
+        barra.abrindoProperty().addListener((o, antes, agora) -> fluxo.conexaoOcupada(agora));
+        fluxo.conexaoOcupada(barra.abrindoProperty().get());
         fluxo.naoPodeSairProperty().addListener((o, antes, agora) -> atualizarSetas());
         mostrarLiquidacao();
     }
@@ -207,8 +225,6 @@ public final class SiafiAutomationHubApplication extends Application {
     private void exibirImpostos() {
         if (impostos == null) {
             LogErros log = LogErros.padrao();
-            ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
-                    ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), log);
             DialogoFx dialogo = new DialogoFx();
             java.nio.file.Path arquivoUnidades = UnidadesConfig.caminhoPadrao();
             EnumMap<Unidade, ImpostosController> controladores = new EnumMap<>(Unidade.class);
@@ -228,7 +244,7 @@ public final class SiafiAutomationHubApplication extends Application {
             UnidadesImpostos unidades = new UnidadesImpostos(controladores, UnidadesConfig.carregar(arquivoUnidades),
                     arquivoUnidades);
             caixa[0] = unidades;
-            impostos = new ImpostosView(unidades, conexao::abrirChrome, dialogo);
+            impostos = new ImpostosView(unidades, dialogo);
         }
         mostrar(impostos);
     }
@@ -306,13 +322,11 @@ public final class SiafiAutomationHubApplication extends Application {
      */
     private br.tesouraria.siafi.app.ui.lancadas.CatalogoNpPanel catalogo(Armazenamento dados) {
         if (catalogoNp == null) {
-            ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
-                    ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), LogErros.padrao());
             br.tesouraria.siafi.dh.catalogo.NpCatalogoRepository repositorio = dados.catalogoEmOutraThread();
             catalogoNp = new br.tesouraria.siafi.app.ui.lancadas.CatalogoNpPanel(
                     new br.tesouraria.siafi.app.ui.lancadas.AtualizacaoCatalogo(executor(), repositorio),
                     () -> alvosDoCatalogo(UnidadesConfig.carregar(UnidadesConfig.caminhoPadrao())), repositorio::todas,
-                    conexao::abrirChrome, tarefa -> new Thread(tarefa, "abrir-chrome").start(), Platform::runLater);
+                    tarefa -> new Thread(tarefa, "catalogo-np").start(), Platform::runLater);
         }
         return catalogoNp;
     }
@@ -353,6 +367,10 @@ public final class SiafiAutomationHubApplication extends Application {
 
     javafx.scene.control.Button botaoAvancar() {
         return botaoAvancar;
+    }
+
+    BarraConexao barra() {
+        return barra;
     }
 
     StackPane conteudo() {

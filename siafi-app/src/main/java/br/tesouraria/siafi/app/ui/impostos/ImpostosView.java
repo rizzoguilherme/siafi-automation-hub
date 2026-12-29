@@ -4,15 +4,12 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import br.tesouraria.siafi.app.ui.liquidacao.AvisoPanel;
-import br.tesouraria.siafi.core.conexao.ConexaoController;
 import br.tesouraria.siafi.core.navegacao.Navegador;
 import br.tesouraria.siafi.impostos.Unidade;
 import br.tesouraria.siafi.impostos.ui.ImpostosController;
@@ -24,63 +21,48 @@ import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.LongSupplier;
-import java.util.function.Supplier;
 
 /**
- * A tela Impostos: abrir o Chrome da ferramenta e, embaixo, os 4 cartões em ordem. Só desenha e delega ao
+ * A tela Impostos: a unidade e, embaixo, os 4 cartões em ordem. Só desenha e delega ao
  * {@link ImpostosController}; o cartão seguinte só habilita quando o anterior fecha. As perguntas no meio dos fluxos
  * aparecem na caixa "Agora é com você" do próprio cartão; o {@link AvisoPanel} desta tela fica para a pergunta
  * "executar fora de ordem?", a confirmação do "Retornar ao SIAFI" e os avisos da tela.
  */
 public final class ImpostosView extends StackPane {
-    private static final String MENSAGEM_INICIAL =
-            "Clique em \"Abrir Chrome\", faça login com o token e use os cartões em ordem.";
+    private static final String COMO_COMECAR =
+            "Abra o Chrome na barra do topo, faça login com o token e use os cartões em ordem.";
 
-    /** Aqui não há botão Conectar: o primeiro cartão abre a sessão sozinho. */
-    static final String TEXTO_CHROME_ABERTO =
-            "Chrome aberto. Faça login com o token A3 e abra o SIAFI; depois use o cartão 1.";
 
     // Os 4 cartões de cada unidade ficam todos criados; só os da unidade escolhida aparecem (nada se perde ao trocar).
     private final Map<Unidade, List<CartaoImpostos>> cartoes = new EnumMap<>(Unidade.class);
     private final Map<Unidade, PagamentosPanel> pagamentos = new EnumMap<>(Unidade.class);
     private final Map<Unidade, VBox> grupos = new EnumMap<>(Unidade.class);
     private final UnidadePanel painelUnidade;
-    private final Button abrirChrome = new Button("Abrir Chrome");
-    private final Label mensagem = new Label(MENSAGEM_INICIAL);
     private final AvisoPanel painel;
-    private final Supplier<ConexaoController.Mensagem> abridor;
-    private final Executor emFundo;
     private final Executor naTela;
 
-    public ImpostosView(UnidadesImpostos unidades, Supplier<ConexaoController.Mensagem> abridorDeChrome,
-                        DialogoFx dialogo) {
-        this(unidades, abridorDeChrome, dialogo, r -> CompletableFuture.runAsync(r), Platform::runLater,
+    public ImpostosView(UnidadesImpostos unidades, DialogoFx dialogo) {
+        this(unidades, dialogo, Platform::runLater,
                 ImpostosView::escolherArquivo);
     }
 
-    ImpostosView(UnidadesImpostos unidades, Supplier<ConexaoController.Mensagem> abridorDeChrome,
-                 DialogoFx dialogo, Executor emFundo, Executor naTela, java.util.function.Function<String, Path> seletor) {
-        this(unidades, abridorDeChrome, dialogo, emFundo, naTela, seletor, System::currentTimeMillis);
+    ImpostosView(UnidadesImpostos unidades, DialogoFx dialogo, Executor naTela, java.util.function.Function<String, Path> seletor) {
+        this(unidades, dialogo, naTela, seletor, System::currentTimeMillis);
     }
 
-    ImpostosView(UnidadesImpostos unidades, Supplier<ConexaoController.Mensagem> abridorDeChrome,
-                 DialogoFx dialogo, Executor emFundo, Executor naTela, java.util.function.Function<String, Path> seletor,
+    ImpostosView(UnidadesImpostos unidades, DialogoFx dialogo, Executor naTela, java.util.function.Function<String, Path> seletor,
                  LongSupplier agoraMs) {
-        this.abridor = abridorDeChrome;
-        this.emFundo = emFundo;
         this.naTela = naTela;
         getStyleClass().add("corpo-tela");
 
         Label aviso = new Label(Navegador.AVISO_ABA_UNICA);
         aviso.setWrapText(true);
         aviso.getStyleClass().add("aviso-aba");
-        abrirChrome.getStyleClass().add("botao-secundario");
-        abrirChrome.setOnAction(e -> abrirOChrome());
+        Label mensagem = new Label(COMO_COMECAR);
         mensagem.setWrapText(true);
-        VBox conexao = new VBox(12, aviso, new HBox(12, abrirChrome), mensagem);
+        VBox conexao = new VBox(12, aviso, mensagem);
         conexao.getStyleClass().add("cartao");
 
         painelUnidade = new UnidadePanel(unidades, dialogo, u -> mostrarSelecionada());
@@ -170,34 +152,12 @@ public final class ImpostosView extends StackPane {
         });
     }
 
-    public Button abrirChrome() { return abrirChrome; }
 
-    public Label rotuloMensagem() { return mensagem; }
 
     public void atualizar() {
         painelUnidade.atualizar();
         pagamentos.values().forEach(PagamentosPanel::atualizar);
         cartoes.values().forEach(l -> l.forEach(CartaoImpostos::atualizar));
-    }
-
-    private void abrirOChrome() {
-        abrirChrome.setDisable(true);
-        mensagem.setText("Aguarde...");
-        mensagem.getStyleClass().removeAll("estado-ok", "estado-parou");
-        emFundo.execute(() -> {
-            ConexaoController.Mensagem m;
-            try {
-                m = abridor.get();
-            } catch (RuntimeException e) {
-                m = new ConexaoController.Mensagem(false, "Não consegui abrir o Chrome da ferramenta.");
-            }
-            ConexaoController.Mensagem resposta = m;
-            naTela.execute(() -> {
-                mensagem.setText(resposta.ok() ? TEXTO_CHROME_ABERTO : resposta.texto());
-                mensagem.getStyleClass().add(resposta.ok() ? "estado-ok" : "estado-parou");
-                abrirChrome.setDisable(false);
-            });
-        });
     }
 
     private static Path escolherArquivo(String extensao) {
