@@ -37,4 +37,12 @@ java -cp "app/*" br.tesouraria.siafi.app.mcp.HubMcp
 De outro computador, o mesmo comando pode ir por SSH.
 
 ## Situação
-Testado só com dados fictícios. Nunca rodou no SIAFI real. Roteiro em `docs/TESTES-PENDENTES.md`, seção H.
+Rodou no SIAFI real em 29/12/2026, sem `--preencher`, com o usuário já logado: `situacao_siafi`, `consultar_ne`,
+`listar_dhs_da_ne` e `detalhar_dh` funcionaram, cada uma em 5 a 40 segundos. `conferir_liquidacao` e
+`preencher_liquidacao` só foram testadas com dados fictícios. Roteiro em `docs/TESTES-PENDENTES.md`, seção H.
+
+O teste real achou dois defeitos, já corrigidos e repetidos no real:
+- O detalhe de um DH aberto só para consulta no CONDH contava como DH em edição e travava as consultas seguintes. Agora
+  a trava olha os botões da tela: "Registrar" só existe na edição e "Alterar Documento Hábil" só na consulta. Na dúvida, trava.
+- Depois de uma NE não encontrada (AT0053), a consulta seguinte no CONNE parava com o aviso da anterior. A correção é no
+  `Navegador.irPara`, então vale também para a janela do Hub.

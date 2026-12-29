@@ -226,10 +226,12 @@ Ao final de cada caso, o que o usuário deve anotar: valores que a ferramenta mo
 - [ ] Tipo da NE no CONNE (`conne.tipo_empenho`): para NE Ordinária com NFs diferentes do Valor a Liquidar, o Conferir deve parar.
 - [ ] Origem informada conhecida pelo catálogo (Realizado): a pesquisa pelo número abre o detalhe e a ferramenta não aperta Retornar; desconhecida: aperta Retornar e lê o estado na lista da NP.
 
-## H. Virada do ano, vários pagamentos e MCP (29/12/2026; nada testado no real)
+## H. Virada do ano, vários pagamentos e MCP (29/12/2026; no real, só as consultas do MCP)
 - [ ] **NE do ano passado em janeiro:** digitar só `333` mostra "Vai valer a 2027NE000333" abaixo do campo, sem mudar o texto. Digitar `2026NE000333` tira o aviso.
 - [ ] **Origem do ano passado:** com DH de origem de 2026 e o Ano do "Copiar de" em 2027, a ferramenta para antes de escrever. Decisão aberta: ela pode digitar o Ano nesse campo?
 - [ ] **Vários pagamentos do mesmo imposto no mês:** conferir na DARF do segundo pagamento se o valor e o vencimento são os dele.
-- [ ] **MCP, só consultas (sem `--preencher`):** `situacao_siafi`, `consultar_ne`, `listar_dhs_da_ne` e `detalhar_dh` devolvem o mesmo que a tela do SIAFI.
+- [x] **MCP, só consultas (sem `--preencher`), 29/12/2026:** `situacao_siafi`, `consultar_ne`, `listar_dhs_da_ne` e `detalhar_dh` rodaram com uma NE e um DH reais. Os valores fecham entre si (total do subelemento menos o valor a liquidar = líquido mais deduções do DH).
+- [x] **MCP, uma consulta depois da outra, 29/12/2026:** detalhe de DH seguido de NE, e NE inexistente (AT0053) seguida de NE existente.
+- [ ] **Janela do Hub depois de NE não encontrada:** digitar uma NE que não existe, corrigir e conferir de novo. Não pode repetir o AT0053.
 - [ ] **MCP, `conferir_liquidacao`:** o resumo é igual ao do Conferir da janela para o mesmo pedido.
 - [ ] **MCP com `--preencher`:** só depois dos dois acima, com o usuário olhando a tela. Tem que parar no Pré-Doc.

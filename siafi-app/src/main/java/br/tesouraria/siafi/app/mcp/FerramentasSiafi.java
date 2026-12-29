@@ -119,8 +119,15 @@ public final class FerramentasSiafi {
         });
     }
 
-    private static boolean dhEmEdicao(Navegador n) {
-        return n.existe("incdh.basicos.credor") || n.existe("incdh.principal.aba");
+    /**
+     * O detalhe do CONDH usa o mesmo formulário do incdh. Ele só conta como consulta com o botão Alterar na tela e sem
+     * o Registrar; na dúvida, vale como edição.
+     */
+    static boolean dhEmEdicao(Navegador n) {
+        if (!n.existe("incdh.basicos.credor") && !n.existe("incdh.principal.aba")) {
+            return false;
+        }
+        return n.existe("incdh.edicao.botao_registrar") || !n.existe("condh.detalhe.botao_alterar");
     }
 
     private static void exigirSemDhEmEdicao(Navegador n) {
