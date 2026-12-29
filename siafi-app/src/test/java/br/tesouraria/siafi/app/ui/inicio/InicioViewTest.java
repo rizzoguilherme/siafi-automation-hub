@@ -1,5 +1,6 @@
 package br.tesouraria.siafi.app.ui.inicio;
 
+import br.tesouraria.siafi.impostos.Unidade;
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
 import org.junit.jupiter.api.Test;
@@ -159,5 +160,31 @@ class InicioViewTest {
         assertTrue(!FxTeste.naThread(() -> FxTeste.textos(tela.cartaoImposto())).contains("Em breve"));
         FxTeste.naThread(() -> { tela.cartaoImposto().fire(); return null; });
         assertEquals(1, aberturas.get());
+    }
+
+    @Test
+    void pendenciasViramLinhasClicaveisESemPendenciaNadaAparece() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        AtomicInteger semNp = new AtomicInteger();
+        List<Unidade> abertas = new ArrayList<>();
+        InicioView tela = FxTeste.naThread(() -> new InicioView(() -> {}, () -> {}, () -> {}));
+        assertEquals(List.of(), FxTeste.naThread(tela::linhasDePendencia));
+        FxTeste.naThread(() -> {
+            tela.pendencias(new Pendencias(3, List.of(
+                    new Pendencias.Imposto(Unidade.MATRIZ, "Impostos de 11/2026, Matriz: nada registrado pela ferramenta ainda"),
+                    new Pendencias.Imposto(Unidade.SECUNDARIA,
+                            "Impostos de 11/2026, Secundária (2º pagamento): Reinf já declarado, falta preencher a DARF"))),
+                    semNp::incrementAndGet, abertas::add);
+            return null;
+        });
+        assertEquals("3 documentos sem nota de pagamento informada",
+                FxTeste.naThread(() -> tela.linhasDePendencia().get(0).getText()));
+        FxTeste.naThread(() -> { tela.linhasDePendencia().forEach(javafx.scene.control.Button::fire); return null; });
+        assertEquals(1, semNp.get());
+        assertEquals(List.of(Unidade.MATRIZ, Unidade.SECUNDARIA), abertas);
+        FxTeste.capturar(tela, Path.of("target", "visual", "inicio-pendencias.png"));
+        FxTeste.naThread(() -> { tela.pendencias(Pendencias.NENHUMA, () -> {}, u -> {}); return null; });
+        assertEquals(List.of(), FxTeste.naThread(tela::linhasDePendencia));
+        assertTrue(!FxTeste.naThread(() -> FxTeste.textos(tela)).contains("Pendências"));
     }
 }

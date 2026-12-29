@@ -188,4 +188,21 @@ class SiafiAutomationHubApplicationTest {
             Movimento.definirLigado(true);
         }
     }
+
+    @Test
+    void asPendenciasAbremAListaFiltradaEAUnidadeCerta() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        try {
+            SiafiAutomationHubApplication app = new SiafiAutomationHubApplication();
+            FxTeste.naThread(() -> { app.start(new Stage()); app.abrirLancadasSemNp(); return null; });
+            assertEquals(br.tesouraria.siafi.app.ui.lancadas.DhsLancadasView.Filtro.SEM_NP,
+                    FxTeste.naThread(() -> app.lancadas().filtro().getValue()));
+            FxTeste.naThread(() -> { app.abrirImpostosDa(br.tesouraria.siafi.impostos.Unidade.SECUNDARIA); return null; });
+            assertEquals(br.tesouraria.siafi.impostos.Unidade.SECUNDARIA,
+                    FxTeste.naThread(() -> app.impostos().painelUnidade().selecionada()));
+        } finally {
+            Movimento.definirLigado(true);
+        }
+    }
 }

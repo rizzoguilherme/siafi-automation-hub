@@ -29,6 +29,18 @@ class RegistroDoMesTest {
     }
 
     @Test
+    void andamentoDoPagamentoEmCurso() {
+        RegistroDoMes r = abrir();
+        assertEquals(RegistroDoMes.Andamento.NADA, r.andamentoDoAtual());
+        r.declaradas(List.of(LINHA));
+        assertEquals(RegistroDoMes.Andamento.REINF, r.andamentoDoAtual());
+        r.guiaPreenchida("DOC-1");
+        assertEquals(RegistroDoMes.Andamento.DARF, abrir().andamentoDoAtual());
+        r.novoPagamento();
+        assertEquals(RegistroDoMes.Andamento.NADA, abrir().andamentoDoAtual(), "o segundo pagamento começa do zero");
+    }
+
+    @Test
     void lembraDepoisDeFecharOPrograma() {
         RegistroDoMes r = abrir();
         r.declaradas(List.of(LINHA));

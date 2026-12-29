@@ -9,6 +9,10 @@ import javafx.beans.binding.Bindings;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import br.tesouraria.siafi.impostos.Unidade;
+
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * O menu inicial: uma automação por cartão, mais o cartão "DHs lançadas" (a lista do que a ferramenta já preencheu).
@@ -30,6 +34,7 @@ public final class InicioView extends VBox {
     private final Button cartaoLancadas = cartao("Documentos Lançados",
             "Informa a nota de pagamento de cada documento preenchido.", ICONE_LANCADAS, "Abrir", Estilo.NEUTRO);
     private final Button cartaoImposto;
+    private final VBox pendencias = new VBox(8);
 
     private static final String TITULO_IMPOSTO = "Impostos Retidos";
     private static final String DESCRICAO_IMPOSTO = "Confere, declara no Reinf e paga a DARF.";
@@ -75,13 +80,52 @@ public final class InicioView extends VBox {
             c.setMinWidth(0);
             c.maxWidthProperty().bind(larguraCartao);
         }
-        VBox bloco = new VBox(28, pergunta, cartoes, nota);
+        mostrarPendencias(false);
+        VBox bloco = new VBox(28, pergunta, cartoes, pendencias, nota);
         bloco.setAlignment(Pos.TOP_LEFT);
         bloco.setMinWidth(0);
         bloco.prefWidthProperty().bind(larguraBloco);
         bloco.maxWidthProperty().bind(larguraBloco);
         getChildren().add(bloco);
         setPrefWidth(900);
+    }
+
+    /** Uma linha clicável por pendência, embaixo dos cartões. Sem pendência, nada aparece. */
+    public void pendencias(Pendencias p, Runnable aoAbrirSemNp, Consumer<Unidade> aoAbrirImposto) {
+        pendencias.getChildren().clear();
+        if (!p.vazia()) {
+            Label titulo = new Label("Pendências");
+            titulo.getStyleClass().add("secao-titulo");
+            pendencias.getChildren().add(titulo);
+        }
+        if (p.documentosSemNp() > 0) {
+            pendencias.getChildren().add(linha(p.documentosSemNp() == 1
+                    ? "1 documento sem nota de pagamento informada"
+                    : p.documentosSemNp() + " documentos sem nota de pagamento informada", aoAbrirSemNp));
+        }
+        for (Pendencias.Imposto i : p.impostos()) {
+            pendencias.getChildren().add(linha(i.texto(), () -> aoAbrirImposto.accept(i.unidade())));
+        }
+        mostrarPendencias(!p.vazia());
+    }
+
+    private void mostrarPendencias(boolean mostra) {
+        pendencias.setVisible(mostra);
+        pendencias.setManaged(mostra);
+    }
+
+    private static Button linha(String texto, Runnable aoClicar) {
+        Button b = new Button(texto);
+        b.getStyleClass().add("linha-pendencia");
+        b.setMaxWidth(Double.MAX_VALUE);
+        b.setAlignment(Pos.CENTER_LEFT);
+        b.setOnAction(e -> aoClicar.run());
+        return b;
+    }
+
+    /** As linhas de pendência que estão na tela. */
+    public List<Button> linhasDePendencia() {
+        return pendencias.getChildren().stream().filter(Button.class::isInstance).map(Button.class::cast).toList();
     }
 
     public Button cartaoLiquidacao() {

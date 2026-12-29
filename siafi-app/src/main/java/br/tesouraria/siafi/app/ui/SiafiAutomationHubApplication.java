@@ -19,6 +19,7 @@ import br.tesouraria.siafi.app.ui.conexao.BarraConexao;
 import br.tesouraria.siafi.app.ui.configuracoes.BackupPanel;
 import br.tesouraria.siafi.app.ui.configuracoes.ConfiguracoesView;
 import br.tesouraria.siafi.app.ui.inicio.InicioView;
+import br.tesouraria.siafi.app.ui.inicio.Pendencias;
 import br.tesouraria.siafi.app.ui.lancadas.DhsLancadasView;
 import br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoController;
 import br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoPane;
@@ -207,7 +208,24 @@ public final class SiafiAutomationHubApplication extends Application {
     }
 
     private InicioView menu() {
-        return new InicioView(this::abrirLiquidacao, this::abrirLancadas, this::abrirImpostos);
+        InicioView inicio = new InicioView(this::abrirLiquidacao, this::abrirLancadas, this::abrirImpostos);
+        Armazenamento dados = armazenamento();
+        // Lido de novo a cada volta ao menu, na thread dos dados locais: a janela aparece na hora e as linhas depois.
+        dados.executor().execute(() -> {
+            Pendencias p = Pendencias.ler(dados, UnidadesConfig.caminhoPadrao());
+            Platform.runLater(() -> inicio.pendencias(p, this::abrirLancadasSemNp, this::abrirImpostosDa));
+        });
+        return inicio;
+    }
+
+    void abrirLancadasSemNp() {
+        abrirLancadas();
+        lancadas.filtrar(DhsLancadasView.Filtro.SEM_NP);
+    }
+
+    void abrirImpostosDa(Unidade u) {
+        abrirImpostos();
+        impostos.selecionar(u);
     }
 
     /**

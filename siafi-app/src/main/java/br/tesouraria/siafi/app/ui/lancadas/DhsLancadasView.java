@@ -2,15 +2,18 @@ package br.tesouraria.siafi.app.ui.lancadas;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import br.tesouraria.siafi.app.ui.liquidacao.AvisoPanel;
@@ -21,6 +24,7 @@ import br.tesouraria.siafi.dh.dados.DhLancadaRepository.Situacao;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.Normalizer;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,6 +45,33 @@ public final class DhsLancadasView extends StackPane {
     /** Uma linha da tabela: a DH e o nome pelo qual o usuário conhece o credor (apelido, ou o CNPJ se não há). */
     public record Linha(DhLancada dh, String credor) {}
 
+    /** Quais documentos a lista mostra. */
+    public enum Filtro {
+        TODOS("Todos", null),
+        SEM_NP("Sem nota de pagamento", Situacao.PREENCHIDA),
+        REGISTRADOS("Registrados", Situacao.REGISTRADA),
+        NAO_REGISTRADOS("Não registrados", Situacao.NAO_REGISTRADA);
+
+        private final String texto;
+        private final Situacao situacao;
+
+        Filtro(String texto, Situacao situacao) {
+            this.texto = texto;
+            this.situacao = situacao;
+        }
+
+        private boolean aceita(DhLancada dh) {
+            return situacao == null || dh.situacao() == situacao;
+        }
+
+        /** O texto da lista de opções. */
+        @Override
+        public String toString() {
+            return texto;
+        }
+    }
+
+    private static final String SEM_DOCUMENTOS = "Nenhum documento hábil preenchido ainda";
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final DhLancadaRepository dhs;
@@ -48,7 +79,12 @@ public final class DhsLancadasView extends StackPane {
     private final Executor armazenamento;
     private final Executor naTela;
     private final ObservableList<Linha> linhas = FXCollections.observableArrayList();
-    private final TableView<Linha> tabela = new TableView<>(linhas);
+    private final FilteredList<Linha> visiveis = new FilteredList<>(linhas);
+    private final TableView<Linha> tabela = new TableView<>(visiveis);
+    private final TextField campoBusca = new TextField();
+    private final ComboBox<Filtro> filtro = new ComboBox<>(FXCollections.observableArrayList(Filtro.values()));
+    private final Label contagem = new Label();
+    private final Label vazia = new Label(SEM_DOCUMENTOS);
     private final TextField campoNp = new TextField();
     private final Button botaoInformarNp = new Button("Informar nota de pagamento");
     private final Button botaoNaoRegistrada = new Button("Marcar não registrada");
@@ -72,7 +108,18 @@ public final class DhsLancadasView extends StackPane {
         nota.setWrapText(true);
         nota.getStyleClass().add("rotulo-campo");
 
-        tabela.setPlaceholder(new Label("Nenhum documento hábil preenchido ainda"));
+        campoBusca.setPromptText("buscar por empenho, credor, CNPJ, nota de pagamento ou valor");
+        campoBusca.textProperty().addListener((o, antes, agora) -> aplicarFiltro());
+        filtro.setValue(Filtro.TODOS);
+        filtro.valueProperty().addListener((o, antes, agora) -> aplicarFiltro());
+        contagem.getStyleClass().add("rotulo-campo");
+        contagem.setMinWidth(Region.USE_PREF_SIZE);
+        filtro.setMinWidth(Region.USE_PREF_SIZE);
+        HBox.setHgrow(campoBusca, Priority.ALWAYS);
+        HBox busca = new HBox(12, campoBusca, filtro, contagem);
+        busca.setAlignment(Pos.CENTER_LEFT);
+
+        tabela.setPlaceholder(vazia);
         tabela.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         tabela.getColumns().add(coluna("Data", l -> DATA.format(l.dh().criadaEm())));
         tabela.getColumns().add(coluna("Unidade gestora", l -> l.dh().ug()));
@@ -97,7 +144,7 @@ public final class DhsLancadasView extends StackPane {
         HBox acoes = new HBox(12, campoNp, botaoInformarNp, botaoNaoRegistrada, botaoApagar);
         acoes.setAlignment(Pos.CENTER_LEFT);
 
-        conteudo = new VBox(14, titulo, nota, tabela, acoes, mensagem);
+        conteudo = new VBox(14, titulo, nota, busca, tabela, acoes, mensagem);
         conteudo.setPadding(new Insets(32, 48, 24, 48));
         getChildren().add(conteudo);
         painel = AvisoPanel.sobre(this);
@@ -124,19 +171,73 @@ public final class DhsLancadasView extends StackPane {
                     novas.add(new Linha(dh, nome));
                 }
                 naTela.execute(() -> {
-                    Long selecionada = tabela.getSelectionModel().getSelectedItem() == null ? null
-                            : tabela.getSelectionModel().getSelectedItem().dh().id();
+                    Long selecionada = idSelecionado();
                     linhas.setAll(novas);
-                    if (selecionada != null) {
-                        novas.stream().filter(l -> l.dh().id() == selecionada).findFirst()
-                                .ifPresent(l -> tabela.getSelectionModel().select(l));
-                    }
-                    atualizarBotoes();
+                    mostrarSelecionando(selecionada);
                 });
             } catch (RuntimeException e) {
                 naTela.execute(() -> mostrar("Não consegui ler os dados locais.", true));
             }
         });
+    }
+
+    /** Mostra só os documentos do filtro, sem busca (usado pelas pendências da tela inicial). */
+    public void filtrar(Filtro novo) {
+        campoBusca.clear();
+        filtro.setValue(novo);
+    }
+
+    private void aplicarFiltro() {
+        Long selecionada = idSelecionado();
+        String[] palavras = simples(campoBusca.getText()).split(" ");
+        Filtro escolhido = filtro.getValue();
+        visiveis.setPredicate(l -> {
+            if (!escolhido.aceita(l.dh())) return false;
+            String texto = textoDeBusca(l);
+            for (String palavra : palavras) {
+                if (!texto.contains(palavra)) return false;
+            }
+            return true;
+        });
+        mostrarSelecionando(selecionada);
+    }
+
+    private Long idSelecionado() {
+        Linha l = tabela.getSelectionModel().getSelectedItem();
+        return l == null ? null : l.dh().id();
+    }
+
+    /**
+     * Depois de a lista mudar, mantém escolhido o mesmo documento, ou nenhum se ele saiu da vista: a tabela sozinha
+     * passaria a escolha para a linha vizinha, e os botões agiriam no documento errado.
+     */
+    private void mostrarSelecionando(Long id) {
+        tabela.getSelectionModel().clearSelection();
+        if (id != null) {
+            visiveis.stream().filter(l -> l.dh().id() == id).findFirst()
+                    .ifPresent(l -> tabela.getSelectionModel().select(l));
+        }
+        contagem.setText(linhas.isEmpty() ? "" : visiveis.size() + " de " + linhas.size());
+        vazia.setText(linhas.isEmpty() ? SEM_DOCUMENTOS : "Nenhum documento com essa busca");
+        atualizarBotoes();
+    }
+
+    /** Tudo o que a busca olha, com e sem pontuação: "8400,00", "8.400,00", "NE333" e "2026NE000333" acham igual. */
+    private static String textoDeBusca(Linha l) {
+        DhLancada dh = l.dh();
+        String valor = dinheiro(dh);
+        return simples(String.join(" ", dh.ne(), curto(dh.ne()), l.credor(), dh.cnpj(), cnpjFormatado(dh.cnpj()),
+                dh.np() == null ? "" : dh.np() + " " + curto(dh.np()), valor, valor.replace(".", ""), dh.ug()));
+    }
+
+    /** "2026NE000333" vira "NE333"; outro formato fica como está. */
+    private static String curto(String documento) {
+        return documento.replaceFirst("^\\d{4}([A-Z]{2})0*", "$1");
+    }
+
+    private static String simples(String texto) {
+        return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).strip().replaceAll("\\s+", " ");
     }
 
     /** Um aviso vindo de fora (por exemplo, o banco local não abriu). */
@@ -279,6 +380,18 @@ public final class DhsLancadasView extends StackPane {
 
     public TableView<Linha> tabela() {
         return tabela;
+    }
+
+    public TextField campoBusca() {
+        return campoBusca;
+    }
+
+    public ComboBox<Filtro> filtro() {
+        return filtro;
+    }
+
+    public String contagem() {
+        return contagem.getText();
     }
 
     public TextField campoNp() {

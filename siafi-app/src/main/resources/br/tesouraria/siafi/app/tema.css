@@ -615,6 +615,17 @@
 }
 .botao-recolher:hover { -fx-background-color: -cor-fundo-neutro; -fx-background-radius: 4; }
 
+/* Uma pendência da tela inicial: linha inteira clicável */
+.linha-pendencia {
+    -fx-background-color: -cor-cartao;
+    -fx-text-fill: -cor-texto;
+    -fx-border-color: -cor-destaque;
+    -fx-border-width: 0 0 0 4;
+    -fx-padding: 9 14 9 14;
+    -fx-cursor: hand;
+}
+.linha-pendencia:hover { -fx-background-color: -cor-fundo-neutro; }
+
 .dica-cartao {
     -fx-text-fill: -cor-texto-suave;
     -fx-background-color: -cor-fundo-neutro;

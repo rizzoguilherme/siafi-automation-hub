@@ -157,6 +157,9 @@ public final class ImpostosView extends StackPane {
         cartoes.values().forEach(l -> l.get(Fase.PLANILHA.ordinal()).diaPadrao(dia));
     }
 
+    /** Mostra os cartões desta unidade, como se o usuário clicasse no botão dela. */
+    public void selecionar(Unidade u) { painelUnidade.botaoUnidade(u).setSelected(true); }
+
     private void mostrarSelecionada() {
         grupos.forEach((u, g) -> {
             boolean ativa = u == painelUnidade.selecionada();

@@ -71,6 +71,15 @@ public final class RegistroDoMes {
     /** Falha de leitura ou gravação, para mostrar na tela; vazio se está tudo certo. */
     public String aviso() { return aviso; }
 
+    /** Até onde a ferramenta registrou o pagamento em curso. */
+    public enum Andamento { NADA, REINF, DARF }
+
+    /** DARF: a guia já foi preenchida no SIAFI. REINF: há beneficiário declarado, mas nenhuma guia. */
+    public Andamento andamentoDoAtual() {
+        if (contar(GUIA, numero) > 0) return Andamento.DARF;
+        return temAlgoNoAtual() ? Andamento.REINF : Andamento.NADA;
+    }
+
     /** Já há algo registrado no pagamento em curso. */
     public boolean temAlgoNoAtual() { return itens.containsValue(numero); }
 
