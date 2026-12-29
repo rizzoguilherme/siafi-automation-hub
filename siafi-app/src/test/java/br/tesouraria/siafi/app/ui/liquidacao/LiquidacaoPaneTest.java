@@ -158,7 +158,7 @@ class LiquidacaoPaneTest {
         FxTeste.naThread(() -> { fluxo.estadoMudou(); return null; });
         var pedidoNo = fluxo.pedidoNo();
 
-        FxTeste.naThread(() -> { pedidoNo.campo("ne").setText("333"); return null; });
+        FxTeste.naThread(() -> { pedidoNo.campo("ne").setText("2026NE000333"); return null; });
         assertEquals("11.222.333/0001-81", FxTeste.naThread(() -> pedidoNo.campo("cnpj").getText()),
                 "o credor da NE lido no CONNE, e não o CNPJ digitado numa vez");
 
