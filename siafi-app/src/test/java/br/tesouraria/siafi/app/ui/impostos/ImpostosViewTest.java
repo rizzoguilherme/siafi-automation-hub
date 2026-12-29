@@ -1193,4 +1193,63 @@ class ImpostosViewTest {
         for (int i = 0; i < 100 && reaproveitar.size() < 2; i++) Thread.sleep(50);
         assertEquals(List.of(false, true), reaproveitar);
     }
+
+    @Test
+    void novoPagamentoPerguntaLimpaOsCartoesETrocaOsPassosDaDctfweb() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        FxTeste.naThread(() -> { tela.atualizar(); return null; });
+        assertEquals("1º pagamento de imposto de 09/2026", tela.pagamentos().titulo().getText());
+        assertFalse(tela.pagamentos().anteriores().isVisible());
+        FxTeste.naThread(() -> { tela.cartao(Fase.PLANILHA).escolher().fire(); return null; });
+        FxTeste.naThread(() -> { tela.cartao(Fase.DCTFWEB).passos().get(0).fire(); return null; });
+        assertFalse(tela.cartao(Fase.PLANILHA).botao().isDisable());
+
+        FxTeste.naThread(() -> { tela.pagamentos().botaoNovo().fire(); return null; });
+        assertEquals(1, estado.numeroPagamento(), "só depois de confirmar");
+        responder(tela, 0);
+        assertEquals(2, estado.numeroPagamento());
+        assertEquals("2º pagamento de imposto de 09/2026", tela.pagamentos().titulo().getText());
+        assertTrue(tela.pagamentos().anteriores().getText().startsWith("1º pagamento:"));
+        assertTrue(tela.cartao(Fase.PLANILHA).botao().isDisable(), "a planilha do anterior não fica");
+        List<javafx.scene.control.CheckBox> caixas = tela.cartao(Fase.DCTFWEB).passos();
+        assertEquals(br.tesouraria.siafi.impostos.ui.OrientacaoDctfweb.passos(2).size(), caixas.size());
+        assertTrue(caixas.stream().noneMatch(javafx.scene.control.CheckBox::isSelected));
+        assertEquals(1, estadoSec.numeroPagamento(), "a outra unidade não muda");
+
+        assertTrue(tela.pagamentos().botaoVoltar().isVisible());
+        FxTeste.naThread(() -> { tela.pagamentos().botaoVoltar().fire(); return null; });
+        assertEquals(1, estado.numeroPagamento());
+        assertEquals(br.tesouraria.siafi.impostos.ui.OrientacaoDctfweb.passos().size(), tela.cartao(Fase.DCTFWEB).passos().size());
+        assertFalse(tela.pagamentos().botaoVoltar().isVisible());
+    }
+
+    @Test
+    void novoPagamentoCanceladoNaoMudaNada() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        estado.concluir(Fase.PLANILHA);
+        FxTeste.naThread(() -> { tela.pagamentos().botaoNovo().fire(); return null; });
+        responder(tela, 1);
+        assertEquals(1, estado.numeroPagamento());
+        assertEquals(Situacao.CONCLUIDO, estado.situacao(Fase.PLANILHA));
+    }
+
+    @Test
+    void capturaDoSegundoPagamento() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        estado.guiaPreenchida("DOC-1");
+        estado.novoPagamento();
+        FxTeste.naThread(() -> { tela.atualizar(); tela.setPrefSize(960, 1900); return null; });
+        Path png = Path.of("target", "visual", "impostos-segundo-pagamento.png");
+        FxTeste.capturar(tela, png);
+        assertTrue(Files.size(png) > 0);
+    }
 }

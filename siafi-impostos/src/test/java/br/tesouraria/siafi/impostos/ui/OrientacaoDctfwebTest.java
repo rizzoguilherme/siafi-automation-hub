@@ -103,4 +103,18 @@ class OrientacaoDctfwebTest {
         assertEquals(5, doSpec.size());
         assertEquals(doSpec, OrientacaoDctfweb.passos());
     }
+
+    @Test
+    void doSegundoPagamentoEmDianteOsPassosSaoOsDaRetificadora() {
+        assertEquals(OrientacaoDctfweb.passos(), OrientacaoDctfweb.passos(1));
+        java.util.List<String> passos = OrientacaoDctfweb.passos(2);
+        assertEquals(passos, OrientacaoDctfweb.passos(3));
+        String tudo = String.join("\n", passos);
+        for (String termo : java.util.List.of("retificadora", "Créditos Vinculáveis", "Importar da RFB", "Saldo a Pagar")) {
+            assertTrue(tudo.contains(termo), termo);
+        }
+        java.util.List<Boolean> todos = java.util.Collections.nCopies(passos.size(), true);
+        assertTrue(OrientacaoDctfweb.podeConcluir(2, todos, null));
+        assertFalse(OrientacaoDctfweb.podeConcluir(1, todos, null));
+    }
 }

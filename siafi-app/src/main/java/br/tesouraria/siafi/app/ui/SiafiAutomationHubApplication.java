@@ -219,7 +219,8 @@ public final class SiafiAutomationHubApplication extends Application {
                 acoes.put(Fase.PLANILHA, AcaoPlanilha.real(dialogo));
                 acoes.put(Fase.REINF, AcaoReinf.real(ChromeLauncher.PORTA_PADRAO, dialogo));
                 acoes.put(Fase.GUIA_NP, AcaoGuia.real(dialogo, cnpj -> caixa[0].unidadeDoCnpj(cnpj)));
-                ImpostosController controlador = new ImpostosController(new EstadoImpostos(u), acoes, executor(),
+                ImpostosController controlador = new ImpostosController(
+                        new EstadoImpostos(u, arquivoUnidades.getParent()), acoes, executor(),
                         ImpostosPermissions.padrao(), log);
                 controlador.permissoesDaFase(Fase.GUIA_NP, ImpostosPermissions.darf());
                 controladores.put(u, controlador);

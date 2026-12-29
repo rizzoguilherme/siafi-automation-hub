@@ -33,6 +33,12 @@ public final class DarfService {
          * momento de garantir a UG da unidade (Fase C). Por padrão não faz nada.
          */
         default void antesDeTocarNoSiafi() {}
+
+        /** O PDF passou na conferência e nada foi aberto: hora de recusar uma guia repetida. Por padrão não faz nada. */
+        default void antesDeUsarGuia(Guia guia) {}
+
+        /** O Pré-Doc desta guia foi confirmado na tela (falta o usuário registrar). Por padrão não faz nada. */
+        default void guiaPreenchida(Guia guia) {}
     }
 
     /** As telas do SIAFI que o fluxo usa; a real é {@link #real(Navegador)}, os testes usam fakes. */
@@ -155,6 +161,7 @@ public final class DarfService {
         dialogo.avisar("PDF lido e conferido: " + guia.codigos().size() + " código(s), vencimento "
                 + String.format("%02d/%02d/%d", guia.vencimento().getDayOfMonth(), guia.vencimento().getMonthValue(),
                         guia.vencimento().getYear()) + ".");
+        dialogo.antesDeUsarGuia(guia);
 
         dialogo.passo("origem", "");
         dialogo.antesDeTocarNoSiafi(); // Fase C: garante a UG da unidade (com a confirmação do usuário)
@@ -209,6 +216,7 @@ public final class DarfService {
         PredocLido esperado = new PredocLido(observacao, periodo, PredocDarfPage.RECURSO, guia.docN(), barras);
         conferir(esperado.equals(lido), "conferir o Pré-Doc", "O Pré-Doc lido de volta não bate com o que foi preenchido");
         telas.confirmarPredoc(); // o Pré-Doc fecha ao confirmar: a leitura de volta é feita antes
+        dialogo.guiaPreenchida(guia);
 
         dialogo.passo("registrar", "");
         dialogo.avisar(resumoFinal(guia));

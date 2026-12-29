@@ -60,6 +60,10 @@ public final class CartaoImpostos extends VBox {
     private boolean recomecou;
     // Cartão 3 (manual): um passo por caixa, o PDF da guia e o botão Pronto. Sem ação no navegador.
     private final List<CheckBox> passos = new ArrayList<>();
+    private final VBox caixasDosPassos = new VBox(10);
+    // De qual pagamento do mês são os campos e as caixas na tela (outro pagamento começa com tudo em branco)
+    private int geracaoMostrada;
+    private int pagamentoMostrado;
     private final Button escolherGuia = new Button("Informar PDF da DARF...");
     private final Label nomeGuia = new Label("nenhum PDF informado");
     // O PDF é opcional no cartão 3 (decisão de 15/10/2026): o cartão 4 também o pede.
@@ -147,15 +151,10 @@ public final class CartaoImpostos extends VBox {
         detalhes.setManaged(false);
         getChildren().add(detalhes);
         if (fase == Fase.DCTFWEB) {
-            for (String p : OrientacaoDctfweb.passos()) {
-                CheckBox c = new CheckBox((passos.size() + 1) + ". " + p);
-                c.setWrapText(true);
-                c.getStyleClass().add("passo-linha"); // o mesmo visual dos passos dos outros cartões
-                c.setOnAction(e -> atualizar());
-                passos.add(c);
-                getChildren().add(c);
-            }
+            montarPassosManuais();
+            getChildren().add(caixasDosPassos);
         }
+        geracaoMostrada = controlador.estado().geracao();
         HBox sul = new HBox(12);
         sul.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         if (fase == Fase.PLANILHA) {
@@ -351,12 +350,44 @@ public final class CartaoImpostos extends VBox {
         }
     }
 
+    /** Cartão 3: as caixas do pagamento em curso (do segundo em diante, os passos da retificadora). */
+    private void montarPassosManuais() {
+        pagamentoMostrado = controlador.estado().numeroPagamento();
+        passos.clear();
+        for (String p : OrientacaoDctfweb.passos(pagamentoMostrado)) {
+            CheckBox c = new CheckBox((passos.size() + 1) + ". " + p);
+            c.setWrapText(true);
+            c.getStyleClass().add("passo-linha"); // o mesmo visual dos passos dos outros cartões
+            c.setOnAction(e -> atualizar());
+            passos.add(c);
+        }
+        caixasDosPassos.getChildren().setAll(passos);
+    }
+
+    /** Outro pagamento do mês: os campos do anterior (planilha, guia, caixas marcadas) não podem ficar na tela. */
+    private void acompanharPagamento() {
+        int geracao = controlador.estado().geracao();
+        boolean trocou = geracao != geracaoMostrada;
+        if (trocou) {
+            geracaoMostrada = geracao;
+            planilha = null;
+            nomeArquivo.setText("nenhuma planilha escolhida");
+            recomecou = false;
+            guia = null;
+            nomeGuia.setText("nenhum PDF informado");
+        }
+        if (fase == Fase.DCTFWEB && (trocou || pagamentoMostrado != controlador.estado().numeroPagamento())) {
+            montarPassosManuais();
+        }
+    }
+
     private List<Boolean> marcados() {
         return passos.stream().map(CheckBox::isSelected).toList();
     }
 
     /** Redesenha o cartão com o estado atual do controlador. Só na thread da interface. */
     public void atualizar() {
+        acompanharPagamento();
         String situacaoTexto = controlador.textoSituacao(fase);
         String resumo = controlador.estado().resumo(fase).orElse("");
         texto.setText(resumoSeparado || resumo.isEmpty() ? situacaoTexto : situacaoTexto + "\n" + resumo);
@@ -385,7 +416,7 @@ public final class CartaoImpostos extends VBox {
                 if (c.isSelected()) c.getStyleClass().add("passo-ok");
             });
             escolherGuia.setDisable(!livre);
-            botao.setDisable(!(livre && OrientacaoDctfweb.podeConcluir(marcados(), guia)));
+            botao.setDisable(!(livre && OrientacaoDctfweb.podeConcluir(pagamentoMostrado, marcados(), guia)));
             botao.setText(situacao == Situacao.CONCLUIDO ? "Refazer" : "Pronto");
             return;
         }
