@@ -158,7 +158,7 @@ public final class ImpostosView extends StackPane {
     }
 
     /** Mostra os cartões desta unidade, como se o usuário clicasse no botão dela. */
-    public void selecionar(Unidade u) { painelUnidade.botaoUnidade(u).setSelected(true); }
+    public void selecionar(Unidade u) { painelUnidade.selecionar(u); }
 
     private void mostrarSelecionada() {
         grupos.forEach((u, g) -> {

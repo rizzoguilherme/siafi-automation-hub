@@ -146,6 +146,11 @@ public final class UnidadePanel extends VBox {
 
     public Unidade selecionada() { return selecionada; }
 
+    /** Passa para esta unidade, como o clique no botão dela; se já é a escolhida, nada muda. */
+    public void selecionar(Unidade u) {
+        if (u != selecionada) trocar(u);
+    }
+
     private void trocar(Unidade u) {
         selecionada = u;
         botoes.get(u).setSelected(true);
