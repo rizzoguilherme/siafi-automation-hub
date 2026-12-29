@@ -37,7 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ConfiguracoesViewTest {
     private static final String CNPJ_A = "11222333000181";
-    private static final String CNPJ_B = "45997418000153";
+    private static final String CNPJ_B = "99888777000100";
 
     private final ExecutorSiafi executor = new ExecutorSiafi(() -> new ExecutorSiafi.Sessao() {
         public Navegador navegador() { return null; }
