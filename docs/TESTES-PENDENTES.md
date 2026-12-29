@@ -225,3 +225,11 @@ Ao final de cada caso, o que o usuário deve anotar: valores que a ferramenta mo
 - [ ] Origem informada (Não Optante) pelo filtro Número do CONDH (`condh.filtro.numero_dh`, ao lado de Tipo): confirmar que o id `formConsultarDH:numeroDH_input` aceita o número sem zeros à esquerda e traz só a NP.
 - [ ] Tipo da NE no CONNE (`conne.tipo_empenho`): para NE Ordinária com NFs diferentes do Valor a Liquidar, o Conferir deve parar.
 - [ ] Origem informada conhecida pelo catálogo (Realizado): a pesquisa pelo número abre o detalhe e a ferramenta não aperta Retornar; desconhecida: aperta Retornar e lê o estado na lista da NP.
+
+## H. Virada do ano, vários pagamentos e MCP (29/12/2026; nada testado no real)
+- [ ] **NE do ano passado em janeiro:** digitar só `333` mostra "Vai valer a 2027NE000333" abaixo do campo, sem mudar o texto. Digitar `2026NE000333` tira o aviso.
+- [ ] **Origem do ano passado:** com DH de origem de 2026 e o Ano do "Copiar de" em 2027, a ferramenta para antes de escrever. Decisão aberta: ela pode digitar o Ano nesse campo?
+- [ ] **Vários pagamentos do mesmo imposto no mês:** conferir na DARF do segundo pagamento se o valor e o vencimento são os dele.
+- [ ] **MCP, só consultas (sem `--preencher`):** `situacao_siafi`, `consultar_ne`, `listar_dhs_da_ne` e `detalhar_dh` devolvem o mesmo que a tela do SIAFI.
+- [ ] **MCP, `conferir_liquidacao`:** o resumo é igual ao do Conferir da janela para o mesmo pedido.
+- [ ] **MCP com `--preencher`:** só depois dos dois acima, com o usuário olhando a tela. Tem que parar no Pré-Doc.

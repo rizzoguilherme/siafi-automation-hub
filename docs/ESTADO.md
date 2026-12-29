@@ -23,6 +23,7 @@ App desktop Windows em Java/JavaFX que preenche no SIAFI Web a inclusão de DH N
 | `v3` e tag `v3.0` (`af853d7`) | A `main` anterior, a v3 encerrada em 23/10/2026. **Backup:** não apagar. |
 | `v2` (`3ea471d`) | A `main` anterior (interface JavaFX + SQLite fases 1 a 3). **Backup:** não apagar. |
 | `v1` e tag `v1.0` (`b1f937d`) | Manutenção da v1 (janela Swing). Só para correção da v1. |
+| `melhorias/varios-pagamentos-virada-do-ano` (29/12/2026) | Impostos com mais de um pagamento no mês, aviso do ano da NE em janeiro e servidor MCP (`docs/mcp.md`). Fora da `main`, à espera do OK do usuário. Roteiro real: `docs/TESTES-PENDENTES.md`, seção H. |
 | Demais (`main-paralela`, `interface-javafx`, `instalador-sqlite`, `impostos-java`, `arquitetura-core`, `claude/*`) | Já estão dentro da `main`; histórico. Podem ser apagadas pelo usuário (a nuvem não apaga branch). |
 
 ## Comandos essenciais
