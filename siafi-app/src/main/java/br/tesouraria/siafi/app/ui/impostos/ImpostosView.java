@@ -45,6 +45,7 @@ public final class ImpostosView extends StackPane {
 
     // Os 4 cartões de cada unidade ficam todos criados; só os da unidade escolhida aparecem (nada se perde ao trocar).
     private final Map<Unidade, List<CartaoImpostos>> cartoes = new EnumMap<>(Unidade.class);
+    private final Map<Unidade, PagamentosPanel> pagamentos = new EnumMap<>(Unidade.class);
     private final Map<Unidade, VBox> grupos = new EnumMap<>(Unidade.class);
     private final UnidadePanel painelUnidade;
     private final Button abrirChrome = new Button("Abrir Chrome");
@@ -89,7 +90,9 @@ public final class ImpostosView extends StackPane {
         for (Unidade u : Unidade.values()) {
             ImpostosController controlador = unidades.controlador(u);
             List<CartaoImpostos> daUnidade = new java.util.ArrayList<>();
-            VBox grupo = new VBox(16);
+            PagamentosPanel pagamentosDaUnidade = new PagamentosPanel(controlador, confirmador);
+            pagamentos.put(u, pagamentosDaUnidade);
+            VBox grupo = new VBox(16, pagamentosDaUnidade);
             for (Fase f : Fase.values()) {
                 CartaoImpostos c = new CartaoImpostos(f, controlador, () -> seletor.apply("xlsx"),
                         () -> seletor.apply("pdf"), agoraMs, confirmador, dialogo, naTela);
@@ -156,6 +159,9 @@ public final class ImpostosView extends StackPane {
 
     public UnidadePanel painelUnidade() { return painelUnidade; }
 
+    /** O pagamento em curso no mês da unidade selecionada. */
+    public PagamentosPanel pagamentos() { return pagamentos.get(painelUnidade.selecionada()); }
+
     private void mostrarSelecionada() {
         grupos.forEach((u, g) -> {
             boolean ativa = u == painelUnidade.selecionada();
@@ -170,6 +176,7 @@ public final class ImpostosView extends StackPane {
 
     public void atualizar() {
         painelUnidade.atualizar();
+        pagamentos.values().forEach(PagamentosPanel::atualizar);
         cartoes.values().forEach(l -> l.forEach(CartaoImpostos::atualizar));
     }
 

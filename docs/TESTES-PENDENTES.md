@@ -17,7 +17,7 @@ Regras que valem em qualquer teste: a ferramenta nunca clica em *Verificar Consi
 4. Abrir o Chrome pelo botão **Abrir Chrome** do app (na Liquidação, *Conectar*; na tela Impostos o próprio cartão conecta ao rodar) (perfil separado, depuração remota). Em cada máquina o perfil é novo: instalar nele as extensões do token A3 e do SERPRO e logar no SIAFI. **Uma aba só** (aba em branco é permitida).
 
 ## A. Tela Impostos do app Java (nada testado no real)
-Menu inicial > cartão **Pagamento de Imposto** (botão *Menu inicial* volta sem perder o estado): 4 cartões em ordem; o seguinte só abre quando o anterior fecha, e um cartão fechado pode ser refeito. O estado fica só em memória: se fechar o app, recomece pelo cartão 2 com "começar no beneficiário N". Os cartões 2 e 4 abrem o SIAFI antes de rodar.
+Menu inicial > cartão **Pagamento de Imposto** (botão *Menu inicial* volta sem perder o estado): 4 cartões em ordem; o seguinte só abre quando o anterior fecha, e um cartão fechado pode ser refeito. O andamento dos cartões fica só em memória (o número do pagamento e o que já foi declarado no mês ficam guardados): se fechar o app, recomece pelo cartão 2 com "começar no beneficiário N". Os cartões 2 e 4 abrem o SIAFI antes de rodar.
 
 | # | Cartão | A ferramenta | O usuário | Fecha quando |
 |---|---|---|---|---|
@@ -28,6 +28,12 @@ Menu inicial > cartão **Pagamento de Imposto** (botão *Menu inicial* volta sem
 
 ### Conferir primeiro: unidades (Fase A)
 0. **Matriz e Secundária:** no topo da tela, definir CNPJ, UG e período (MM/AAAA) da Matriz e **Aplicar**; escolher **Secundária**, definir os dados dela e **Aplicar** (CNPJ com ou sem máscara; valor inválido mostra o erro em vermelho e não muda nada). Fechar e abrir o app: os dados voltam. O Reinf roda sem perguntar CNPJ nem período. Mudar o CNPJ ou o período de uma unidade avisa que os beneficiários **dela** foram zerados (a outra unidade não muda). A guia (cartão 4) de um CNPJ da outra unidade é recusada, dizendo em que unidade ela deveria estar. O seletor troca os cartões sem perder tabela, resumo nem andamento de nenhuma das duas. Durante uma execução, em qualquer unidade, os campos e o **Aplicar** ficam travados e o seletor continua livre. O aviso "Confira que o SIAFI está na UG de..." aparece sempre; a troca de UG só acontece nos cartões 1 e 4, com o Sim do usuário (seções F2 e F3).
+
+### Conferir mais de um pagamento no mesmo mês (29/12/2026)
+- **Abrir o 2º:** depois do 1º pagamento, clicar em **Novo pagamento neste mês** e confirmar. Os cartões ficam vazios, o título muda para "2º pagamento" e o cartão 3 mostra os 6 passos da retificadora. Fechar e abrir o app: continua no 2º.
+- **Reinf do 2º:** usar uma planilha com notas já declaradas e notas novas. O plano deve listar só as novas; beneficiário já enviado com nota nova aparece como "retificar à mão". Conferir isso **antes** de Concluir e enviar.
+- **Guia repetida:** informar a DARF do 1º pagamento no cartão 4. A ferramenta pergunta e, no Não, para sem abrir o SIAFI.
+- **Primeiro uso:** o registro começa vazio, então o que foi pago antes desta versão não é reconhecido.
 
 ### Conferir os passos e a caixa "Agora é com você" (Fase B)
 - **Passos dos cartões 1, 2 e 4:** cada cartão mostra a lista de passos (○ pendente, ◔ em curso, ✓ feito, ✋ é com você, ✗ erro); o passo em curso e o seu ficam em destaque; os feitos do começo recolhem em "✓ n passos feitos" (um clique abre). No cartão 1 a lista fica acima da barra e da tabela, sem repetir a etapa. O cartão 3 mantém as caixas de marcar (ficam verdes ao marcar).
@@ -219,3 +225,13 @@ Ao final de cada caso, o que o usuário deve anotar: valores que a ferramenta mo
 - [ ] Origem informada (Não Optante) pelo filtro Número do CONDH (`condh.filtro.numero_dh`, ao lado de Tipo): confirmar que o id `formConsultarDH:numeroDH_input` aceita o número sem zeros à esquerda e traz só a NP.
 - [ ] Tipo da NE no CONNE (`conne.tipo_empenho`): para NE Ordinária com NFs diferentes do Valor a Liquidar, o Conferir deve parar.
 - [ ] Origem informada conhecida pelo catálogo (Realizado): a pesquisa pelo número abre o detalhe e a ferramenta não aperta Retornar; desconhecida: aperta Retornar e lê o estado na lista da NP.
+
+## H. Virada do ano, vários pagamentos e MCP (29/12/2026; no real, só as consultas do MCP)
+- [ ] **NE do ano passado em janeiro:** digitar só `333` mostra "Vai valer a 2027NE000333" abaixo do campo, sem mudar o texto. Digitar `2026NE000333` tira o aviso.
+- [ ] **Origem do ano passado:** com DH de origem de 2026 e o Ano do "Copiar de" em 2027, a ferramenta digita 2026 nesse campo, relê, e só então digita o número (decisão do usuário em 29/12/2026). Conferir que a DH copiada é a de 2026, na liquidação e na DARF. Qualquer outra diferença de ano continua parando.
+- [ ] **Vários pagamentos do mesmo imposto no mês:** conferir na DARF do segundo pagamento se o valor e o vencimento são os dele.
+- [x] **MCP, só consultas (sem `--preencher`), 29/12/2026:** `situacao_siafi`, `consultar_ne`, `listar_dhs_da_ne` e `detalhar_dh` rodaram com uma NE e um DH reais. Os valores fecham entre si (total do subelemento menos o valor a liquidar = líquido mais deduções do DH).
+- [x] **MCP, uma consulta depois da outra, 29/12/2026:** detalhe de DH seguido de NE, e NE inexistente (AT0053) seguida de NE existente.
+- [ ] **Janela do Hub depois de NE não encontrada:** digitar uma NE que não existe, corrigir e conferir de novo. Não pode repetir o AT0053.
+- [ ] **MCP, `conferir_liquidacao`:** o resumo é igual ao do Conferir da janela para o mesmo pedido.
+- [ ] **MCP com `--preencher`:** só depois dos dois acima, com o usuário olhando a tela. Tem que parar no Pré-Doc.

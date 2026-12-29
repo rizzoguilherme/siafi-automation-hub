@@ -315,12 +315,13 @@ public final class ReinfService {
         periodo = validarPeriodo(periodo);
         List<RegistroReinf> registros = PlanilhaReinf.lerAbaReinf(conferido);
         Config config = PlanilhaReinf.carregarConfig();
+        Console console = new Console(estado, dialogo);
+        registros = soOsNovos(registros, estado, console);
         List<Beneficiario> beneficiarios = PlanilhaReinf.agrupar(registros, config.separacao(), config.palavras());
         int total = beneficiarios.size();
         if (comecarNo < 1 || comecarNo > total) {
             throw new PlanilhaException("O beneficiário em que começar deve estar entre 1 e " + total + ".");
         }
-        Console console = new Console(estado, dialogo);
         String plano = resumoDoPlano(beneficiarios, periodo,
                 PlanilhaReinf.avisosDeImpostos(registros, config.separacao(), config.palavras()));
         if (reutilizarAba) {
@@ -333,8 +334,17 @@ public final class ReinfService {
             plano += "\nCOMEÇANDO NO BENEFICIÁRIO " + comecarNo + ": os de 1 a " + (comecarNo - 1) + " serão PULADOS "
                     + "(um beneficiário já enviado não pode ser preenchido de novo).";
         }
+        long repetidos = beneficiarios.stream().skip(comecarNo - 1L)
+                .filter(b -> estado.beneficiarioDeclaradoNoAtual(b.cnpj())).count();
+        if (repetidos > 0) {
+            plano += "\nATENÇÃO: " + repetidos + " beneficiário(s) desta lista já foram enviados e conferidos neste pagamento. "
+                    + "Se é outra planilha do mesmo mês, pare e use Novo pagamento neste mês; se é a mesma, comece no primeiro "
+                    + "ainda não enviado.";
+        }
         console.avisar(plano);
         console.esperar("Confere? Clique em Continuar para começar.", null);
+        // os pulados já foram enviados (o plano acima diz isso): entram no registro do mês
+        for (Beneficiario pulado : beneficiarios.subList(0, comecarNo - 1)) declarar(pulado, registros, estado);
 
         Reinf reinf;
         if (reutilizarAba) {
@@ -365,7 +375,9 @@ public final class ReinfService {
             console.avisar("Aba do Reinf aberta. Conferindo o contribuinte (pode pedir autenticação nessa aba)...");
             reinf.conferirBoasVindas(cnpjBtl);
             estado.avancarPara(Fase.REINF, "serpro", "");
-            console.esperar("O Reinf abriu para o batalhão certo. Abra o SERPRO agora e clique em Continuar quando estiver aberto.",
+            console.esperar((estado.numeroPagamento() > 1 ? "Se o período já foi fechado neste mês, reabra-o agora no Reinf "
+                    + "(R-4099) e volte à página inicial dele. " : "")
+                    + "O Reinf abriu para o batalhão certo. Abra o SERPRO agora e clique em Continuar quando estiver aberto.",
                     "serpro");
         }
 
@@ -410,6 +422,7 @@ public final class ReinfService {
                             + String.join("; ", problemas), null);
                 }
                 estado.concluirBeneficiario(i);
+                declarar(b, registros, estado);
                 estado.passo(Fase.REINF, "totalizador", EstadoPasso.OK, i + " de " + total + ": " + contagens(b));
                 console.avisar("Totalizador do beneficiário " + i + " confere com a planilha. "
                         + "(Enviado: se precisar recomeçar, comece no beneficiário " + (i + 1) + ".)");
@@ -429,6 +442,43 @@ public final class ReinfService {
         }
         console.avisar("Terminei. Para encerrar, no Reinf: Rendimentos Pagos/Creditados (R-4000) > "
                 + "Fechamento e reabertura eventos periódicos (R-4099) > Fechar o que está aberto. Esse passo é seu.");
+    }
+
+    private static void declarar(Beneficiario b, List<RegistroReinf> registros, EstadoImpostos estado) {
+        estado.declaradas(registros.stream().filter(r -> r.cnpj().equals(b.cnpj())).toList());
+    }
+
+    /**
+     * Do segundo pagamento do mês em diante, só entram as linhas que não foram declaradas nos anteriores (a planilha do
+     * mês inteiro serve). Beneficiário já declarado que ganhou linha nova fica de fora: o R-4020 dele no mês já existe e
+     * precisa ser retificado no Reinf, à mão. Tudo antes de abrir a Receita.
+     */
+    private static List<RegistroReinf> soOsNovos(List<RegistroReinf> registros, EstadoImpostos estado, Console console) {
+        int numero = estado.numeroPagamento();
+        if (numero == 1) return registros;
+        List<RegistroReinf> novos = registros.stream().filter(r -> !estado.declaradaAntes(r)).toList();
+        List<RegistroReinf> aRetificar = novos.stream().filter(r -> estado.beneficiarioDeclaradoAntes(r.cnpj())).toList();
+        List<RegistroReinf> aIncluir = novos.stream().filter(r -> !estado.beneficiarioDeclaradoAntes(r.cnpj())).toList();
+        String nps = juntar(new TreeSet<>(aRetificar.stream().map(RegistroReinf::np).toList()));
+        String retificar = "NP(s) " + nps + ": o beneficiário já foi declarado neste mês. Retifique o R-4020 dele no Reinf, "
+                + "somando o que é novo; a ferramenta não faz retificação.";
+        if (aIncluir.isEmpty()) {
+            throw new ParadaNoSiafiException(TELA + ", " + numero + "º pagamento do mês: nada para incluir. " + (aRetificar.isEmpty()
+                    ? "Tudo o que está nesta planilha já foi declarado nos pagamentos anteriores." : retificar)
+                    + " Nada foi aberto na Receita.", null);
+        }
+        if (!aRetificar.isEmpty() && !console.confirmar(retificar + " Seguir agora só com os outros beneficiários?", "login")) {
+            throw new ParadaNoSiafiException(TELA + ", " + numero + "º pagamento do mês: parado por você. " + retificar
+                    + " Nada foi aberto na Receita.", null);
+        }
+        if (estado.temDeclaradoAntes()) {
+            console.avisar(numero + "º pagamento do mês: " + (registros.size() - novos.size())
+                    + " linha(s) já declarada(s) antes ficaram de fora.");
+        } else {
+            console.avisar("ATENÇÃO: " + numero + "º pagamento do mês, mas a ferramenta não tem registro do que foi declarado "
+                    + "antes. Esta planilha precisa ter só as NPs novas; se tiver as já declaradas, pare aqui.");
+        }
+        return aIncluir;
     }
 
     /**

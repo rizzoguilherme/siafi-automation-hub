@@ -55,10 +55,11 @@ public final class IncdhPage {
         }
     }
 
-    /** Tipo de Documento NP, Copiar de, número da NP de origem, Confirmar. */
-    public void copiarDe(int numero) {
+    /** Tipo de Documento NP, Copiar de, ano e número da NP de origem, Confirmar. */
+    public void copiarDe(int ano, int numero) {
         informarTipoDocumento("NP");
         abrirPainelCopiarDe();
+        informarAnoCopiarDe(ano);
         informarNumeroCopiarDe(String.valueOf(numero));
         confirmarCopiarDe();
     }
@@ -86,7 +87,26 @@ public final class IncdhPage {
         }
     }
 
-    /** O campo só recebe o número de sequência (numérico): o ano e o "NP" não são digitados. */
+    /**
+     * Deixa o Ano do Copiar de no ano da origem. O SIAFI abre o painel com o exercício atual: a ferramenta só digita
+     * quando a origem é do exercício anterior (virada do ano), e relê o campo. Qualquer outra diferença para sem
+     * digitar. Devolve se digitou.
+     */
+    public boolean informarAnoCopiarDe(int anoOrigem) {
+        String naTela = navegador.valor("incdh.copiar_de.ano").strip();
+        String esperado = String.valueOf(anoOrigem);
+        if (esperado.equals(naTela)) {
+            return false;
+        }
+        if (!String.valueOf(anoOrigem + 1).equals(naTela)) {
+            throw new ParadaNoSiafiException("O Ano do Copiar de no SIAFI (" + naTela + ") não é o ano da DH de origem ("
+                    + anoOrigem + ") nem o seguinte.", null);
+        }
+        navegador.digitarNumeroConferindo("incdh.copiar_de.ano", esperado);
+        return true;
+    }
+
+    /** O campo só recebe o número de sequência (numérico): o "NP" não é digitado, e o ano tem campo próprio. */
     public void informarNumeroCopiarDe(String digitos) {
         navegador.digitarNumeroConferindo("incdh.copiar_de.numero_dh", digitos);
     }

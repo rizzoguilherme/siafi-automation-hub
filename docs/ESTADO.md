@@ -23,6 +23,7 @@ App desktop Windows em Java/JavaFX que preenche no SIAFI Web a inclusão de DH N
 | `v3` e tag `v3.0` (`af853d7`) | A `main` anterior, a v3 encerrada em 23/10/2026. **Backup:** não apagar. |
 | `v2` (`3ea471d`) | A `main` anterior (interface JavaFX + SQLite fases 1 a 3). **Backup:** não apagar. |
 | `v1` e tag `v1.0` (`b1f937d`) | Manutenção da v1 (janela Swing). Só para correção da v1. |
+| `melhorias/varios-pagamentos-virada-do-ano` (29/12/2026) | Impostos com mais de um pagamento no mês, aviso do ano da NE em janeiro, Ano da origem digitado no *Copiar de* e servidor MCP (`docs/mcp.md`). PR aberto, à espera do OK do usuário para entrar na `main`. Roteiro real: `docs/TESTES-PENDENTES.md`, seção H. |
 | Demais (`main-paralela`, `interface-javafx`, `instalador-sqlite`, `impostos-java`, `arquitetura-core`, `claude/*`) | Já estão dentro da `main`; histórico. Podem ser apagadas pelo usuário (a nuvem não apaga branch). |
 
 ## Comandos essenciais
@@ -36,6 +37,8 @@ Windows (PowerShell, na raiz; na nuvem Linux, `sh ./mvnw` no lugar de `.\mvnw.cm
 | Instalador `.exe` (precisa de WiX 3.14) | `.\mvnw.cmd -q -DskipTests "-Pempacotar,instalador" package -pl siafi-app -am` |
 
 **Testes (22/10/2026, com `SIAFI_TESTE_CHROME` apontando para o Chromium):** `siafi-core` 335 (4 falhas de CDP, aceitas: `SessaoSiafiTest` 2 e `SiafiConnectionTest` 2, esperam 20 s o Chrome com depuração remota), `siafi-dh` 423 (1 ignorado: teste de diagnóstico, só com `-Ddiag=true`), `siafi-impostos` 414 (1 falha aceita: `DiagnosticoGuiaTest`) e `app` 374, sem erro. Todos os testes que abrem o Chrome rodaram (nenhum ignorado por falta da variável). As falhas de CDP só ocorrem na nuvem, não no Windows.
+
+**Em andamento (29/12/2026):** mais de um pagamento de imposto no mesmo mês, ainda fora da `main` e **sem teste no SIAFI nem na Receita reais** (`docs/alteracoes-impostos.md`, última seção). Suíte no Linux sem Chrome: `siafi-core` 337 (226 pulados), `siafi-dh` 487 (192 pulados), `siafi-impostos` 437, `app` 384, sem falha.
 
 ## Verificado e não verificado
 - **No SIAFI real:** só a v1 (etapas 1 a 5; `docs/etapa*-resultado.md`). **Interface JavaFX: nada ainda.** **SQLite fases 2 e 3 (13 e 14/10/2026, uso real do usuário):** apelido por CNPJ, descrição e último Valor a Liquidar lembrados, `dados.db` criado; lista "DHs lançadas"; aviso de NF já lançada (e outra data de emissão não avisa); recusa de NP fora do formato; dica da DH de origem (funciona e pula o CONDH, checando o CONNE); avisos claros do Conferir e do Preencher; ajustes de 14/10 (não registrada, Apagar, coluna Credor da NE, CNPJ sozinho) aprovados. Falta conferir só que o Conferir relê o valor do CONNE (a regra é por código e testada).

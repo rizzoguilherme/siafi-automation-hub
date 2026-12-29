@@ -596,4 +596,58 @@ class ImpostosControllerTest {
             for (Fase fase : Fase.values()) assertEquals(Situacao.PENDENTE, estado.situacao(fase));
         }
     }
+
+    @Test
+    void novoPagamentoZeraOsCartoesEMantemDadosERegistro() {
+        ImpostosController c = controlador(Fase.PLANILHA, (e, in, nav) -> { });
+        assertEquals(ImpostosController.NOVO_SEM_DADOS, c.novoPagamento());
+        DadosUnidade dados = new DadosUnidade("11222333000181", "", "09/2026");
+        estado.dados(dados);
+        for (Fase f : Fase.values()) { estado.iniciar(f); estado.concluir(f); }
+        estado.guiaPdf(Path.of("guia.pdf"));
+        estado.guiaPreenchida("DOC-1");
+        assertNull(c.novoPagamento());
+        assertEquals(2, estado.numeroPagamento());
+        for (Fase f : Fase.values()) assertEquals(Situacao.PENDENTE, estado.situacao(f));
+        assertTrue(estado.guiaPdf().isEmpty());
+        assertEquals(dados, estado.dados());
+        assertEquals(java.util.OptionalInt.of(1), estado.pagamentoDaGuia("DOC-1"));
+        assertTrue(c.novoPagamento().contains("ainda não começou"), "dois cliques não pulam um número");
+        assertEquals(2, estado.numeroPagamento());
+    }
+
+    @Test
+    void novoPagamentoRecusadoComExecucaoEmAndamento() {
+        ImpostosController c = controlador(Fase.PLANILHA, (e, in, nav) -> { });
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        estado.iniciar(Fase.PLANILHA);
+        assertNotNull(c.novoPagamento());
+        assertEquals(1, estado.numeroPagamento());
+        assertEquals(Situacao.EM_ANDAMENTO, estado.situacao(Fase.PLANILHA));
+    }
+
+    @Test
+    void voltarAoPagamentoAnteriorSoSemNadaFeito() {
+        ImpostosController c = controlador(Fase.PLANILHA, (e, in, nav) -> { });
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        assertFalse(c.podeVoltarAoPagamentoAnterior());
+        c.novoPagamento();
+        c.voltarAoPagamentoAnterior();
+        assertEquals(1, estado.numeroPagamento());
+        c.novoPagamento();
+        estado.guiaPdf(Path.of("guia.pdf"));
+        c.voltarAoPagamentoAnterior();
+        assertEquals(2, estado.numeroPagamento());
+    }
+
+    @Test
+    void trocarOPeriodoTrazOPagamentoDaqueleMes(@TempDir Path pastaDoRegistro) {
+        EstadoImpostos e = new EstadoImpostos(br.tesouraria.siafi.impostos.Unidade.MATRIZ, pastaDoRegistro);
+        e.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        e.novoPagamento();
+        e.dados(new DadosUnidade("11222333000181", "", "10/2026"));
+        assertEquals(1, e.numeroPagamento());
+        e.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        assertEquals(2, e.numeroPagamento());
+    }
 }

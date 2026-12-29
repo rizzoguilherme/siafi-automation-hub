@@ -51,7 +51,7 @@ class DadosBasicosTest {
               try {
                 var r = [];
                 document.querySelectorAll('input, textarea').forEach(function (e) {
-                  if (e.id && /numeroDocumentoHabilCopiarDe_input|codigoTipoDocHabil_input|tableDocsOrigem:\\d+:(emitenteDocOrigem|dataEmissaoDocOrigem|numeroDocOrigem|valorDocOrigem)|observacao$|dataVencimento|dataAteste/.test(e.id)) {
+                  if (e.id && /numeroDocumentoHabilCopiarDe_input|anoExercicioSiafiCopiarDe_input|codigoTipoDocHabil_input|tableDocsOrigem:\\d+:(emitenteDocOrigem|dataEmissaoDocOrigem|numeroDocOrigem|valorDocOrigem)|observacao$|dataVencimento|dataAteste/.test(e.id)) {
                     r.push(e.id.replace('form_manterDocumentoHabil:', '') + '=' + e.value);
                   }
                 });
@@ -219,6 +219,20 @@ class DadosBasicosTest {
         assertTrue(e.getMessage().contains("2025") && e.getMessage().contains("2026"), e.getMessage());
         assertFalse(digitados(aba).contains("numeroDocumentoHabilCopiarDe_input=555"), digitados(aba));
         assertFalse(janela(aba).contains("Confirmar"), janela(aba));
+    }
+
+    @Test
+    void anoDoCopiarDeEDigitadoQuandoAOrigemEDoExercicioAnterior() throws IOException {
+        Aba aba = abrirCadeiaRapida("incdh-01-inicial", Map.of("incdh-01b-copiar-de",
+                html -> trocar(html, "anoExercicioSiafiCopiarDe_input\" type=\"text\" name=\"form_manterDocumentoHabil:anoExercicioSiafiCopiarDe_input\" value=\"2026\"",
+                        "anoExercicioSiafiCopiarDe_input\" type=\"text\" name=\"form_manterDocumentoHabil:anoExercicioSiafiCopiarDe_input\" value=\"2027\"")));
+        ResultadoTela resultado = preenchedor(aba, pedidoUmaNf()).iniciarComCopiarDe();
+
+        String log = digitados(aba);
+        assertTrue(log.contains("numeroDocumentoHabilCopiarDe_input=555"), log);
+        assertTrue(log.contains("anoExercicioSiafiCopiarDe_input=2026"), log); // valor no clique do Confirmar
+        assertTrue(janela(aba).endsWith("|Copiar de|Confirmar"), janela(aba));
+        assertTrue(resultado.avisos().isEmpty());
     }
 
     @Test

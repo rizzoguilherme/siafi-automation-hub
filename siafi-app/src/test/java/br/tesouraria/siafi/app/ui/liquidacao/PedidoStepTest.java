@@ -22,7 +22,11 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class PedidoStepTest {
     private static PedidoStep nova() throws Exception {
         assumeTrue(FxTeste.disponivel());
-        return FxTeste.naThread(PedidoStep::new);
+        return FxTeste.naThread(() -> {
+            PedidoStep e = new PedidoStep();
+            e.usarHoje(java.time.LocalDate.of(2026, 10, 6)); // "333" vale 2026NE000333 em qualquer ano em que o teste rode
+            return e;
+        });
     }
 
     private static void preencher(PedidoStep e) {
@@ -89,6 +93,19 @@ class PedidoStepTest {
             return null;
         });
         assertEquals(List.of("3", "333"), avisados);
+    }
+
+    @Test
+    void emJaneiroMostraOAnoDaNeDigitadaSemAnoESemTrocarOTexto() throws Exception {
+        PedidoStep etapa = nova();
+        FxTeste.naThread(() -> { etapa.usarHoje(java.time.LocalDate.of(2027, 1, 4)); etapa.campo("ne").setText("333"); return null; });
+        assertTrue(FxTeste.naThread(() -> etapa.avisoAno().isVisible()));
+        assertEquals("Vai valer a 2027NE000333. Se a nota é do ano passado, digite 2026NE000333.",
+                FxTeste.naThread(() -> etapa.avisoAno().getText()));
+        assertEquals("333", FxTeste.naThread(() -> etapa.campo("ne").getText()), "o aviso nunca muda o que foi digitado");
+
+        FxTeste.naThread(() -> { etapa.campo("ne").setText("2026NE000333"); return null; });
+        assertFalse(FxTeste.naThread(() -> etapa.avisoAno().isVisible()), "com o ano digitado não há o que avisar");
     }
 
     @Test

@@ -843,4 +843,94 @@ class ReinfServiceTest {
         ReinfService.executar(portal, planilha(reg(1, A, "17002", 100000, 1500)), "09/2026", BTL, 1, estado, espiao);
         assertEquals(List.of(EstadoPasso.OK, EstadoPasso.OK, EstadoPasso.ESPERANDO_VOCE), aoEsperarSerpro);
     }
+
+    // ---- mais de um pagamento no mesmo mês
+
+    /** O 1º pagamento declarou só o beneficiário A; o estado fica no 2º, com o cartão 2 em andamento. */
+    private void segundoPagamentoComADeclarado() throws IOException {
+        totalizadores.add(tot("09/2026", A, lin("17002", "6190", 100000, 1500)));
+        rodar(planilha(reg(1, A, "17002", 100000, 1500)), 1);
+        estado.concluir(Fase.REINF);
+        estado.novoPagamento();
+        estado.iniciar(Fase.REINF);
+        ordem.clear();
+        textos.clear();
+        perguntas.clear();
+    }
+
+    @Test
+    void segundoPagamentoIncluiSoQuemNaoFoiDeclarado() throws IOException {
+        segundoPagamentoComADeclarado();
+        totalizadores.add(tot("09/2026", B, lin("17002", "6190", 200000, 3000)));
+        rodar(planilha(reg(1, A, "17002", 100000, 1500), reg(2, B, "17002", 200000, 3000)), 1);
+        assertEquals(List.of(List.of("ident", "09/2026", BTL, B)), chamadas("ident"));
+        assertTrue(textos.stream().anyMatch(t -> t.contains("1 linha(s) já declarada(s)")), textos.toString());
+        assertTrue(perguntas.isEmpty());
+        assertTrue(ordem.stream().anyMatch(o -> o.toString().startsWith("esperar:Se o período já foi fech")), ordem.toString());
+    }
+
+    @Test
+    void segundoPagamentoSemNadaNovoParaAntesDaReceita() throws IOException {
+        segundoPagamentoComADeclarado();
+        ParadaNoSiafiException e = assertThrows(ParadaNoSiafiException.class,
+                () -> rodar(planilha(reg(1, A, "17002", 100000, 1500)), 1));
+        assertTrue(e.onde().contains("nada para incluir"), e.onde());
+        assertFalse(ordem.contains("representar"));
+        assertTrue(chamadas("ident").isEmpty());
+    }
+
+    @Test
+    void beneficiarioJaDeclaradoComNpNovaFicaParaRetificarNaMao() throws IOException {
+        segundoPagamentoComADeclarado();
+        totalizadores.add(tot("09/2026", B, lin("17002", "6190", 200000, 3000)));
+        rodar(planilha(reg(1, A, "17002", 100000, 1500), reg(7, A, "17002", 50000, 750),
+                reg(2, B, "17002", 200000, 3000)), 1);
+        assertEquals(1, perguntas.size());
+        assertTrue(perguntas.get(0).contains("7") && perguntas.get(0).contains("Retifique"), perguntas.get(0));
+        assertFalse(perguntas.get(0).contains(A), "sem CNPJ na pergunta");
+        assertEquals(List.of(List.of("ident", "09/2026", BTL, B)), chamadas("ident"));
+    }
+
+    @Test
+    void naoSeguirSemORetificadoParaAntesDaReceita() throws IOException {
+        segundoPagamentoComADeclarado();
+        respostaDaRetomada = false;
+        ParadaNoSiafiException e = assertThrows(ParadaNoSiafiException.class, () -> rodar(planilha(
+                reg(7, A, "17002", 50000, 750), reg(2, B, "17002", 200000, 3000)), 1));
+        assertTrue(e.onde().contains("parado por você"), e.onde());
+        assertFalse(ordem.contains("representar"));
+    }
+
+    @Test
+    void retomarDentroDoSegundoPagamentoNaoMudaANumeracao() throws IOException {
+        segundoPagamentoComADeclarado();
+        totalizadores.add(tot("09/2026", B, lin("17002", "6190", 200000, 3000)));
+        falharNaAbertura = aberturas + 2;
+        Path tudo = planilha(reg(1, A, "17002", 100000, 1500), reg(2, B, "17002", 200000, 3000), reg(3, C, "17002", 100000, 1500));
+        assertThrows(ParadaNoSiafiException.class, () -> rodar(tudo, 1));
+        assertEquals(java.util.OptionalInt.of(2), estado.proximoBeneficiario());
+        ordem.clear();
+        totalizadores.add(tot("09/2026", C, lin("17002", "6190", 100000, 1500)));
+        rodar(tudo, 2);
+        assertEquals(List.of(List.of("ident", "09/2026", BTL, C)), chamadas("ident"));
+    }
+
+    @Test
+    void semRegistroDoPrimeiroPagamentoAvisa() throws IOException {
+        estado.novoPagamento();
+        estado.iniciar(Fase.REINF);
+        totalizadores.add(tot("09/2026", A, lin("17002", "6190", 100000, 1500)));
+        rodar(planilha(reg(1, A, "17002", 100000, 1500)), 1);
+        assertTrue(textos.stream().anyMatch(t -> t.contains("não tem registro")), textos.toString());
+    }
+
+    @Test
+    void repetirNoMesmoPagamentoAvisaNoPlano() throws IOException {
+        Path arquivo = planilha(reg(1, A, "17002", 100000, 1500));
+        for (int i = 0; i < 2; i++) totalizadores.add(tot("09/2026", A, lin("17002", "6190", 100000, 1500)));
+        rodar(arquivo, 1);
+        assertTrue(textos.stream().noneMatch(t -> t.contains("já foram enviados e conferidos neste pagamento")));
+        rodar(arquivo, 1);
+        assertTrue(textos.stream().anyMatch(t -> t.contains("já foram enviados e conferidos neste pagamento")));
+    }
 }

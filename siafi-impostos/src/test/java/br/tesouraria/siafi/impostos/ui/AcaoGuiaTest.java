@@ -218,4 +218,49 @@ class AcaoGuiaTest {
                 dialogo, () -> HOJE, NENHUMA, (nav, ug, conf) -> { throw new AssertionError("não devia garantir"); });
         assertThrows(ParadaNoSiafiException.class, () -> a.executar(estado, Entrada.vazia(), null));
     }
+
+    private static br.tesouraria.siafi.impostos.darf.Guia guia(String docN) {
+        return new br.tesouraria.siafi.impostos.darf.Guia(docN, null, null, null, null, 0, List.of(), List.of(), CNPJ);
+    }
+
+    private DarfService.Dialogo respondendo(boolean resposta, List<String> perguntas) {
+        return new DarfService.Dialogo() {
+            public void avisar(String t) { }
+            public void esperarUsuario(String t) { }
+            public boolean confirmar(String p) { perguntas.add(p); return resposta; }
+        };
+    }
+
+    @Test
+    void guiaJaPreenchidaPerguntaENaoParaSemAbrirOSiafi() {
+        EstadoImpostos estado = estadoComCnpj();
+        estado.guiaPreenchida("DOC-1");
+        estado.novoPagamento();
+        estado.guiaPdf(Path.of("guia.pdf"));
+        List<String> perguntas = new ArrayList<>();
+        AcaoGuia a = new AcaoGuia((n, p, h, ano, c, d) -> {
+            d.antesDeUsarGuia(guia("DOC-1"));
+            fail("não devia seguir");
+        }, respondendo(false, perguntas), () -> HOJE, NENHUMA);
+        ParadaNoSiafiException p = assertThrows(ParadaNoSiafiException.class, () -> a.executar(estado, Entrada.vazia(), null));
+        assertEquals("Guia: esta DARF já foi preenchida no 1º pagamento do mês. Informe o PDF da nova guia. "
+                + "Nada foi aberto no SIAFI.", p.onde());
+        assertEquals(1, perguntas.size());
+    }
+
+    @Test
+    void guiaNovaNaoPerguntaEFicaRegistrada() {
+        EstadoImpostos estado = estadoComCnpj();
+        estado.guiaPreenchida("DOC-1");
+        estado.novoPagamento();
+        estado.guiaPdf(Path.of("guia.pdf"));
+        List<String> perguntas = new ArrayList<>();
+        AcaoGuia a = new AcaoGuia((n, p, h, ano, c, d) -> {
+            d.antesDeUsarGuia(guia("DOC-2"));
+            d.guiaPreenchida(guia("DOC-2"));
+        }, respondendo(false, perguntas), () -> HOJE, NENHUMA);
+        a.executar(estado, Entrada.vazia(), null);
+        assertTrue(perguntas.isEmpty());
+        assertEquals(java.util.OptionalInt.of(2), estado.pagamentoDaGuia("DOC-2"));
+    }
 }

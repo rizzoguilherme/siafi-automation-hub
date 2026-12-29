@@ -60,7 +60,7 @@ class DhServiceDivisaoTest {
     }
 
     private static EntradaDh entrada(List<EntradaDh.LinhaDivisao> divisao) {
-        return new EntradaDh("333", "-", "11222333000181", "ACME", "", LocalDate.of(2026, 10, 14),
+        return new EntradaDh("2026NE000333", "-", "11222333000181", "ACME", "", LocalDate.of(2026, 10, 14),
                 LocalDate.of(2026, 10, 7), NFS, "", null, divisao);
     }
 
