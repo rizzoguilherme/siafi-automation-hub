@@ -39,9 +39,12 @@ public final class ImpostosView extends StackPane {
     private final Map<Unidade, List<CartaoImpostos>> cartoes = new EnumMap<>(Unidade.class);
     private final Map<Unidade, PagamentosPanel> pagamentos = new EnumMap<>(Unidade.class);
     private final Map<Unidade, VBox> grupos = new EnumMap<>(Unidade.class);
+    // A etapa mostrada aberta por último: quando ela muda, só a nova fica aberta (até lá vale o que o usuário abriu)
+    private final Map<Unidade, Fase> etapas = new EnumMap<>(Unidade.class);
     private final UnidadePanel painelUnidade;
     private final AvisoPanel painel;
     private final Executor naTela;
+    private final UnidadesImpostos unidadesImpostos;
 
     public ImpostosView(UnidadesImpostos unidades, DialogoFx dialogo) {
         this(unidades, dialogo, Platform::runLater,
@@ -85,6 +88,8 @@ public final class ImpostosView extends StackPane {
             grupos.put(u, grupo);
             lista.getChildren().add(grupo);
         }
+        unidadesImpostos = unidades;
+        abrirEtapaAtual();
         mostrarSelecionada();
         ScrollPane rolagem = new ScrollPane(lista);
         rolagem.setFitToWidth(true);
@@ -144,6 +149,14 @@ public final class ImpostosView extends StackPane {
     /** O pagamento em curso no mês da unidade selecionada. */
     public PagamentosPanel pagamentos() { return pagamentos.get(painelUnidade.selecionada()); }
 
+    /** Liga o "Alterar em Configurações" do quadro da unidade. */
+    public void aoAbrirConfiguracoes(Runnable abrir) { painelUnidade.aoAlterar(abrir); }
+
+    /** O dia de vencimento guardado em Configurações: vale nos cartões 1 que ainda não começaram. */
+    public void diaPadrao(int dia) {
+        cartoes.values().forEach(l -> l.get(Fase.PLANILHA.ordinal()).diaPadrao(dia));
+    }
+
     private void mostrarSelecionada() {
         grupos.forEach((u, g) -> {
             boolean ativa = u == painelUnidade.selecionada();
@@ -153,11 +166,20 @@ public final class ImpostosView extends StackPane {
     }
 
 
-
     public void atualizar() {
         painelUnidade.atualizar();
         pagamentos.values().forEach(PagamentosPanel::atualizar);
+        abrirEtapaAtual();
         cartoes.values().forEach(l -> l.forEach(CartaoImpostos::atualizar));
+    }
+
+    private void abrirEtapaAtual() {
+        cartoes.forEach((u, daUnidade) -> {
+            Fase atual = unidadesImpostos.controlador(u).estado().etapaAtual();
+            if (atual != etapas.put(u, atual)) {
+                daUnidade.forEach(c -> c.aberto(c.fase() == atual));
+            }
+        });
     }
 
     private static Path escolherArquivo(String extensao) {

@@ -101,8 +101,8 @@ public final class ImpostosController {
         return new ResultadoAplicar(true, aviso);
     }
 
-    public static final String NOVO_SEM_DADOS = "Defina o CNPJ e o período da unidade e clique em Aplicar antes de abrir um "
-            + "novo pagamento.";
+    public static final String NOVO_SEM_DADOS = "Informe o CNPJ da unidade em Configurações e aplique o período antes de "
+            + "abrir um novo pagamento.";
 
     /**
      * Abre outro pagamento (outra DARF) no mesmo mês: os 4 cartões recomeçam em branco e o que já foi declarado e
@@ -392,7 +392,7 @@ public final class ImpostosController {
                 : "Recomendado: conclua o cartão anterior antes (ao iniciar, o app pede confirmação).";
     }
 
-    private static String rotulo(Situacao s) {
+    public static String rotulo(Situacao s) {
         return switch (s) {
             case PENDENTE -> "Pendente";
             case EM_ANDAMENTO -> "Em andamento";

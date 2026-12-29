@@ -13,14 +13,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import br.tesouraria.siafi.app.dados.DadosTransferService.Comparacao;
 import br.tesouraria.siafi.app.ui.liquidacao.AvisoPanel;
 import br.tesouraria.siafi.dh.dados.CredorRepository;
 import br.tesouraria.siafi.dh.dados.DhLancadaRepository;
 import br.tesouraria.siafi.dh.dados.DhLancadaRepository.DhLancada;
 import br.tesouraria.siafi.dh.dados.DhLancadaRepository.Situacao;
 
-import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.format.DateTimeFormatter;
@@ -58,27 +56,6 @@ public final class DhsLancadasView extends StackPane {
     private final Label mensagem = new Label();
     private final AvisoPanel painel;
     private final VBox conteudo;
-    private Transferencia transferencia;
-    private Arquivos arquivos;
-    private Button botaoExportar;
-    private Button botaoImportar;
-
-    /** Exportar e importar o banco local. As três chamadas rodam no executor de armazenamento. */
-    public interface Transferencia {
-        void exportar(Path destino);
-
-        Comparacao comparar(Path origem);
-
-        /** Devolve o caminho da cópia de segurança (nulo se não havia banco). */
-        Path importar(Path origem);
-    }
-
-    /** Onde o usuário escolhe o arquivo (a janela do Windows; nos testes, um valor fixo). Nulo = cancelou. */
-    public interface Arquivos {
-        Path paraSalvar(String nomeSugerido);
-
-        Path paraAbrir();
-    }
 
     public DhsLancadasView(DhLancadaRepository dhs, CredorRepository credores, Executor armazenamento, Executor naTela) {
         this.dhs = dhs;
@@ -132,80 +109,6 @@ public final class DhsLancadasView extends StackPane {
     public void habilitarCatalogo(CatalogoNpPanel catalogo) {
         catalogo.usarPainel(painel);
         conteudo.getChildren().add(conteudo.getChildren().indexOf(mensagem), catalogo);
-    }
-
-    /** Mostra os botões Exportar dados e Importar dados. Sem isto a tela não os tem. */
-    public void habilitarTransferencia(Transferencia transferencia, Arquivos arquivos) {
-        this.transferencia = transferencia;
-        this.arquivos = arquivos;
-        Button exportar = new Button("Exportar dados…");
-        Button importar = new Button("Importar dados…");
-        exportar.getStyleClass().add("botao-secundario");
-        importar.getStyleClass().add("botao-secundario");
-        exportar.setOnAction(e -> exportar());
-        importar.setOnAction(e -> escolherParaImportar());
-        botaoExportar = exportar;
-        botaoImportar = importar;
-        Label aviso = new Label("O arquivo exportado tem CNPJs e NFs: trate-o como dado do órgão. Importar substitui os "
-                + "dados deste computador (a ferramenta guarda uma cópia de segurança antes).");
-        aviso.setWrapText(true);
-        aviso.getStyleClass().add("rotulo-campo");
-        HBox linha = new HBox(12, exportar, importar);
-        linha.setAlignment(Pos.CENTER_LEFT);
-        conteudo.getChildren().add(conteudo.getChildren().indexOf(mensagem), new VBox(6, linha, aviso));
-    }
-
-    private void exportar() {
-        Path destino = arquivos.paraSalvar("dados-" + java.time.LocalDate.now() + ".db");
-        if (destino == null) {
-            return;
-        }
-        transferir(() -> {
-            transferencia.exportar(destino);
-            return "Dados exportados para " + destino.getFileName() + ". Guarde o arquivo como dado do órgão.";
-        });
-    }
-
-    private void escolherParaImportar() {
-        Path origem = arquivos.paraAbrir();
-        if (origem == null) {
-            return;
-        }
-        armazenamento.execute(() -> {
-            try {
-                Comparacao c = transferencia.comparar(origem);
-                naTela.execute(() -> painel.perguntar("Importar dados",
-                        "Isto SUBSTITUI os dados deste computador pelos do arquivo. Não há mesclagem.\n\n"
-                                + "Agora: " + c.atual().texto() + "\nArquivo: " + c.novo().texto()
-                                + "\n\nAntes da troca a ferramenta guarda uma cópia de segurança ao lado do banco.",
-                        List.of("Cancelar", "Importar e substituir"), 0, resposta -> {
-                            if (resposta == 1) {
-                                transferir(() -> {
-                                    Path backup = transferencia.importar(origem);
-                                    return "Dados importados."
-                                            + (backup == null ? "" : " Cópia de segurança: " + backup.getFileName() + ".");
-                                });
-                            }
-                        }));
-            } catch (RuntimeException e) {
-                naTela.execute(() -> mostrar(e.getMessage(), true));
-            }
-        });
-    }
-
-    /** Roda a operação fora da thread da janela; o texto devolvido ou o motivo da falha vai para a tela. */
-    private void transferir(java.util.function.Supplier<String> operacao) {
-        armazenamento.execute(() -> {
-            try {
-                String texto = operacao.get();
-                naTela.execute(() -> {
-                    mostrar(texto, false);
-                    atualizar();
-                });
-            } catch (RuntimeException e) {
-                naTela.execute(() -> mostrar(e.getMessage() == null ? "Não consegui concluir." : e.getMessage(), true));
-            }
-        });
     }
 
     /** Lê os dados locais (fora da thread da janela) e refaz a tabela. */
@@ -392,14 +295,6 @@ public final class DhsLancadasView extends StackPane {
 
     public Button botaoApagar() {
         return botaoApagar;
-    }
-
-    public Button botaoExportar() {
-        return botaoExportar;
-    }
-
-    public Button botaoImportar() {
-        return botaoImportar;
     }
 
     public String mensagem() {

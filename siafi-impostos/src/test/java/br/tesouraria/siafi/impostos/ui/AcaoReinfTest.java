@@ -56,7 +56,7 @@ class AcaoReinfTest {
     void semCnpjParaEmMensagemClaraSemAbrirNada() {
         estado.dados(new DadosUnidade("", "", "09/2026"));
         ParadaNoSiafiException p = assertThrows(ParadaNoSiafiException.class, () -> acao().executar(estado, Entrada.vazia(), null));
-        assertEquals("Reinf: defina o CNPJ e o período da unidade no topo da tela e clique em Aplicar. "
+        assertEquals("Reinf: informe o CNPJ da unidade em Configurações e o período no topo da tela. "
                 + "Nada foi aberto na Receita.", p.getMessage());
         assertTrue(chamadas.isEmpty());
     }
@@ -65,7 +65,7 @@ class AcaoReinfTest {
     void semPeriodoParaEmMensagemClara() {
         estado.dados(new DadosUnidade("12345678000195", "", ""));
         ParadaNoSiafiException p = assertThrows(ParadaNoSiafiException.class, () -> acao().executar(estado, Entrada.vazia(), null));
-        assertTrue(p.getMessage().contains("CNPJ e o período da unidade"), p.getMessage());
+        assertTrue(p.getMessage().contains("o período no topo da tela"), p.getMessage());
         assertTrue(chamadas.isEmpty());
     }
 

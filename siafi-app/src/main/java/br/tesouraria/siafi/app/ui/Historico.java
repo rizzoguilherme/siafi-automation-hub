@@ -8,7 +8,7 @@ import java.util.List;
  * nova depois de voltar descarta o que estava à frente. Só guarda nomes de tela; o que cada tela tem fica nela.
  */
 final class Historico {
-    enum Tela { MENU, LIQUIDACAO, LANCADAS, IMPOSTOS }
+    enum Tela { MENU, LIQUIDACAO, LANCADAS, IMPOSTOS, CONFIGURACOES }
 
     private final List<Tela> telas = new ArrayList<>(List.of(Tela.MENU));
     private int atual;

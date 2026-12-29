@@ -68,9 +68,11 @@ class SiafiAutomationHubApplicationTest {
             SiafiAutomationHubApplication app = new SiafiAutomationHubApplication();
             Stage palco = FxTeste.naThread(() -> { Stage s = new Stage(); app.start(s); return s; });
             FxTeste.naThread(() -> { br.tesouraria.siafi.app.ui.tema.Tema.definirEscuro(palco.getScene(), true); return null; });
+            foto(palco, "janela-inicio-escuro.png");
+            FxTeste.naThread(() -> { app.abrirConfiguracoes(); return null; });
             assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("Modo claro"),
                     "no escuro, o botão oferece voltar ao claro");
-            foto(palco, "janela-inicio-escuro.png");
+            foto(palco, "janela-configuracoes-escuro.png");
             FxTeste.naThread(() -> { app.abrirLiquidacao(); return null; });
             FxTeste.naThread(() -> { app.fluxo().pedidoNo().campo("ne").setText("333"); return null; });
             foto(palco, "janela-liquidacao-escuro.png");
@@ -179,6 +181,7 @@ class SiafiAutomationHubApplicationTest {
             var fluxo = FxTeste.naThread(app::fluxo);
             FxTeste.naThread(() -> { fluxo.conexaoOcupada(true); return null; });
             assertTrue(FxTeste.naThread(() -> app.botaoVoltar().isDisable()));
+            assertTrue(FxTeste.naThread(() -> app.botaoConfiguracoes().isDisable()));
             FxTeste.naThread(() -> { fluxo.conexaoOcupada(false); return null; });
             assertFalse(FxTeste.naThread(() -> app.botaoVoltar().isDisable()));
         } finally {

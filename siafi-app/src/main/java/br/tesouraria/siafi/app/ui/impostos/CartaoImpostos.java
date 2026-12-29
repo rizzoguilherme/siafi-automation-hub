@@ -89,6 +89,12 @@ public final class CartaoImpostos extends VBox {
     private final Button retornar = new Button(TEXTO_RETORNAR);
     private boolean perguntandoRetorno;
     private final java.util.concurrent.Executor naTela;
+    // Só a etapa atual fica aberta: recolhido, o cartão é uma linha com o título e a situação
+    private final VBox corpo = new VBox(10);
+    private final Label selo = new Label();
+    private final Button abrir = new Button();
+    private boolean aberto = true;
+    private boolean pediaVoce;
 
     CartaoImpostos(Fase fase, ImpostosController controlador, Supplier<Path> seletorPlanilha,
                    Supplier<Path> seletorGuia, LongSupplier agoraMs, Confirmador confirmador, DialogoFx dialogo,
@@ -131,7 +137,17 @@ public final class CartaoImpostos extends VBox {
         interromper.setVisible(false);
         interromper.setManaged(false);
         painel = fase == Fase.PLANILHA ? new PlanilhaPanel(controlador.estado(), agoraMs) : null;
-        getChildren().addAll(titulo, dica, recomendado, texto);
+        selo.getStyleClass().add("selo");
+        selo.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        abrir.getStyleClass().add("botao-recolher");
+        abrir.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        abrir.setOnAction(e -> aberto(!aberto));
+        javafx.scene.layout.Region espaco = new javafx.scene.layout.Region();
+        HBox.setHgrow(espaco, javafx.scene.layout.Priority.ALWAYS);
+        HBox cabecalho = new HBox(12, titulo, selo, espaco, abrir);
+        cabecalho.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        getChildren().addAll(cabecalho, corpo);
+        corpo.getChildren().addAll(dica, recomendado, texto);
         if (fase == Fase.DCTFWEB) {
             painelPassos = null;
             caixa = null;
@@ -139,20 +155,20 @@ public final class CartaoImpostos extends VBox {
             painelPassos = new PassosPanel(fase, () -> controlador.estado().passos(fase));
             caixa = new CaixaDoUsuario(dialogo, () -> controlador.emExecucao().filter(f -> f == fase).isPresent(),
                     this::atualizar);
-            getChildren().addAll(painelPassos, caixa);
-            if (resumoSeparado) getChildren().add(resumoPane);
+            corpo.getChildren().addAll(painelPassos, caixa);
+            if (resumoSeparado) corpo.getChildren().add(resumoPane);
         }
-        if (painel != null) getChildren().add(painel);
+        if (painel != null) corpo.getChildren().add(painel);
         textoDetalhes.setWrapText(true);
         detalhes.setExpanded(false);
         detalhes.setAnimated(false);
         detalhes.getStyleClass().add("detalhes-tecnicos");
         detalhes.setVisible(false);
         detalhes.setManaged(false);
-        getChildren().add(detalhes);
+        corpo.getChildren().add(detalhes);
         if (fase == Fase.DCTFWEB) {
             montarPassosManuais();
-            getChildren().add(caixasDosPassos);
+            corpo.getChildren().add(caixasDosPassos);
         }
         geracaoMostrada = controlador.estado().geracao();
         HBox sul = new HBox(12);
@@ -195,17 +211,51 @@ public final class CartaoImpostos extends VBox {
         sul.getChildren().add(botao);
         if (fase == Fase.PLANILHA) sul.getChildren().add(interromper);
         if (fase == Fase.REINF) sul.getChildren().add(continuarReinf);
-        getChildren().add(sul);
+        corpo.getChildren().add(sul);
         if (fase == Fase.PLANILHA) {
             // numa linha própria: com a planilha e o dia na mesma linha os textos dos botões ficariam cortados
             HBox retomada = new HBox(12, continuar, recomecar);
             retomada.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
             retomada.managedProperty().bind(continuar.managedProperty());
             retomada.visibleProperty().bind(continuar.visibleProperty());
-            getChildren().add(retomada);
+            corpo.getChildren().add(retomada);
         }
         dicasDosBotoes();
+        aberto(true);
         atualizar();
+    }
+
+    /** Aberto mostra tudo; recolhido, só a linha do título com a situação. Nada do que está dentro se perde. */
+    void aberto(boolean abre) {
+        aberto = abre;
+        corpo.setVisible(abre);
+        corpo.setManaged(abre);
+        selo.setVisible(!abre);
+        selo.setManaged(!abre);
+        abrir.setText(abre ? "Recolher" : "Abrir");
+        abrir.setAccessibleText((abre ? "Recolher " : "Abrir ") + titulo.getText());
+    }
+
+    public boolean aberto() { return aberto; }
+
+    VBox corpo() { return corpo; }
+
+    /** "Abrir" ou "Recolher", na linha do título. */
+    public Button botaoAbrir() { return abrir; }
+
+    /** A situação em uma ou duas palavras, que aparece com o cartão recolhido. */
+    public Label selo() { return selo; }
+
+    /** Parou ou espera o usuário: um cartão recolhido abre sozinho, uma vez, para a pergunta não ficar escondida. */
+    private void atualizarCabecalho(Situacao situacao) {
+        selo.setText(ImpostosController.rotulo(situacao)
+                + (controlador.estado().desatualizada(fase) ? " (desatualizado)" : ""));
+        selo.getStyleClass().removeAll("selo-ok", "selo-aviso", "selo-info");
+        boolean pede = situacao == Situacao.PAROU || situacao == Situacao.AGUARDANDO_USUARIO
+                || caixa != null && caixa.isManaged();
+        selo.getStyleClass().add(situacao == Situacao.CONCLUIDO ? "selo-ok" : pede ? "selo-aviso" : "selo-info");
+        if (pede && !pediaVoce) aberto(true);
+        pediaVoce = pede;
     }
 
     /** Uma ou duas frases: o que o cartão faz e o que é com o usuário. */
@@ -284,6 +334,13 @@ public final class CartaoImpostos extends VBox {
     public TitledPane painelResumo() { return resumoPane; }
 
     public Spinner<Integer> dia() { return dia; }
+
+    /** O dia guardado em Configurações; uma conferência já começada mantém o dela. */
+    void diaPadrao(int novo) {
+        if (controlador.estado().situacao(fase) == Situacao.PENDENTE && !dia.isDisabled()) {
+            dia.getValueFactory().setValue(novo);
+        }
+    }
 
     /** Fora de ordem pergunta antes ("executar mesmo assim?"); na ordem certa executa direto. */
     private void comConfirmacao(Runnable acao) {
@@ -402,6 +459,7 @@ public final class CartaoImpostos extends VBox {
         atualizarDetalhes();
         if (painelPassos != null) painelPassos.atualizar();
         if (caixa != null) caixa.atualizar();
+        atualizarCabecalho(situacao);
         texto.getStyleClass().removeAll("estado-ok", "estado-parou");
         if (situacao == Situacao.CONCLUIDO) {
             texto.getStyleClass().add("estado-ok");

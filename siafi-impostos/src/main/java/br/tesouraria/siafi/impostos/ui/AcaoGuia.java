@@ -60,7 +60,7 @@ public final class AcaoGuia implements AcaoFase {
                 "Cartão 4: conclua o cartão 3 (DCTFWeb) e informe o PDF da guia. Nada foi aberto no SIAFI.", null));
         String cnpj = estado.dados().cnpj();
         if (cnpj.isBlank()) {
-            throw new ParadaNoSiafiException("Guia: defina o CNPJ da unidade no topo da tela e clique em Aplicar. "
+            throw new ParadaNoSiafiException("Guia: informe o CNPJ da unidade em Configurações. "
                     + "Nada foi aberto no SIAFI.", null);
         }
         LocalDate hoje = relogio.get();

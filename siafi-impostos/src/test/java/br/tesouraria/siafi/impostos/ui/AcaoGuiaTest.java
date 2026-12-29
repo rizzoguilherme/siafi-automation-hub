@@ -73,7 +73,7 @@ class AcaoGuiaTest {
         estado.guiaPdf(Path.of("guia.pdf"));
         AcaoGuia a = new AcaoGuia((n, p, h, ano, c, d) -> fail("não devia rodar"), dialogo, () -> HOJE, NENHUMA);
         ParadaNoSiafiException p = assertThrows(ParadaNoSiafiException.class, () -> a.executar(estado, Entrada.vazia(), null));
-        assertTrue(p.onde().contains("defina o CNPJ da unidade"), p.onde());
+        assertTrue(p.onde().contains("informe o CNPJ da unidade em Configurações"), p.onde());
         assertTrue(p.onde().contains("Nada foi aberto no SIAFI."));
     }
 

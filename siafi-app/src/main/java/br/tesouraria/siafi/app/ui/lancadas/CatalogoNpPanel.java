@@ -26,7 +26,7 @@ import java.util.function.Supplier;
  */
 public final class CatalogoNpPanel extends VBox {
     static final String TEXTO = "Lê no CONDH as notas de pagamento realizadas do ano, Optantes ou não, da Matriz e da "
-            + "Secundária (unidades gestoras definidas na tela Impostos Retidos), e guarda neste computador para a busca "
+            + "Secundária (unidades gestoras definidas em Configurações), e guarda neste computador para a busca "
             + "da origem ficar mais rápida. Só lê o SIAFI. Abra o Chrome na barra do topo e entre no SIAFI antes. A primeira "
             + "vez pode demorar; as seguintes leem só as notas novas.";
 
@@ -132,7 +132,7 @@ public final class CatalogoNpPanel extends VBox {
         List<AtualizacaoCatalogo.Alvo> lista = alvos.get();
         comecar();
         andamento.setText(lista.stream().anyMatch(a -> a.ug().isEmpty())
-                ? "Nenhuma unidade com unidade gestora definida na tela Impostos Retidos: atualizo só a unidade gestora "
+                ? "Nenhuma unidade com unidade gestora definida em Configurações: atualizo só a unidade gestora "
                         + "em que o SIAFI está."
                 : "Atualizando " + String.join(" e ", lista.stream().map(AtualizacaoCatalogo.Alvo::nome).toList()) + "...");
         CompletableFuture<String> futuro = atualizacao.atualizar(lista, relerTodas.isSelected(), this::perguntarTroca,

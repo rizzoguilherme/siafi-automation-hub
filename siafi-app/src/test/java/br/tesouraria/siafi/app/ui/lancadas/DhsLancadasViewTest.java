@@ -246,33 +246,4 @@ class DhsLancadasViewTest {
         FxTeste.capturar(t, png);
         assertTrue(Files.size(png) > 0);
     }
-
-    @Test
-    void importarPedeConfirmacaoComOCompararEOCancelarNaoTrocaNada() throws Exception {
-        assumeTrue(FxTeste.disponivel());
-        DhsLancadasView t = tela();
-        List<String> chamadas = new java.util.ArrayList<>();
-        var resumo = new br.tesouraria.siafi.app.dados.DadosTransferService.ResumoDados(1, 2, 3);
-        FxTeste.naThread(() -> {
-            t.habilitarTransferencia(new DhsLancadasView.Transferencia() {
-                @Override public void exportar(Path destino) { chamadas.add("exportar"); }
-                @Override public br.tesouraria.siafi.app.dados.DadosTransferService.Comparacao comparar(Path origem) {
-                    chamadas.add("comparar");
-                    return new br.tesouraria.siafi.app.dados.DadosTransferService.Comparacao(resumo, resumo);
-                }
-                @Override public Path importar(Path origem) { chamadas.add("importar"); return null; }
-            }, new DhsLancadasView.Arquivos() {
-                @Override public Path paraSalvar(String nome) { return Path.of(nome); }
-                @Override public Path paraAbrir() { return Path.of("x.db"); }
-            });
-            return null;
-        });
-        FxTeste.naThread(() -> { t.botaoImportar().fire(); return null; });
-        assertEquals(List.of("comparar"), chamadas);
-        assertTrue(FxTeste.naThread(() -> t.painel().aberto()), "pede confirmação");
-        FxTeste.naThread(() -> { t.painel().fecharComPadrao(); return null; });
-        assertEquals(List.of("comparar"), chamadas, "Cancelar é o padrão e não importa");
-        FxTeste.naThread(() -> { t.botaoExportar().fire(); return null; });
-        assertEquals(List.of("comparar", "exportar"), chamadas);
-    }
 }

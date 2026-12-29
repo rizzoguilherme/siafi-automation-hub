@@ -444,4 +444,27 @@ class EstadoImpostosTest {
         assertEquals(CatalogoDePassos.de(Fase.GUIA_NP), e.passos(Fase.GUIA_NP));
         assertEquals(Situacao.PENDENTE, e.situacao(Fase.GUIA_NP));
     }
+
+    @Test
+    void etapaAtualSegueOAndamentoDoMes() {
+        EstadoImpostos e = new EstadoImpostos();
+        assertEquals(Fase.PLANILHA, e.etapaAtual());
+        e.iniciar(Fase.PLANILHA);
+        assertEquals(Fase.PLANILHA, e.etapaAtual());
+        e.concluir(Fase.PLANILHA);
+        assertEquals(Fase.REINF, e.etapaAtual());
+        e.iniciar(Fase.REINF);
+        e.parou(Fase.REINF, "Reinf", "Incluir", "erro");
+        assertEquals(Fase.REINF, e.etapaAtual(), "parou: continua nela");
+        e.concluir(Fase.REINF);
+        e.concluir(Fase.DCTFWEB);
+        e.concluir(Fase.GUIA_NP);
+        assertEquals(Fase.GUIA_NP, e.etapaAtual(), "tudo concluído: a última");
+        e.refazer(Fase.PLANILHA);
+        assertEquals(Fase.PLANILHA, e.etapaAtual(), "refazer volta para a primeira");
+        e.iniciar(Fase.PLANILHA);
+        assertEquals(Fase.PLANILHA, e.etapaAtual(), "refazendo a primeira");
+        e.concluir(Fase.PLANILHA);
+        assertEquals(Fase.REINF, e.etapaAtual(), "a primeira que ficou desatualizada");
+    }
 }

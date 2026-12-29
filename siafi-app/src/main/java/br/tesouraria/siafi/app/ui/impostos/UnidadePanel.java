@@ -18,8 +18,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Topo da tela Impostos: escolhe a unidade (Matriz ou Secundária) e mostra o CNPJ, a UG e o período dela. Só
- * guarda os dados (nunca mexe no SIAFI). Enquanto alguma unidade executa, os campos e o Aplicar ficam travados,
+ * Topo da tela Impostos: escolhe a unidade (Matriz ou Secundária), mostra o CNPJ e a UG dela (que se mudam em
+ * Configurações) e guarda o período. Nunca mexe no SIAFI. Enquanto alguma unidade executa, o período fica travado,
  * mas o seletor não: ver os cartões da outra unidade não atrapalha ninguém.
  */
 public final class UnidadePanel extends VBox {
@@ -27,8 +27,8 @@ public final class UnidadePanel extends VBox {
     private final DialogoFx dialogo;
     private final Consumer<Unidade> aoTrocar;
     private final Map<Unidade, ToggleButton> botoes = new EnumMap<>(Unidade.class);
-    private final TextField cnpj = new TextField();
-    private final TextField ug = new TextField();
+    private final Label identificacao = new Label();
+    private final Button alterar = new Button("Alterar em Configurações");
     private final TextField periodo = new TextField();
     private final Button aplicar = new Button("Aplicar");
     private final Label mensagem = new Label();
@@ -76,27 +76,24 @@ public final class UnidadePanel extends VBox {
             if (novo == null) botoes.get(selecionada).setSelected(true);
         });
 
-        for (TextField campo : new TextField[] {cnpj, ug, periodo}) {
-            campo.textProperty().addListener((o, antigo, novo) -> {
-                if (!preenchendo) editado = true;
-            });
-        }
-        br.tesouraria.siafi.app.ui.CampoCnpj.formatarSozinho(cnpj);
-        cnpj.setPromptText("00.000.000/0000-00");
-        ug.setPromptText("6 números");
+        periodo.textProperty().addListener((o, antigo, novo) -> {
+            if (!preenchendo) editado = true;
+        });
         periodo.setPromptText("MM/AAAA");
         aplicar.getStyleClass().add("botao-secundario");
         aplicar.setOnAction(e -> aplicarDados());
-        br.tesouraria.siafi.app.ui.tema.Dicas.em(aplicar, "Guarda o CNPJ, a UG e o período desta unidade. Não mexe no SIAFI.");
-        VBox caixaCnpj = rotulado("CNPJ", cnpj);
-        VBox caixaUg = rotulado("Unidade gestora", ug);
+        br.tesouraria.siafi.app.ui.tema.Dicas.em(aplicar, "Guarda o período desta unidade. Não mexe no SIAFI.");
+        alterar.getStyleClass().add("botao-secundario");
+        alterar.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        alterar.setVisible(false);
+        alterar.setManaged(false);
+        identificacao.setWrapText(true);
+        HBox quem = new HBox(12, identificacao, alterar);
+        quem.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         VBox caixaPeriodo = rotulado("Período", periodo);
-        HBox.setHgrow(caixaCnpj, javafx.scene.layout.Priority.ALWAYS);
-        HBox.setHgrow(caixaUg, javafx.scene.layout.Priority.SOMETIMES);
-        HBox.setHgrow(caixaPeriodo, javafx.scene.layout.Priority.SOMETIMES);
         aplicar.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        // O Aplicar fica na linha dos campos, não na dos rótulos.
-        HBox campos = new HBox(12, caixaCnpj, caixaUg, caixaPeriodo, aplicar);
+        // O Aplicar fica na linha do campo, não na do rótulo.
+        HBox campos = new HBox(12, caixaPeriodo, aplicar);
         campos.setAlignment(javafx.geometry.Pos.BOTTOM_LEFT);
         campos.setPadding(new Insets(0));
 
@@ -106,7 +103,7 @@ public final class UnidadePanel extends VBox {
         mensagem.visibleProperty().bind(mensagem.managedProperty());
         avisoUg.setWrapText(true);
 
-        getChildren().addAll(titulo, seletor, campos, avisoUg, mensagem);
+        getChildren().addAll(titulo, seletor, quem, campos, avisoUg, mensagem);
 
         if (!unidades.avisos().isEmpty()) {
             mensagem.setText(String.join("\n", unidades.avisos()));
@@ -124,9 +121,17 @@ public final class UnidadePanel extends VBox {
 
     public ToggleButton botaoUnidade(Unidade u) { return botoes.get(u); }
 
-    public TextField campoCnpj() { return cnpj; }
+    /** "CNPJ ... · UG ..." da unidade escolhida. */
+    public Label identificacao() { return identificacao; }
 
-    public TextField campoUg() { return ug; }
+    public Button botaoAlterar() { return alterar; }
+
+    /** Liga o botão "Alterar em Configurações" (sem isto ele não aparece). */
+    public void aoAlterar(Runnable abrirConfiguracoes) {
+        alterar.setOnAction(e -> abrirConfiguracoes.run());
+        alterar.setVisible(true);
+        alterar.setManaged(true);
+    }
 
     public TextField campoPeriodo() { return periodo; }
 
@@ -153,7 +158,8 @@ public final class UnidadePanel extends VBox {
         limparMensagem();
         DadosUnidade dados;
         try {
-            dados = DadosUnidade.validar(cnpj.getText(), ug.getText(), periodo.getText());
+            DadosUnidade atuais = unidades.controlador(selecionada).estado().dados();
+            dados = DadosUnidade.validar(atuais.cnpj(), atuais.ug(), periodo.getText());
         } catch (IllegalArgumentException e) {
             mensagem.setText(e.getMessage());
             mensagem.getStyleClass().add("estado-parou");
@@ -166,7 +172,7 @@ public final class UnidadePanel extends VBox {
             return;
         }
         atualizar(true);
-        mensagem.setText(r.aviso().isEmpty() ? "Dados da " + selecionada.rotulo() + " guardados." : r.aviso());
+        mensagem.setText(r.aviso().isEmpty() ? "Período da " + selecionada.rotulo() + " guardado." : r.aviso());
     }
 
     private void limparMensagem() {
@@ -174,7 +180,7 @@ public final class UnidadePanel extends VBox {
         mensagem.getStyleClass().remove("estado-parou");
     }
 
-    /** Mostra os dados da unidade escolhida e trava campos e Aplicar durante uma execução (o seletor nunca trava). */
+    /** Mostra os dados da unidade escolhida e trava o período e o Aplicar durante uma execução (o seletor nunca trava). */
     public void atualizar() {
         atualizar(false);
     }
@@ -185,8 +191,6 @@ public final class UnidadePanel extends VBox {
         if (forcar || !editado) {
             preenchendo = true;
             try {
-                cnpj.setText(d.cnpj());
-                ug.setText(d.ug());
                 periodo.setText(d.periodo());
             } finally {
                 preenchendo = false;
@@ -195,16 +199,17 @@ public final class UnidadePanel extends VBox {
         }
         atualizarEspera();
         boolean ocupado = unidades.ocupado();
-        cnpj.setDisable(ocupado);
-        ug.setDisable(ocupado);
         periodo.setDisable(ocupado);
         aplicar.setDisable(ocupado);
+        identificacao.setText((d.cnpj().isEmpty() ? "CNPJ não informado"
+                : "CNPJ " + br.tesouraria.siafi.app.ui.CampoCnpj.formatar(d.cnpj()))
+                + "  ·  " + (d.ug().isEmpty() ? "UG não informada" : "UG " + d.ug()));
         // Sem UG é um cuidado (amarelo); com UG é só informação (azul).
         avisoUg.getStyleClass().removeAll("aviso-aba", "dica-origem");
         avisoUg.getStyleClass().add(d.ug().isEmpty() ? "aviso-aba" : "dica-origem");
         avisoUg.setText(d.ug().isEmpty()
                 ? "Sem unidade gestora definida: confira à mão que o SIAFI está na UG de " + selecionada.rotulo()
-                + " (ou defina a UG aqui para o app conferir e trocar)."
+                + " (ou informe a UG em Configurações para o app conferir e trocar)."
                 : "O app confere a UG do SIAFI (UG " + d.ug() + ", " + selecionada.rotulo()
                 + ") antes dos cartões 1 e 4 e só troca com a sua confirmação.");
     }

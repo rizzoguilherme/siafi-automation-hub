@@ -165,7 +165,7 @@ class MovimentoNoFluxoTest {
     void caixaReduzirAnimacoesDesligaMovimento() throws Exception {
         assumeTrue(FxTeste.disponivel());
         Movimento.definirLigado(true);
-        javafx.scene.control.CheckBox caixa = FxTeste.naThread(OpcaoMovimento::caixa);
+        javafx.scene.control.CheckBox caixa = FxTeste.naThread(() -> OpcaoMovimento.caixa());
         assertEquals("Reduzir animações", FxTeste.naThread(caixa::getText));
         assertFalse(FxTeste.naThread(caixa::isSelected));
         FxTeste.naThread(() -> { caixa.setSelected(true); return null; });

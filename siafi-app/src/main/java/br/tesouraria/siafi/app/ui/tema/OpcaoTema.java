@@ -2,13 +2,13 @@ package br.tesouraria.siafi.app.ui.tema;
 
 import javafx.scene.control.Button;
 
-/** O botão "Modo escuro" / "Modo claro" do cabeçalho: troca o tema da janela na hora e lembra a escolha. */
+/** O botão "Modo escuro" / "Modo claro" da tela Configurações: troca o tema da janela na hora e lembra a escolha. */
 public final class OpcaoTema {
     private OpcaoTema() {}
 
-    public static Button botao(PreferenciaTema preferencia) {
+    public static Button botao(Preferencias preferencia) {
         Button botao = new Button();
-        botao.getStyleClass().add("botao-cabecalho");
+        botao.getStyleClass().add("botao-secundario");
         Dicas.em(botao, "Troca as cores da janela. A escolha fica guardada neste computador.");
         // O rótulo segue a classe da raiz, venha a troca deste botão ou da preferência lida ao abrir a janela.
         javafx.collections.ListChangeListener<String> aoMudar = m -> rotular(botao);

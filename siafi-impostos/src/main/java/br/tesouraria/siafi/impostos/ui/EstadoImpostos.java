@@ -79,6 +79,26 @@ public final class EstadoImpostos {
     /** Concluída, mas uma fase anterior foi refeita depois: o resultado pode estar velho. */
     public synchronized boolean desatualizada(Fase f) { return desatualizadas.get(f); }
 
+    /**
+     * A etapa em que o usuário está: a que roda; senão a última já mexida que não terminou (parou ou espera o
+     * usuário); com ela concluída, a primeira que ficou desatualizada ou a seguinte. Tudo concluído: a última.
+     */
+    public synchronized Fase etapaAtual() {
+        Fase ultima = null;
+        for (Fase f : Fase.values()) {
+            if (situacoes.get(f) == Situacao.EM_ANDAMENTO) return f;
+            if (situacoes.get(f) != Situacao.PENDENTE) ultima = f;
+        }
+        if (ultima == null) return Fase.PLANILHA;
+        if (situacoes.get(ultima) != Situacao.CONCLUIDO) return ultima;
+        if (desatualizadas.containsValue(true)) {
+            for (Fase f : Fase.values()) {
+                if (situacoes.get(f) != Situacao.CONCLUIDO || desatualizadas.get(f)) return f;
+            }
+        }
+        return Fase.values()[Math.min(ultima.ordinal() + 1, Fase.values().length - 1)];
+    }
+
     public synchronized void iniciar(Fase f) {
         // Fora de ordem é permitido: quem decide (e pede a confirmação do usuário) é o controlador com a tela.
         mudar(f, Situacao.EM_ANDAMENTO);

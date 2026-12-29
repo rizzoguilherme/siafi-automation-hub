@@ -605,6 +605,16 @@
 }
 
 /* Impostos: o que cada cartão faz e o que é com o usuário, logo abaixo do título */
+.botao-recolher {
+    -fx-background-color: transparent;
+    -fx-text-fill: -cor-texto-suave;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-radius: 4;
+    -fx-padding: 4 12 4 12;
+    -fx-cursor: hand;
+}
+.botao-recolher:hover { -fx-background-color: -cor-fundo-neutro; -fx-background-radius: 4; }
+
 .dica-cartao {
     -fx-text-fill: -cor-texto-suave;
     -fx-background-color: -cor-fundo-neutro;
