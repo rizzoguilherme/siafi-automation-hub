@@ -27,6 +27,7 @@ class DarfServiceTest {
     final List<String> textos = new ArrayList<>();
     final List<String> passos = new ArrayList<>();
     final List<Integer> copiados = new ArrayList<>();
+    final List<Integer> anosCopiados = new ArrayList<>();
     final List<Integer> anos = new ArrayList<>();
     List<Boolean> respostas = new ArrayList<>(List.of(true));
     List<NpCondh> origens = List.of(new NpCondh(300, 2026, 5000, 1, 0));
@@ -50,7 +51,7 @@ class DarfServiceTest {
     final DarfService.Telas telas = new DarfService.Telas() {
         public List<NpCondh> npsDoCredor(String c, int ano) { chamadas.add("nps"); anos.add(ano); return origens; }
         public void abrirIncdhLimpo() { chamadas.add("abrirIncdhLimpo"); if (erroAoAbrir != null) throw erroAoAbrir; }
-        public void copiarDe(int n) { chamadas.add("copiarDe"); copiados.add(n); }
+        public void copiarDe(int ano, int n) { chamadas.add("copiarDe"); copiados.add(n); anosCopiados.add(ano); }
         public void conferirSemLinhaDeOrigem() { chamadas.add("semLinha"); }
         public void preencherBasicos(String o, LocalDate v, LocalDate a, LocalDate e, String d, long c) {
             chamadas.add("basicos");
@@ -157,6 +158,14 @@ class DarfServiceTest {
         respostas = new ArrayList<>(List.of(false, true));
         DarfService.executar(telas, pdf(Map.of()), HOJE, 2026, CNPJ, dialogo);
         assertEquals(List.of(250), copiados);
+    }
+
+    @Test
+    void copiaComOAnoDaNpEscolhida() throws IOException {
+        origens = List.of(new NpCondh(300, 2026, 5000, 1, 0)); // em janeiro a origem ainda é do exercício anterior
+        DarfService.executar(telas, pdf(Map.of()), HOJE, 2027, CNPJ, dialogo);
+        assertEquals(List.of(300), copiados);
+        assertEquals(List.of(2026), anosCopiados);
     }
 
     @Test

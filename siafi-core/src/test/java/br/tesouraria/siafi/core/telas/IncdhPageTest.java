@@ -70,9 +70,43 @@ class IncdhPageTest {
     @Test
     void copiarDeDigitaNpEONumero() {
         var aba = chrome.fixture("incdh-01-inicial.html");
-        tela(aba).copiarDe(555);
+        tela(aba).copiarDe(2026, 555);
         assertTrue(aba.pagina().url().endsWith("incdh-02-basicos.html"), aba.pagina().url());
         assertTrue(String.valueOf(aba.pagina().evaluate("window.name")).endsWith("|Copiar de|Confirmar"));
+    }
+
+    private static NavegadorDeTeste.Aba painelComAno(String ano) {
+        return html("<input id=\"form_manterDocumentoHabil:anoExercicioSiafiCopiarDe_input\" value=\"" + ano + "\">");
+    }
+
+    private static String anoNaTela(NavegadorDeTeste.Aba aba) {
+        return aba.pagina().locator("[id='form_manterDocumentoHabil:anoExercicioSiafiCopiarDe_input']").inputValue();
+    }
+
+    @Test
+    void anoDoCopiarDeSoEDigitadoParaOrigemDoExercicioAnterior() {
+        var virada = painelComAno("2027");
+        assertTrue(tela(virada).informarAnoCopiarDe(2026));
+        assertEquals("2026", anoNaTela(virada));
+
+        assertFalse(tela(painelComAno("2026")).informarAnoCopiarDe(2026), "já está no ano certo: não digita");
+    }
+
+    @Test
+    void anoDoCopiarDeComOutraDiferencaParaSemDigitar() {
+        for (String ano : new String[]{"2025", "2028", ""}) {
+            var aba = painelComAno(ano);
+            ParadaNoSiafiException e = assertThrows(ParadaNoSiafiException.class, () -> tela(aba).informarAnoCopiarDe(2026), ano);
+            assertTrue(msg(e).contains("2026"), msg(e));
+            assertEquals(ano, anoNaTela(aba));
+        }
+    }
+
+    @Test
+    void anoDoCopiarDeQueOSiafiNaoGuardaPara() {
+        var aba = html("<input id=\"form_manterDocumentoHabil:anoExercicioSiafiCopiarDe_input\" value=\"2027\""
+                + " oninput=\"this.value='2027'\">");
+        assertThrows(ParadaNoSiafiException.class, () -> tela(aba).informarAnoCopiarDe(2026));
     }
 
     @Test

@@ -228,7 +228,7 @@ Ao final de cada caso, o que o usuário deve anotar: valores que a ferramenta mo
 
 ## H. Virada do ano, vários pagamentos e MCP (29/12/2026; no real, só as consultas do MCP)
 - [ ] **NE do ano passado em janeiro:** digitar só `333` mostra "Vai valer a 2027NE000333" abaixo do campo, sem mudar o texto. Digitar `2026NE000333` tira o aviso.
-- [ ] **Origem do ano passado:** com DH de origem de 2026 e o Ano do "Copiar de" em 2027, a ferramenta para antes de escrever. Decisão aberta: ela pode digitar o Ano nesse campo?
+- [ ] **Origem do ano passado:** com DH de origem de 2026 e o Ano do "Copiar de" em 2027, a ferramenta digita 2026 nesse campo, relê, e só então digita o número (decisão do usuário em 29/12/2026). Conferir que a DH copiada é a de 2026, na liquidação e na DARF. Qualquer outra diferença de ano continua parando.
 - [ ] **Vários pagamentos do mesmo imposto no mês:** conferir na DARF do segundo pagamento se o valor e o vencimento são os dele.
 - [x] **MCP, só consultas (sem `--preencher`), 29/12/2026:** `situacao_siafi`, `consultar_ne`, `listar_dhs_da_ne` e `detalhar_dh` rodaram com uma NE e um DH reais. Os valores fecham entre si (total do subelemento menos o valor a liquidar = líquido mais deduções do DH).
 - [x] **MCP, uma consulta depois da outra, 29/12/2026:** detalhe de DH seguido de NE, e NE inexistente (AT0053) seguida de NE existente.

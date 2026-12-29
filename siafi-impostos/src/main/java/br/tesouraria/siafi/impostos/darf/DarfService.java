@@ -47,7 +47,7 @@ public final class DarfService {
 
         void abrirIncdhLimpo();
 
-        void copiarDe(int numero);
+        void copiarDe(int ano, int numero);
 
         void conferirSemLinhaDeOrigem();
 
@@ -94,7 +94,7 @@ public final class DarfService {
         return new Telas() {
             public List<NpCondh> npsDoCredor(String credor, int ano) { return CondhReader.npsDoCredor(n, credor, ano); }
             public void abrirIncdhLimpo() { incdh.abrirIncdhLimpo(); }
-            public void copiarDe(int numero) { incdh.copiarDe(numero); }
+            public void copiarDe(int ano, int numero) { incdh.copiarDe(ano, numero); }
             public void conferirSemLinhaDeOrigem() { incdh.conferirSemLinhaDeOrigem(); }
             public void preencherBasicos(String o, LocalDate v, LocalDate a, LocalDate e, String d, long c) {
                 incdh.preencherBasicos(o, v, a, e, d, c);
@@ -165,11 +165,11 @@ public final class DarfService {
 
         dialogo.passo("origem", "");
         dialogo.antesDeTocarNoSiafi(); // Fase C: garante a UG da unidade (com a confirmação do usuário)
-        int numeroOrigem = escolherOrigem(telas, anoOrigem, dialogo);
+        NpCondh origem = escolherOrigem(telas, anoOrigem, dialogo);
 
         dialogo.passo("copiar", "");
         telas.abrirIncdhLimpo();
-        telas.copiarDe(numeroOrigem);
+        telas.copiarDe(origem.ano(), origem.numero());
         telas.conferirSemLinhaDeOrigem();
         dialogo.passo("basicos", "");
         telas.preencherBasicos(observacao, guia.vencimento(), hoje, guia.emissao(), guia.docN(), guia.totalCentavos());
@@ -222,11 +222,11 @@ public final class DarfService {
         dialogo.avisar(resumoFinal(guia));
     }
 
-    private static int escolherOrigem(Telas telas, int ano, Dialogo dialogo) {
+    private static NpCondh escolherOrigem(Telas telas, int ano, Dialogo dialogo) {
         for (NpCondh np : telas.npsDoCredor(CREDOR_ORIGEM, ano)) {
             if (dialogo.confirmar(String.format("Origem: NP %dNP%06d, valor R$ %s. Usar esta NP como origem?",
                     np.ano(), np.numero(), reais(np.valorCentavos())))) {
-                return np.numero();
+                return np;
             }
         }
         throw new ParadaNoSiafiException(TELA + ", passo: escolher a NP de origem",

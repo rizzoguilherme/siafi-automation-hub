@@ -85,7 +85,7 @@ Map.ofEntries(
                     // Nunca o Descartar, o Incluir Detalhamento nem o Informar por Centro de Custo.
                     Map.entry("incdh.detacustos.aba", "DETACUSTOS"),
                     Map.entry("incdh.detacustos.linha_confirmar", "")),
-            Set.of("incdh.tipo_documento", "incdh.copiar_de.numero_dh",
+            Set.of("incdh.tipo_documento", "incdh.copiar_de.ano", "incdh.copiar_de.numero_dh",
                     "incdh.basicos.credor", "incdh.pagamento.favorecido", "incdh.basicos.origem.emitente", "incdh.basicos.origem.data_emissao",
                     "incdh.basicos.origem.numero", "incdh.basicos.origem.valor",
                     "incdh.basicos.vencimento", "incdh.basicos.ateste", "incdh.basicos.observacao",
