@@ -34,15 +34,15 @@ Marque cada item. Para qualquer "não", pare e anote o passo e a mensagem.
 | # | Passo | O que conferir |
 |---|---|---|
 | 1 | Abrir a janela. | Menu com dois cartões: **Liquidação Automática** (azul, botão "Abrir") e **Pagamento de Imposto** (branco, "Em breve", sem clique). O texto está legível. |
-| 2 | Clicar em Liquidação Automática. | Aparece o trilho com 4 etapas (1 Conectar em dourado), o aviso de aba única e os botões Abrir Chrome e Conectar. No cabeçalho aparece **Menu inicial**. |
+| 2 | Clicar em Liquidação Automática. | Aparece o trilho com 4 etapas (1 Conectar em dourado), o aviso de aba única e o botão Conectar. O Abrir Chrome fica na barra do topo, em todas as telas. No cabeçalho aparece **Menu inicial**. |
 | 3 | Clicar em Menu inicial e depois em Liquidação Automática de novo. | Volta ao menu (o botão some) e reabre a Liquidação como estava. |
-| 4 | Marcar "Reduzir animações" e trocar de tela. | As trocas ficam instantâneas. Desmarcar: voltam a deslizar suavemente. |
+| 4 | Em Configurações, marcar "Reduzir animações" e trocar de tela. | As trocas ficam instantâneas. Desmarcar: voltam a deslizar suavemente. |
 
 ### 4.2 Conexão e fluxo (toca o SIAFI só para ler até o passo 9)
 | # | Passo | O que conferir |
 |---|---|---|
 | 5 | Sem o Chrome da ferramenta aberto, clicar em Conectar. | Mensagem vermelha "PAROU: O Chrome da ferramenta não está aberto...". Continua na etapa 1. |
-| 6 | Abrir Chrome. | Enquanto abre, Abrir Chrome, Conectar e **Menu inicial** ficam desabilitados; clicar rápido duas vezes **não** abre duas janelas. Faça login com o token e abra o SIAFI. |
+| 6 | Abrir Chrome (barra do topo). | Enquanto abre, Abrir Chrome, Conectar e **Menu inicial** ficam desabilitados; clicar rápido duas vezes **não** abre duas janelas. Faça login com o token e abra o SIAFI. |
 | 7 | Conectar. | "Conectado. Página: ..." e a janela passa sozinha para a etapa 2 (Pedido). Durante o Conectar o Menu inicial fica desabilitado. |
 | 8 | Preencher NE de consumo, CNPJ, apelido, ateste e uma NF; DH de origem vazia; Conferir. | Aparece a pergunta de origem (Usar, Tentar a próxima NP, Cancelar) por cima da janela, com o fundo escurecido; Tab não alcança os botões de trás. Etapa 3 mostra o resumo aparecendo linha a linha. |
 | 9 | Usar. Depois, em "Voltar" na etapa 3. | O resumo aparece com NE, tipo/situação, origem, soma, vencimento, `NF.número.APELIDO` e Observação. Voltar leva ao Pedido e o resumo some. |

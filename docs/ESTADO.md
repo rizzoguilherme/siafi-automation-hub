@@ -1,6 +1,6 @@
 # Estado do projeto
 
-**Leia este arquivo primeiro numa sessão nova**, depois o `CLAUDE.md` (especificação e regras de segurança; vale mais que este arquivo). Atualize ao fechar cada fase. Última atualização: 23/10/2026 (**a `main` passou a ser a v4**: Não Optante de material, Código DARF e Natureza no catálogo, trava de Optante e Não Optante, percentual em lista).
+**Leia este arquivo primeiro numa sessão nova**, depois o `CLAUDE.md` (especificação e regras de segurança; vale mais que este arquivo). Atualize ao fechar cada fase. Última atualização: 29/12/2026 (**a v5 está em branches, à espera do OK do usuário**; ver Branches). Antes, em 23/10/2026 (**a `main` passou a ser a v4**: Não Optante de material, Código DARF e Natureza no catálogo, trava de Optante e Não Optante, percentual em lista).
 
 Repositório: https://github.com/rizzoguilherme/siafi-automation-hub
 
@@ -16,14 +16,18 @@ App desktop Windows em Java/JavaFX que preenche no SIAFI Web a inclusão de DH N
 5. **NP Não Optante de material (30 e 52), 22/10/2026:** Tarefas 1 a 9 do plano (`docs/superpowers/plans/2026-10-22-nao-optante.md`) integradas à `main` na v4 (23/10/2026). Pedido com a caixa Não Optante e três campos (percentual, código, natureza); origem própria (`OrigemNaoOptanteRule`); aba Dedução, Pré-Doc da Dedução (Recurso 3) e Dados de Pagamento antes do Pré-Doc final. **Sem teste real ainda:** roteiro na seção G de `docs/TESTES-PENDENTES.md`. Não Optante de serviço (35, 39, 40) segue recusado (exige Detacustos). **Banco v5** (ver item 3): o Não Optante usa a classificação das DHs lançadas. **23/10/2026:** o catálogo lê a aba Dedução das NPs Não Optantes (Código DARF e Natureza, só leitura; as já catalogadas são completadas lendo só essa aba), o *Usar* sugere os dois no Pedido, e Código ou Natureza **vazios** valem o da NP de origem (só do mesmo CNPJ; senão para antes do `incdh`). Testes reais: itens 15 e 16 da seção G de `docs/TESTES-PENDENTES.md`. **Também 23/10/2026:** trava de Optante e Não Optante no Conferir (histórico do CNPJ contradiz a caixa: pergunta antes de ler o SIAFI) e percentual escolhido em lista (itens 17 e 18).
 6. **Em aberto:** trocar as esperas fixas de 1,5 s de `sairDoCampo` (depende de teste); salvar a página do SIAFI depois do *Registrar* para conferir o seletor da mensagem; teste do Tentar Novamente com rede lenta; certificado institucional.
 
-## Branches (23/10/2026)
+## Branches (29/12/2026)
+Antes de uma versão nova entrar na `main`, a `main` atual é guardada numa branch `vN` e numa tag `vN.0`.
+
 | Branch | Situação |
 |---|---|
 | `main` | **v4**, o produto atual (desde 23/10/2026). |
+| `v4` e tag `v4.0` (`1930bc2`) | Cópia da `main` v4 como está em 29/12/2026, feita antes de a v5 entrar. **Backup:** não apagar. |
 | `v3` e tag `v3.0` (`af853d7`) | A `main` anterior, a v3 encerrada em 23/10/2026. **Backup:** não apagar. |
 | `v2` (`3ea471d`) | A `main` anterior (interface JavaFX + SQLite fases 1 a 3). **Backup:** não apagar. |
 | `v1` e tag `v1.0` (`b1f937d`) | Manutenção da v1 (janela Swing). Só para correção da v1. |
 | `melhorias/varios-pagamentos-virada-do-ano` (29/12/2026) | Impostos com mais de um pagamento no mês, aviso do ano da NE em janeiro, Ano da origem digitado no *Copiar de* e servidor MCP (`docs/mcp.md`). PR aberto, à espera do OK do usuário para entrar na `main`. Roteiro real: `docs/TESTES-PENDENTES.md`, seção H. |
+| `melhorias/telas-v5` (29/12/2026) | Continua a branch de cima. Barra de conexão em todas as telas, tela Configurações, Impostos com só a etapa atual aberta, pendências no Início e busca e filtro em Documentos Lançados. PR empilhado no anterior, à espera do OK do usuário. Com as duas na `main`, ela passa a ser a **v5**. |
 | Demais (`main-paralela`, `interface-javafx`, `instalador-sqlite`, `impostos-java`, `arquitetura-core`, `claude/*`) | Já estão dentro da `main`; histórico. Podem ser apagadas pelo usuário (a nuvem não apaga branch). |
 
 ## Comandos essenciais

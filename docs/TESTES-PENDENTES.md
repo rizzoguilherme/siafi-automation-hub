@@ -235,3 +235,15 @@ Ao final de cada caso, o que o usuário deve anotar: valores que a ferramenta mo
 - [ ] **Janela do Hub depois de NE não encontrada:** digitar uma NE que não existe, corrigir e conferir de novo. Não pode repetir o AT0053.
 - [ ] **MCP, `conferir_liquidacao`:** o resumo é igual ao do Conferir da janela para o mesmo pedido.
 - [ ] **MCP com `--preencher`:** só depois dos dois acima, com o usuário olhando a tela. Tem que parar no Pré-Doc.
+
+## I. Telas da v5 (29/12/2026; nada testado no Windows nem com o SIAFI aberto)
+- [ ] **Barra de conexão:** com o Chrome da ferramenta fechado, a barra diz isso em todas as telas e o Abrir Chrome funciona de qualquer uma. Depois do login, ela mostra o SIAFI aberto. Fechar o Chrome: a barra muda sozinha.
+- [ ] **UG na barra:** aparece depois que a ferramenta lê a UG numa tela do SIAFI e é a mesma do cabeçalho do SIAFI. Trocar a UG pelo cartão dos Impostos: a barra acompanha.
+- [ ] **Barra durante uma automação:** conferir uma liquidação do começo ao fim com a barra ligada. Ela não pode atrapalhar nem fazer a ferramenta parar.
+- [ ] **Configurações, unidades:** o CNPJ e a UG já guardados aparecem; mudar e guardar vale na tela Impostos.
+- [ ] **Configurações, feriados:** incluir um feriado e conferir se o vencimento sugerido na Liquidação pula esse dia. Tirar o feriado depois.
+- [ ] **Configurações, dia de vencimento, tema e animações:** fechar e abrir o app; as escolhas continuam.
+- [ ] **Configurações, cópia de segurança:** exportar num arquivo e importar de volta; a lista de documentos continua igual.
+- [ ] **Impostos:** só a etapa atual fica aberta; ao concluir uma, a próxima abre. Dá para abrir as outras à mão.
+- [ ] **Pendências no Início:** documento sem NP e imposto do período aparecem e abrem a tela certa. Só vale o que passou pela ferramenta e o período guardado em cada unidade.
+- [ ] **Documentos Lançados:** buscar por NE, credor, CNPJ, NP e valor; trocar o filtro com um documento escolhido e conferir que a escolha não passa para outro.
