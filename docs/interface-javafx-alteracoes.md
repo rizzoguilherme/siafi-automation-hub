@@ -28,7 +28,7 @@ Três lacunas, achadas lendo o código e reproduzidas com um Chrome real de test
 Pedido do usuário: a janela estava "com cara de IA". Mudou só a aparência, nenhum fluxo.
 - **Saíram:** degradês, etiquetas arredondadas, barrinha colorida ao lado dos blocos, caixa dentro de caixa e a versão no cabeçalho.
 - **Ficaram:** as cores do SIAFI, o tema escuro e o dourado, agora só no botão principal de cada tela.
-- **Início:** lista de automações com uma frase cada, no lugar dos cartões. As seções 1 e 2 acima falam dos cartões antigos.
+- **Início:** os três cartões voltaram lado a lado, com fundo liso (sem degradê), borda fina, cantos quase retos e os três do mesmo tamanho. As pendências ficam em lista simples logo abaixo.
 - **Seções:** separadas por uma linha fina. A classe CSS `cartao` continua com esse nome, mas não desenha mais uma caixa.
 - **Versão:** no fim de Configurações, sem o "-SNAPSHOT" (`VersaoApp.paraExibir()`).
 

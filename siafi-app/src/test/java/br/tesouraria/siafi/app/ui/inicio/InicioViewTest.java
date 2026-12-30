@@ -163,6 +163,34 @@ class InicioViewTest {
     }
 
     @Test
+    void tresCartoesFicamLadoALadoComMesmoTamanho() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        double[] m = FxTeste.naThread(() -> {
+            InicioView tela = new InicioView(() -> {}, () -> {}, () -> {});
+            javafx.scene.Scene cena = new javafx.scene.Scene(tela, 960, 720);
+            br.tesouraria.siafi.app.ui.tema.Tema.aplicar(cena);
+            tela.applyCss();
+            tela.layout();
+            return new double[] {
+                    tela.cartaoLiquidacao().getLayoutX(),
+                    tela.cartaoLancadas().getLayoutX(),
+                    tela.cartaoImposto().getLayoutX(),
+                    tela.cartaoLiquidacao().getWidth(),
+                    tela.cartaoLancadas().getWidth(),
+                    tela.cartaoImposto().getWidth(),
+                    tela.cartaoLiquidacao().getHeight(),
+                    tela.cartaoLancadas().getHeight(),
+                    tela.cartaoImposto().getHeight()
+            };
+        });
+        assertTrue(m[0] < m[1] && m[1] < m[2], "três cartões lado a lado");
+        assertEquals(m[3], m[4], 1.0, "mesma largura: Liquidação e Lançadas");
+        assertEquals(m[3], m[5], 1.0, "mesma largura: Liquidação e Impostos");
+        assertEquals(m[6], m[7], 1.0, "mesma altura: Liquidação e Lançadas");
+        assertEquals(m[6], m[8], 1.0, "mesma altura: Liquidação e Impostos");
+    }
+
+    @Test
     void pendenciasViramLinhasClicaveisESemPendenciaNadaAparece() throws Exception {
         assumeTrue(FxTeste.disponivel());
         AtomicInteger semNp = new AtomicInteger();
