@@ -231,6 +231,16 @@ class ConfiguracoesViewTest {
     }
 
     @Test
+    void aVersaoFechaATelaSemOSufixoDeCompilacao() throws Exception {
+        ConfiguracoesView t = tela();
+        habilitarBackup(t, new ArrayList<>());
+        String textos = FxTeste.naThread(() -> FxTeste.textos(t));
+        assertTrue(textos.contains(br.tesouraria.siafi.app.ui.VersaoApp.paraExibir()), textos);
+        assertFalse(textos.contains("SNAPSHOT"), textos);
+        assertTrue(textos.indexOf("Versão ") > textos.indexOf("Cópia de segurança"), textos);
+    }
+
+    @Test
     void capturaDaTela() throws Exception {
         unidades.controlador(Unidade.MATRIZ).estado().dados(new DadosUnidade(CNPJ_A, "160001", "09/2026"));
         ConfiguracoesView t = tela();

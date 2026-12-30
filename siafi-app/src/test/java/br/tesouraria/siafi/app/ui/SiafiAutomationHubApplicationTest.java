@@ -40,8 +40,8 @@ class SiafiAutomationHubApplicationTest {
             assertEquals("Siafi Automation Hub", FxTeste.naThread(palco::getTitle));
             String versao = VersaoApp.atual();
             assertFalse(versao.isBlank() || versao.contains("${"), "versão deve estar resolvida: " + versao);
-            assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("v" + versao),
-                    "cabeçalho deve exibir a versão ao lado do nome do app");
+            assertFalse(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains(versao),
+                    "a versão fica em Configurações, não no cabeçalho");
             assertEquals(7, FxTeste.naThread(() -> palco.getIcons().size()), "ícone em todos os tamanhos");
             assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("Liquidação Automática"));
             assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("Impostos Retidos"));
@@ -111,7 +111,7 @@ class SiafiAutomationHubApplicationTest {
             FxTeste.naThread(() -> { app.botaoVoltar().fire(); return null; });
             assertTrue(FxTeste.naThread(() -> app.botaoVoltar().isDisable()));
             assertFalse(FxTeste.naThread(() -> app.botaoAvancar().isDisable()), "dá para avançar de volta");
-            assertTrue(FxTeste.naThread(() -> FxTeste.textos(app.conteudo())).contains("O que você quer fazer?"));
+            assertTrue(FxTeste.naThread(() -> FxTeste.textos(app.conteudo())).contains("Automações"));
 
             FxTeste.naThread(() -> { app.botaoAvancar().fire(); return null; });
             assertSame(fluxo, FxTeste.naThread(() -> app.conteudo().getChildren().get(0)),
@@ -141,7 +141,7 @@ class SiafiAutomationHubApplicationTest {
             assertTrue(FxTeste.naThread(() -> app.fluxo()) == null, "abrir a lista não abre a Liquidação");
 
             FxTeste.naThread(() -> { app.botaoVoltar().fire(); return null; });
-            assertTrue(FxTeste.naThread(() -> FxTeste.textos(app.conteudo())).contains("O que você quer fazer?"));
+            assertTrue(FxTeste.naThread(() -> FxTeste.textos(app.conteudo())).contains("Automações"));
         } finally {
             Movimento.definirLigado(true);
         }

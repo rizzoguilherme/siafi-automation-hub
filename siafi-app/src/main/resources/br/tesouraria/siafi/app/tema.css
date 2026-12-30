@@ -1,7 +1,8 @@
 /*
  * Tema da interface. Toda cor é uma cor nomeada (-cor-...) definida em .root: o tema claro usa as cores das telas do
  * SIAFI (docs/telas-siafi) e o escuro (.root.escuro, paleta Grafite e safira) só troca os valores. O dourado aparece
- * só no destaque. Os -fx-base e afins acertam os controles padrão do JavaFX (caixas, barras de rolagem, listas).
+ * só no destaque. Desenho de programa de trabalho: cor lisa, cantos quase retos, seções separadas por uma linha (sem
+ * caixa dentro de caixa), sem degradê, sem etiqueta em pílula e sem barrinha colorida na lateral. Os -fx-base e afins acertam os controles padrão do JavaFX (caixas, barras de rolagem, listas).
  */
 .root {
     /* Cores do SIAFI (Tokens.java) */
@@ -17,9 +18,8 @@
     -parou: #8b0000;
 
     /* Tema claro */
-    -cor-fundo: -papel;
+    -cor-fundo: white;
     -cor-cartao: white;
-    -cor-quadro: #f3f6f9;
     -cor-campo: white;
     -cor-linha: #d5dfe7;
     -cor-texto: -marinho;
@@ -32,11 +32,9 @@
     -cor-borda-campo: -aco;
     -cor-texto-exemplo: #8295a8;
     -cor-foco: -marinho;
-    -cor-cabecalho-1: -marinho-profundo;
-    -cor-cabecalho-2: -aco;
+    -cor-cabecalho: -marinho-profundo;
     -cor-botao-cabecalho: rgba(255, 255, 255, 0.18);
-    -cor-trilho-1: -petroleo;
-    -cor-trilho-2: -petroleo-claro;
+    -cor-trilho: -petroleo;
     -cor-ok: -ok;
     -cor-parou: -parou;
     -cor-fundo-ok: #e3f1e3;
@@ -59,7 +57,6 @@
 .root.escuro {
     -cor-fundo: #16171a;
     -cor-cartao: #1f2125;
-    -cor-quadro: #1b1d21;
     -cor-campo: #2a2d33;
     -cor-linha: #363a42;
     -cor-texto: #ececee;
@@ -72,11 +69,9 @@
     -cor-borda-campo: #4a505a;
     -cor-texto-exemplo: #80868f;
     -cor-foco: #6ea8ff;
-    -cor-cabecalho-1: #1b2a4a;
-    -cor-cabecalho-2: #2c5aa0;
+    -cor-cabecalho: #1b2a4a;
     -cor-botao-cabecalho: rgba(255, 255, 255, 0.14);
-    -cor-trilho-1: #2c5aa0;
-    -cor-trilho-2: #6ea8ff;
+    -cor-trilho: #2c5aa0;
     -cor-ok: #72c48e;
     -cor-parou: #f08c8c;
     -cor-fundo-ok: #1d2e24;
@@ -106,23 +101,14 @@
 }
 
 .cabecalho {
-    -fx-background-color: linear-gradient(to right, -cor-cabecalho-1, -cor-cabecalho-2);
-    -fx-padding: 16 24 16 24;
+    -fx-background-color: -cor-cabecalho;
+    -fx-padding: 10 24 10 24;
 }
 
 .cabecalho .label {
     -fx-text-fill: -cor-texto-claro;
-    -fx-font-size: 20px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
-}
-
-.cabecalho .versao-app {
-    -fx-font-size: 12px;
-    -fx-font-weight: normal;
-    -fx-opacity: 0.85;
-    -fx-background-color: -cor-botao-cabecalho;
-    -fx-background-radius: 999;
-    -fx-padding: 3 9 3 9;
 }
 
 /* Faixa do estado da conexão, embaixo do cabeçalho em todas as telas */
@@ -156,10 +142,20 @@
 .botao-da-barra { -fx-padding: 5 14 5 14; }
 
 .cartao {
+    -fx-border-color: -cor-linha transparent transparent transparent;
+    -fx-padding: 16 0 12 0;
+}
+
+/* Nada acima dela para separar */
+.cartao.primeira-secao {
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+/* A pergunta por cima da janela é a única que precisa de fundo e moldura */
+.painel-aviso .cartao {
     -fx-background-color: -cor-cartao;
-    -fx-background-radius: 6;
-    -fx-border-color: -cor-linha;
-    -fx-border-radius: 6;
+    -fx-border-color: -cor-borda-campo;
     -fx-padding: 20;
 }
 
@@ -167,7 +163,7 @@
     -fx-background-color: -cor-destaque;
     -fx-text-fill: -cor-texto-no-destaque;
     -fx-font-weight: bold;
-    -fx-background-radius: 4;
+    -fx-background-radius: 2;
     -fx-padding: 8 20 8 20;
     -fx-cursor: hand;
 }
@@ -178,21 +174,24 @@
 }
 
 .botao-secundario {
-    -fx-background-color: -cor-aco;
-    -fx-text-fill: -cor-texto-claro;
-    -fx-background-radius: 4;
-    -fx-padding: 8 20 8 20;
+    -fx-background-color: -cor-cartao;
+    -fx-text-fill: -cor-texto;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+    -fx-padding: 7 16 7 16;
     -fx-cursor: hand;
 }
 
+.botao-secundario:hover { -fx-background-color: -cor-fundo-neutro; }
+
 .botao-secundario:disabled {
-    -fx-background-color: -cor-linha;
+    -fx-border-color: -cor-linha;
     -fx-text-fill: -cor-texto-suave;
 }
 
 .trilho-preenchido {
-    -fx-background-color: linear-gradient(to right, -cor-trilho-1, -cor-trilho-2);
-    -fx-background-radius: 3;
+    -fx-background-color: -cor-trilho;
 }
 
 .estado-ok { -fx-text-fill: -cor-ok; }
@@ -209,110 +208,46 @@
     -fx-background-color: -cor-fundo;
 }
 
-.pergunta-inicio {
-    -fx-font-size: 28px;
-    -fx-font-weight: bold;
-    -fx-text-fill: -cor-texto;
-}
-
-.cartao-menu {
-    -fx-background-radius: 8;
-    -fx-padding: 24;
-    -fx-cursor: hand;
-}
-
-.cartao-menu .titulo-cartao {
+.titulo-tela {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-}
-
-.cartao-menu-ativo {
-    -fx-background-color: linear-gradient(to bottom right, -cor-cabecalho-1, -cor-cabecalho-2);
-}
-
-.cartao-menu-ativo .titulo-cartao {
-    -fx-text-fill: -cor-texto-claro;
-}
-
-.cartao-menu-ativo .descricao-cartao {
-    -fx-text-fill: -cor-texto-claro;
-    -fx-font-size: 14px;
-}
-
-.cartao-menu-inativo,
-.cartao-menu-inativo:disabled {
-    -fx-background-color: -cor-cartao;
-    -fx-border-color: -cor-linha;
-    -fx-border-radius: 8;
-    -fx-cursor: default;
-    -fx-opacity: 1;
-}
-
-.cartao-menu-inativo .label,
-.cartao-menu-inativo:disabled .label {
-    -fx-opacity: 1;
-}
-
-.cartao-menu-inativo .titulo-cartao {
     -fx-text-fill: -cor-texto;
 }
 
-.cartao-menu-inativo .descricao-cartao {
+/* Uma automação ou uma pendência: a linha inteira é clicável */
+.linha-inicio {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-text-fill: -cor-texto;
+    -fx-border-color: transparent transparent -cor-linha transparent;
+    -fx-padding: 14 8 14 8;
+    -fx-cursor: hand;
+}
+.linha-inicio:hover,
+.linha-inicio:focus-visible { -fx-background-color: -cor-fundo-neutro; }
+.linha-inicio:disabled { -fx-opacity: 1; }
+.linha-inicio .label { -fx-opacity: 1; }
+.linha-inicio .nome-automacao {
+    -fx-text-fill: -cor-texto;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+.linha-inicio .descricao-automacao { -fx-text-fill: -cor-texto-suave; }
+.linha-inicio .acao-automacao {
+    -fx-text-fill: -cor-texto;
+    -fx-underline: true;
+}
+.linha-inicio:disabled .acao-automacao {
     -fx-text-fill: -cor-texto-suave;
-    -fx-font-size: 14px;
+    -fx-underline: false;
 }
+.linha-inicio.linha-pendencia { -fx-padding: 9 8 9 8; }
+.lista-inicio { -fx-border-color: -cor-linha transparent transparent transparent; }
 
-/* Ícone de traço no canto do cartão do menu */
-.icone-cartao {
-    -fx-fill: transparent;
-    -fx-stroke: -cor-texto-suave;
-    -fx-stroke-width: 1.6;
-    -fx-stroke-line-cap: round;
-    -fx-stroke-line-join: round;
-}
-
-.cartao-menu-ativo .icone-cartao {
-    -fx-stroke: -cor-destaque;
-}
-
-/* Lembrete fixo embaixo dos cartões */
-.nota-inicio {
+/* Textos de rodapé: o lembrete do Início e a versão em Configurações */
+.nota-rodape {
     -fx-text-fill: -cor-texto-suave;
     -fx-font-size: 13px;
-}
-
-/* Cartão que abre algo, sem ser o destaque do menu: fundo branco como o "em breve", mas clicável. */
-.cartao-menu-neutro {
-    -fx-background-color: -cor-cartao;
-    -fx-border-color: -cor-linha;
-    -fx-border-radius: 8;
-}
-
-.cartao-menu-neutro .titulo-cartao {
-    -fx-text-fill: -cor-texto;
-}
-
-.cartao-menu-neutro .descricao-cartao {
-    -fx-text-fill: -cor-texto-suave;
-    -fx-font-size: 14px;
-}
-
-.selo-abrir {
-    -fx-background-color: -cor-destaque;
-    -fx-text-fill: -cor-texto-no-destaque;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-background-radius: 4;
-    -fx-padding: 4 14 4 14;
-}
-
-.selo-em-breve {
-    -fx-text-fill: -cor-texto-suave;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-border-color: -cor-borda-campo;
-    -fx-border-radius: 4;
-    -fx-padding: 3 12 3 12;
 }
 
 /* Trilho das etapas */
@@ -372,11 +307,9 @@
 
 /* Formulários */
 .aviso-aba {
-    -fx-background-color: -cor-fundo-aviso-forte;
+    -fx-background-color: -cor-fundo-aviso;
     -fx-text-fill: -cor-texto;
-    -fx-font-weight: bold;
-    -fx-padding: 12;
-    -fx-background-radius: 4;
+    -fx-padding: 10 12 10 12;
 }
 
 .rotulo-campo {
@@ -387,8 +320,8 @@
 .text-field {
     -fx-background-color: -cor-campo;
     -fx-border-color: -cor-borda-campo;
-    -fx-border-radius: 4;
-    -fx-background-radius: 4;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
     -fx-padding: 6 8 6 8;
 }
 
@@ -400,6 +333,20 @@
 .text-field:focused {
     -fx-border-color: -cor-foco;
     -fx-border-width: 2;
+}
+
+/* Listas de escolha e painéis que abrem: lisos como os campos, sem o relevo padrão do JavaFX */
+.combo-box {
+    -fx-background-color: -cor-campo;
+    -fx-border-color: -cor-borda-campo;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+}
+.combo-box:focused { -fx-border-color: -cor-foco; }
+.titled-pane > .title {
+    -fx-background-color: transparent;
+    -fx-border-color: -cor-linha transparent transparent transparent;
+    -fx-padding: 8 0 8 0;
 }
 
 /* Tabelas */
@@ -448,14 +395,14 @@
 .text-area {
     -fx-background-color: -cor-campo;
     -fx-border-color: -cor-borda-campo;
-    -fx-border-radius: 4;
-    -fx-background-radius: 4;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
 }
 
 /* Etapa Preencher */
 .linha-tela {
     -fx-padding: 8 12 8 12;
-    -fx-background-radius: 4;
+    -fx-background-radius: 2;
 }
 
 .linha-tela .ponto {
@@ -469,7 +416,7 @@
 
 .linha-tela.estado-ok .ponto { -fx-background-color: -cor-ok; }
 .linha-tela.estado-ok .status-tela { -fx-text-fill: -cor-ok; -fx-font-weight: bold; }
-.linha-tela.estado-aviso { -fx-background-color: -cor-fundo-aviso-forte; }
+.linha-tela.estado-aviso { -fx-background-color: -cor-fundo-aviso; }
 .linha-tela.estado-aviso .ponto { -fx-background-color: -cor-texto; }
 .linha-tela.estado-aviso .status-tela { -fx-text-fill: -cor-texto; -fx-font-weight: bold; }
 .linha-tela.estado-parou .ponto { -fx-background-color: -cor-parou; }
@@ -498,9 +445,7 @@
 
 /* Faixa de parada acima do conteúdo das etapas 1 a 3 */
 .faixa-parada {
-    -fx-background-color: -cor-cartao;
-    -fx-border-color: -cor-parou;
-    -fx-border-width: 0 0 0 4;
+    -fx-background-color: -cor-fundo-parou;
     -fx-padding: 10 12 10 12;
 }
 
@@ -508,7 +453,7 @@
 .botao-cabecalho {
     -fx-background-color: -cor-botao-cabecalho;
     -fx-text-fill: -cor-texto-claro;
-    -fx-background-radius: 4;
+    -fx-background-radius: 2;
     -fx-padding: 4 14 4 14;
     -fx-font-size: 12px;
     -fx-cursor: hand;
@@ -520,8 +465,7 @@
 
 /* Faixas de situação (Conferir e Preencher): uma frase grande que dá o resultado sem ler o resto */
 .faixa {
-    -fx-padding: 12 16 12 16;
-    -fx-background-radius: 6;
+    -fx-padding: 10 12 10 12;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
@@ -531,25 +475,22 @@
 .faixa-neutra { -fx-background-color: -cor-fundo-neutro; -fx-text-fill: -cor-texto-suave; }
 .faixa-parou { -fx-background-color: -cor-fundo-parou; -fx-text-fill: -cor-parou; }
 
-/* Selos pequenos: OK, AVISO, INFO (sem depender de símbolos que a fonte pode não ter) */
+/* OK, AVISO, INFO: só a palavra na cor (sem depender de símbolos que a fonte pode não ter) */
 .selo {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-padding: 2 8 2 8;
-    -fx-background-radius: 10;
+    -fx-alignment: center-left;
+    -fx-padding: 2 0 0 0;
 }
 
-.selo-ok { -fx-background-color: -cor-ok; -fx-text-fill: -cor-texto-no-semaforo; }
-.selo-aviso { -fx-background-color: -cor-destaque; -fx-text-fill: -cor-texto-no-destaque; }
-.selo-info { -fx-background-color: -cor-linha; -fx-text-fill: -cor-texto-suave; }
+.selo-ok { -fx-text-fill: -cor-ok; }
+.selo-aviso { -fx-text-fill: -cor-recomendado; }
+.selo-info { -fx-text-fill: -cor-texto-suave; }
 
 /* Cartão de um aviso do resumo */
 .cartao-aviso {
     -fx-background-color: -cor-fundo-aviso-cartao;
-    -fx-border-color: -cor-destaque;
-    -fx-border-width: 0 0 0 5;
-    -fx-background-radius: 4;
-    -fx-padding: 12 14 12 14;
+    -fx-padding: 10 12 10 12;
 }
 
 .titulo-aviso-cartao {
@@ -560,9 +501,7 @@
 
 /* Blocos de informação */
 .quadro {
-    -fx-background-color: -cor-quadro;
-    -fx-background-radius: 6;
-    -fx-padding: 14 16 14 16;
+    -fx-padding: 4 0 4 0;
 }
 
 .secao-titulo {
@@ -578,10 +517,7 @@
 
 /* Um cartão por tela do incdh */
 .quadro-tela {
-    -fx-border-color: -cor-linha;
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-background-color: -cor-cartao;
+    -fx-border-color: transparent transparent -cor-linha transparent;
 }
 
 .linha-tela { -fx-cursor: hand; }
@@ -590,7 +526,7 @@
 
 .item-conferido {
     -fx-padding: 5 8 5 8;
-    -fx-background-radius: 4;
+    -fx-background-radius: 2;
 }
 
 .item-aviso { -fx-background-color: -cor-fundo-aviso; }
@@ -598,10 +534,7 @@
 /* Dica da DH de origem: informação com botão, em azul claro (diferente do aviso amarelo) */
 .dica-origem {
     -fx-background-color: -cor-fundo-neutro;
-    -fx-border-color: -cor-borda-campo;
-    -fx-border-width: 0 0 0 5;
-    -fx-background-radius: 4;
-    -fx-padding: 10 14 10 14;
+    -fx-padding: 10 12 10 12;
 }
 
 /* Impostos: o que cada cartão faz e o que é com o usuário, logo abaixo do título */
@@ -609,30 +542,14 @@
     -fx-background-color: transparent;
     -fx-text-fill: -cor-texto-suave;
     -fx-border-color: -cor-borda-campo;
-    -fx-border-radius: 4;
+    -fx-border-radius: 2;
     -fx-padding: 4 12 4 12;
     -fx-cursor: hand;
 }
-.botao-recolher:hover { -fx-background-color: -cor-fundo-neutro; -fx-background-radius: 4; }
-
-/* Uma pendência da tela inicial: linha inteira clicável */
-.linha-pendencia {
-    -fx-background-color: -cor-cartao;
-    -fx-text-fill: -cor-texto;
-    -fx-border-color: -cor-destaque;
-    -fx-border-width: 0 0 0 4;
-    -fx-padding: 9 14 9 14;
-    -fx-cursor: hand;
-}
-.linha-pendencia:hover { -fx-background-color: -cor-fundo-neutro; }
+.botao-recolher:hover { -fx-background-color: -cor-fundo-neutro; -fx-background-radius: 2; }
 
 .dica-cartao {
     -fx-text-fill: -cor-texto-suave;
-    -fx-background-color: -cor-fundo-neutro;
-    -fx-border-color: -cor-borda-campo;
-    -fx-border-width: 0 0 0 4;
-    -fx-background-radius: 4;
-    -fx-padding: 8 12 8 12;
     -fx-max-width: infinity;
 }
 
@@ -659,8 +576,8 @@
     -fx-border-radius: 0;
 }
 
-.seletor-unidade:first-child { -fx-background-radius: 4 0 0 4; -fx-border-radius: 4 0 0 4; }
-.seletor-unidade:last-child { -fx-background-radius: 0 4 4 0; -fx-border-radius: 0 4 4 0; }
+.seletor-unidade:first-child { -fx-background-radius: 2 0 0 2; -fx-border-radius: 2 0 0 2; }
+.seletor-unidade:last-child { -fx-background-radius: 0 2 2 0; -fx-border-radius: 0 2 2 0; }
 
 .seletor-unidade:selected {
     -fx-background-color: -cor-aco;
@@ -672,13 +589,13 @@
 /* Barra de progresso (Impostos): mesmas cores do trilho das etapas */
 .progress-bar > .track {
     -fx-background-color: -cor-linha;
-    -fx-background-radius: 4;
+    -fx-background-radius: 2;
     -fx-background-insets: 0;
 }
 
 .progress-bar > .bar {
-    -fx-background-color: linear-gradient(to right, -cor-trilho-1, -cor-trilho-2);
-    -fx-background-radius: 4;
+    -fx-background-color: -cor-trilho;
+    -fx-background-radius: 2;
     -fx-background-insets: 0;
     -fx-padding: 4;
 }
@@ -697,7 +614,7 @@
 .passo-linha {
     -fx-text-fill: -cor-texto-suave;
     -fx-padding: 3 8 3 8;
-    -fx-background-radius: 4;
+    -fx-background-radius: 2;
 }
 
 .passo-ok { -fx-text-fill: -cor-ok; }
@@ -710,8 +627,6 @@
 .caixa-voce {
     -fx-background-color: -cor-fundo-aviso-cartao;
     -fx-border-color: -cor-destaque;
-    -fx-border-width: 0 0 0 5;
-    -fx-background-radius: 4;
     -fx-padding: 12 14 12 14;
 }
 
@@ -726,7 +641,7 @@
     -fx-background-color: #2a2d33;
     -fx-text-fill: #ececee;
     -fx-font-size: 13px;
-    -fx-background-radius: 4;
+    -fx-background-radius: 2;
     -fx-border-color: transparent transparent transparent #d9b84a;
     -fx-border-width: 0 0 0 3;
     -fx-padding: 8 12 8 12;

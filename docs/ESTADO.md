@@ -27,7 +27,7 @@ Antes de uma versão nova entrar na `main`, a `main` atual é guardada numa bran
 | `v2` (`3ea471d`) | A `main` anterior (interface JavaFX + SQLite fases 1 a 3). **Backup:** não apagar. |
 | `v1` e tag `v1.0` (`b1f937d`) | Manutenção da v1 (janela Swing). Só para correção da v1. |
 | `melhorias/varios-pagamentos-virada-do-ano` (29/12/2026) | Impostos com mais de um pagamento no mês, aviso do ano da NE em janeiro, Ano da origem digitado no *Copiar de* e servidor MCP (`docs/mcp.md`). PR aberto, à espera do OK do usuário para entrar na `main`. Roteiro real: `docs/TESTES-PENDENTES.md`, seção H. |
-| `melhorias/telas-v5` (29/12/2026) | Continua a branch de cima. Barra de conexão em todas as telas, tela Configurações, Impostos com só a etapa atual aberta, pendências no Início e busca e filtro em Documentos Lançados. PR empilhado no anterior, à espera do OK do usuário. Com as duas na `main`, ela passa a ser a **v5**. |
+| `melhorias/telas-v5` (29/12/2026) | Continua a branch de cima. Barra de conexão em todas as telas, tela Configurações, Impostos com só a etapa atual aberta, pendências no Início e busca e filtro em Documentos Lançados. Visual refeito, mais sóbrio (`docs/interface-javafx-alteracoes.md`). PR empilhado no anterior, à espera do OK do usuário. Com as duas na `main`, ela passa a ser a **v5**. |
 | Demais (`main-paralela`, `interface-javafx`, `instalador-sqlite`, `impostos-java`, `arquitetura-core`, `claude/*`) | Já estão dentro da `main`; histórico. Podem ser apagadas pelo usuário (a nuvem não apaga branch). |
 
 ## Comandos essenciais

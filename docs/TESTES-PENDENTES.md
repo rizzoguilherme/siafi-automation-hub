@@ -237,6 +237,7 @@ Ao final de cada caso, o que o usuário deve anotar: valores que a ferramenta mo
 - [ ] **MCP com `--preencher`:** só depois dos dois acima, com o usuário olhando a tela. Tem que parar no Pré-Doc.
 
 ## I. Telas da v5 (29/12/2026; nada testado no Windows nem com o SIAFI aberto)
+- [ ] **Visual novo:** passar por todas as telas no claro e no escuro, com a janela pequena e maximizada. Todo texto dá para ler, nada fica cortado e a versão aparece só no fim de Configurações.
 - [ ] **Barra de conexão:** com o Chrome da ferramenta fechado, a barra diz isso em todas as telas e o Abrir Chrome funciona de qualquer uma. Depois do login, ela mostra o SIAFI aberto. Fechar o Chrome: a barra muda sozinha.
 - [ ] **UG na barra:** aparece depois que a ferramenta lê a UG numa tela do SIAFI e é a mesma do cabeçalho do SIAFI. Trocar a UG pelo cartão dos Impostos: a barra acompanha.
 - [ ] **Barra durante uma automação:** conferir uma liquidação do começo ao fim com a barra ligada. Ela não pode atrapalhar nem fazer a ferramenta parar.

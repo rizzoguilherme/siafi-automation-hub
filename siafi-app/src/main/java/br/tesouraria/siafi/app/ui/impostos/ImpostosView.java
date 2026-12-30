@@ -66,7 +66,7 @@ public final class ImpostosView extends StackPane {
         Label mensagem = new Label(COMO_COMECAR);
         mensagem.setWrapText(true);
         VBox conexao = new VBox(12, aviso, mensagem);
-        conexao.getStyleClass().add("cartao");
+        conexao.getStyleClass().addAll("cartao", "primeira-secao");
 
         painelUnidade = new UnidadePanel(unidades, dialogo, u -> mostrarSelecionada());
         VBox lista = new VBox(16, conexao, painelUnidade);

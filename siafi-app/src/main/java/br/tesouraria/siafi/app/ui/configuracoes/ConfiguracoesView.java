@@ -1,5 +1,6 @@
 package br.tesouraria.siafi.app.ui.configuracoes;
 
+import br.tesouraria.siafi.app.ui.VersaoApp;
 import br.tesouraria.siafi.app.ui.liquidacao.AvisoPanel;
 import br.tesouraria.siafi.app.ui.tema.OpcaoMovimento;
 import br.tesouraria.siafi.app.ui.tema.OpcaoTema;
@@ -39,7 +40,7 @@ public final class ConfiguracoesView extends StackPane {
                              IntConsumer aoMudarDia) {
         getStyleClass().add("corpo-tela");
         Label titulo = new Label("Configurações");
-        titulo.getStyleClass().add("pergunta-inicio");
+        titulo.getStyleClass().add("titulo-tela");
         this.unidades = new UnidadesConfigPanel(unidades);
         feriados = new FeriadosPanel(arquivos, LocalDate.now().getYear());
         dia = new Spinner<>(Preferencias.PRIMEIRO_DIA, Preferencias.ULTIMO_DIA, preferencias.diaVencimento());
@@ -57,6 +58,9 @@ public final class ConfiguracoesView extends StackPane {
                         + "ser mudado lá, mês a mês.", new Label("Dia:"), dia),
                 feriados,
                 cartao("Aparência", "Vale só para este computador.", tema, animacoes));
+        Label versao = new Label(VersaoApp.paraExibir());
+        versao.getStyleClass().add("nota-rodape");
+        lista.getChildren().add(versao);
         lista.setPadding(new Insets(24));
         ScrollPane rolagem = new ScrollPane(lista);
         rolagem.setFitToWidth(true);
@@ -82,7 +86,8 @@ public final class ConfiguracoesView extends StackPane {
     public void habilitarBackup(BackupPanel.Transferencia transferencia, BackupPanel.Arquivos arquivos,
                                 Executor armazenamento, Executor naTela) {
         backup = new BackupPanel(transferencia, arquivos, armazenamento, naTela, painel);
-        lista.getChildren().add(backup);
+        // Antes da versão, que fecha a tela.
+        lista.getChildren().add(lista.getChildren().size() - 1, backup);
     }
 
     /** Ao voltar à tela: relê as unidades, sem pisar no que foi digitado e ainda não guardado. */

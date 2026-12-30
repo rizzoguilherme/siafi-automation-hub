@@ -100,7 +100,7 @@ public final class DhsLancadasView extends StackPane {
         this.naTela = naTela;
 
         Label titulo = new Label("Documentos hábeis lançados");
-        titulo.getStyleClass().add("pergunta-inicio");
+        titulo.getStyleClass().add("titulo-tela");
         Label nota = new Label("A ferramenta não sabe se o documento hábil foi registrado no SIAFI: só você muda a situação. "
                 + "Depois de registrar, informe a nota de pagamento. Se ela foi informada errada ou o rascunho foi "
                 + "descartado, marque como não registrado (o documento fica na lista, sem nota de pagamento). "

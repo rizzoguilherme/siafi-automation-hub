@@ -33,7 +33,7 @@ Marque cada item. Para qualquer "não", pare e anote o passo e a mensagem.
 ### 4.1 Visual e navegação (não toca o SIAFI)
 | # | Passo | O que conferir |
 |---|---|---|
-| 1 | Abrir a janela. | Menu com dois cartões: **Liquidação Automática** (azul, botão "Abrir") e **Pagamento de Imposto** (branco, "Em breve", sem clique). O texto está legível. |
+| 1 | Abrir a janela. | Lista com três linhas: **Liquidação Automática**, **Documentos Lançados** e **Impostos Retidos**, cada uma com "Abrir". O texto está legível. |
 | 2 | Clicar em Liquidação Automática. | Aparece o trilho com 4 etapas (1 Conectar em dourado), o aviso de aba única e o botão Conectar. O Abrir Chrome fica na barra do topo, em todas as telas. No cabeçalho aparece **Menu inicial**. |
 | 3 | Clicar em Menu inicial e depois em Liquidação Automática de novo. | Volta ao menu (o botão some) e reabre a Liquidação como estava. |
 | 4 | Em Configurações, marcar "Reduzir animações" e trocar de tela. | As trocas ficam instantâneas. Desmarcar: voltam a deslizar suavemente. |
@@ -69,7 +69,7 @@ Marque cada item. Para qualquer "não", pare e anote o passo e a mensagem.
 | 18 | Etapa 2 (Pedido) com a Conexão feita: olhar o rodapé e clicar em **Voltar à conexão**. | O botão aparece na etapa 2 e no resumo (etapa 3), e não durante Conferir, Preencher ou parada. Leva à etapa 1 com o texto "O que você digitou foi mantido"; o formulário continua preenchido; Conectar de novo volta à etapa 2. |
 | 19 | Conectado, fechar **a janela** do Chrome da ferramenta (sem querer). Clicar em Abrir Chrome (e depois Conectar). | Abre uma janela nova do Chrome da ferramenta, sem pedir para fechar nada e sem dizer só "já está aberto". Anote se o processo `chrome.exe` do perfil da ferramenta continuava vivo no Gerenciador de Tarefas antes do clique (confirma a hipótese do Chrome sem janela). |
 | 20 | Conectado, fechar o Chrome da ferramenta e clicar em Conferir. | Aviso **no rodapé**, em vermelho, dizendo que a ferramenta não está conectada ao Chrome, e a janela volta à etapa 1. Ao conectar de novo, o aviso do rodapé some. |
-| 21 | Abrir o menu várias vezes (abrir a janela, *Menu inicial*, abrir a Liquidação de novo); maximizar e voltar ao tamanho normal. | Os dois cartões ficam parados, lado a lado e com a mesma largura. Depois de maximizar e diminuir, voltam ao tamanho original. |
+| 21 | Abrir o menu várias vezes (abrir a janela, *Menu inicial*, abrir a Liquidação de novo); maximizar e voltar ao tamanho normal. | As três linhas ficam paradas e com a mesma largura. Depois de maximizar e diminuir, voltam ao tamanho original. |
 
 ### 4.6 Dados locais (SQLite; só na branch `instalador-sqlite`, depois de um Conferir real)
 | # | Passo | O que conferir |

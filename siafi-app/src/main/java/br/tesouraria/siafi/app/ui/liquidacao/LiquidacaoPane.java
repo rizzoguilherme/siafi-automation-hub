@@ -110,7 +110,8 @@ public final class LiquidacaoPane extends StackPane implements LiquidacaoView {
         faixaParada.setVisible(false);
         faixaParada.setManaged(false);
         VBox topo = new VBox(12, trilho, faixaParada);
-        topo.setPadding(new Insets(20, 48, 12, 48));
+        topo.setPadding(new Insets(20, 26, 12, 26));
+        VBox.setMargin(trilho, new Insets(0, 22, 0, 22));
         conteudo.setCenter(rolagem);
         conteudo.setTop(topo);
         conteudo.setBottom(rodape);
