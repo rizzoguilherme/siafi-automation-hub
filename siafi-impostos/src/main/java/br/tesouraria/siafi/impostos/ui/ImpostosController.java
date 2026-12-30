@@ -101,6 +101,40 @@ public final class ImpostosController {
         return new ResultadoAplicar(true, aviso);
     }
 
+    public static final String NOVO_SEM_DADOS = "Informe o CNPJ da unidade em Configurações e aplique o período antes de "
+            + "abrir um novo pagamento.";
+
+    /**
+     * Abre outro pagamento (outra DARF) no mesmo mês: os 4 cartões recomeçam em branco e o que já foi declarado e
+     * preenchido fica registrado. Devolve nulo se abriu, ou o motivo da recusa (e nada muda).
+     */
+    public String novoPagamento() {
+        synchronized (trava) {
+            if (ocupado()) return "Há uma execução em andamento; espere terminar.";
+            if (!estado.dados().prontoParaReinf()) return NOVO_SEM_DADOS;
+            if (estado.numeroPagamento() > 1 && !estado.pagamentoComecou()) {
+                return "O " + estado.numeroPagamento() + "º pagamento já está aberto e ainda não começou.";
+            }
+            estado.novoPagamento();
+        }
+        aoMudar.run();
+        return null;
+    }
+
+    /** Há um pagamento aberto por engano para desfazer: do segundo em diante e sem nada feito nele. */
+    public boolean podeVoltarAoPagamentoAnterior() {
+        return estado.numeroPagamento() > 1 && !estado.pagamentoComecou() && !ocupado();
+    }
+
+    /** Desfaz o último {@link #novoPagamento} se nada foi feito nele; senão não faz nada. */
+    public void voltarAoPagamentoAnterior() {
+        synchronized (trava) {
+            if (!podeVoltarAoPagamentoAnterior()) return;
+            estado.voltarAoPagamentoAnterior();
+        }
+        aoMudar.run();
+    }
+
     /** Só uma execução por vez no total: a tela liga aqui a verificação da outra unidade. */
     public void ocupadoNaOutra(BooleanSupplier outra) { this.outraOcupada = Objects.requireNonNull(outra); }
 
@@ -358,7 +392,7 @@ public final class ImpostosController {
                 : "Recomendado: conclua o cartão anterior antes (ao iniciar, o app pede confirmação).";
     }
 
-    private static String rotulo(Situacao s) {
+    public static String rotulo(Situacao s) {
         return switch (s) {
             case PENDENTE -> "Pendente";
             case EM_ANDAMENTO -> "Em andamento";

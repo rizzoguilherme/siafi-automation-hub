@@ -75,7 +75,7 @@ public final class ImpostosPermissions {
             Map.entry("predoc_darf.botao_abrir", "PRE-DOC"),
             Map.entry("predoc_darf.confirmar", "CONFIRMAR"));
     private static final Set<String> DARF_CAMPOS_ESCRITA = Set.of(
-            "incdh.tipo_documento", "incdh.copiar_de.numero_dh",
+            "incdh.tipo_documento", "incdh.copiar_de.ano", "incdh.copiar_de.numero_dh",
             "incdh.basicos.origem.data_emissao", "incdh.basicos.origem.numero", "incdh.basicos.origem.valor",
             "incdh.basicos.vencimento", "incdh.basicos.ateste", "incdh.basicos.observacao",
             "incdh_darf.recolhimento.recolhedor", "incdh_darf.recolhimento.base", "incdh_darf.recolhimento.valor",

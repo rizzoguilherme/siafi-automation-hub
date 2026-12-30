@@ -218,6 +218,35 @@ class NavegadorTest {
         assertTrue(aba.navegador().aguardarResultado("conne.lista.linhas"));
     }
 
+    /** Página com o CONNE num iframe mostrando AT0053; o "Ir" executa {@code aoIr}, que recarrega (ou não) o iframe. */
+    private static String conneComAdvertencia(String aoIr) {
+        return "<input id='cmd'><button id='b' onclick=\"" + aoIr + "\">Ir</button>"
+                + "<iframe id='iframe' srcdoc=\"<input id=ano><siafi-message><div role=alert>"
+                + "<span class=ui-messages-detail>(AT0053) Nenhum registro.</span></div></siafi-message>\"></iframe>";
+    }
+
+    private static Properties seletoresDoConne() {
+        Properties p = seletoresComMensagem();
+        p.setProperty("conne.filtro.ano", "#ano");
+        return p;
+    }
+
+    @Test
+    void irParaNaoConfundeAAdvertenciaDaPesquisaAnteriorDoConneComUmaResposta() {
+        var aba = chrome.html(conneComAdvertencia(
+                "setTimeout(() => { document.getElementById('iframe').srcdoc = '<input id=ano>'; }, 800)"), seletoresDoConne());
+        aba.navegador().irPara("conne");
+        assertTrue(aba.navegador().existe("conne.filtro.ano"));
+        assertFalse(aba.navegador().existe("conne.mensagem"));
+    }
+
+    @Test
+    void irParaParaQuandoAAdvertenciaDoConneNaoSome() {
+        var aba = chrome.html(conneComAdvertencia(""), seletoresDoConne());
+        ParadaNoSiafiException e = assertThrows(ParadaNoSiafiException.class, () -> aba.navegador().irPara("conne"));
+        assertTrue(e.respostaSiafi() != null && e.respostaSiafi().contains("AT0053"), e.getMessage());
+    }
+
     @Test
     void tituloDevolveOTituloDaPaginaAtual() {
         var aba = chrome.html("<title>Pagina de teste</title><p id='x'>ola</p>", seletores());

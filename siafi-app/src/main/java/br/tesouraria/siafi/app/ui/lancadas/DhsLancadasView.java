@@ -2,27 +2,29 @@ package br.tesouraria.siafi.app.ui.lancadas;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import br.tesouraria.siafi.app.dados.DadosTransferService.Comparacao;
 import br.tesouraria.siafi.app.ui.liquidacao.AvisoPanel;
 import br.tesouraria.siafi.dh.dados.CredorRepository;
 import br.tesouraria.siafi.dh.dados.DhLancadaRepository;
 import br.tesouraria.siafi.dh.dados.DhLancadaRepository.DhLancada;
 import br.tesouraria.siafi.dh.dados.DhLancadaRepository.Situacao;
 
-import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.Normalizer;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,6 +45,33 @@ public final class DhsLancadasView extends StackPane {
     /** Uma linha da tabela: a DH e o nome pelo qual o usuário conhece o credor (apelido, ou o CNPJ se não há). */
     public record Linha(DhLancada dh, String credor) {}
 
+    /** Quais documentos a lista mostra. */
+    public enum Filtro {
+        TODOS("Todos", null),
+        SEM_NP("Sem nota de pagamento", Situacao.PREENCHIDA),
+        REGISTRADOS("Registrados", Situacao.REGISTRADA),
+        NAO_REGISTRADOS("Não registrados", Situacao.NAO_REGISTRADA);
+
+        private final String texto;
+        private final Situacao situacao;
+
+        Filtro(String texto, Situacao situacao) {
+            this.texto = texto;
+            this.situacao = situacao;
+        }
+
+        private boolean aceita(DhLancada dh) {
+            return situacao == null || dh.situacao() == situacao;
+        }
+
+        /** O texto da lista de opções. */
+        @Override
+        public String toString() {
+            return texto;
+        }
+    }
+
+    private static final String SEM_DOCUMENTOS = "Nenhum documento hábil preenchido ainda";
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final DhLancadaRepository dhs;
@@ -50,7 +79,12 @@ public final class DhsLancadasView extends StackPane {
     private final Executor armazenamento;
     private final Executor naTela;
     private final ObservableList<Linha> linhas = FXCollections.observableArrayList();
-    private final TableView<Linha> tabela = new TableView<>(linhas);
+    private final FilteredList<Linha> visiveis = new FilteredList<>(linhas);
+    private final TableView<Linha> tabela = new TableView<>(visiveis);
+    private final TextField campoBusca = new TextField();
+    private final ComboBox<Filtro> filtro = new ComboBox<>(FXCollections.observableArrayList(Filtro.values()));
+    private final Label contagem = new Label();
+    private final Label vazia = new Label(SEM_DOCUMENTOS);
     private final TextField campoNp = new TextField();
     private final Button botaoInformarNp = new Button("Informar nota de pagamento");
     private final Button botaoNaoRegistrada = new Button("Marcar não registrada");
@@ -58,27 +92,6 @@ public final class DhsLancadasView extends StackPane {
     private final Label mensagem = new Label();
     private final AvisoPanel painel;
     private final VBox conteudo;
-    private Transferencia transferencia;
-    private Arquivos arquivos;
-    private Button botaoExportar;
-    private Button botaoImportar;
-
-    /** Exportar e importar o banco local. As três chamadas rodam no executor de armazenamento. */
-    public interface Transferencia {
-        void exportar(Path destino);
-
-        Comparacao comparar(Path origem);
-
-        /** Devolve o caminho da cópia de segurança (nulo se não havia banco). */
-        Path importar(Path origem);
-    }
-
-    /** Onde o usuário escolhe o arquivo (a janela do Windows; nos testes, um valor fixo). Nulo = cancelou. */
-    public interface Arquivos {
-        Path paraSalvar(String nomeSugerido);
-
-        Path paraAbrir();
-    }
 
     public DhsLancadasView(DhLancadaRepository dhs, CredorRepository credores, Executor armazenamento, Executor naTela) {
         this.dhs = dhs;
@@ -87,7 +100,7 @@ public final class DhsLancadasView extends StackPane {
         this.naTela = naTela;
 
         Label titulo = new Label("Documentos hábeis lançados");
-        titulo.getStyleClass().add("pergunta-inicio");
+        titulo.getStyleClass().add("titulo-tela");
         Label nota = new Label("A ferramenta não sabe se o documento hábil foi registrado no SIAFI: só você muda a situação. "
                 + "Depois de registrar, informe a nota de pagamento. Se ela foi informada errada ou o rascunho foi "
                 + "descartado, marque como não registrado (o documento fica na lista, sem nota de pagamento). "
@@ -95,7 +108,18 @@ public final class DhsLancadasView extends StackPane {
         nota.setWrapText(true);
         nota.getStyleClass().add("rotulo-campo");
 
-        tabela.setPlaceholder(new Label("Nenhum documento hábil preenchido ainda"));
+        campoBusca.setPromptText("buscar por empenho, credor, CNPJ, nota de pagamento ou valor");
+        campoBusca.textProperty().addListener((o, antes, agora) -> aplicarFiltro());
+        filtro.setValue(Filtro.TODOS);
+        filtro.valueProperty().addListener((o, antes, agora) -> aplicarFiltro());
+        contagem.getStyleClass().add("rotulo-campo");
+        contagem.setMinWidth(Region.USE_PREF_SIZE);
+        filtro.setMinWidth(Region.USE_PREF_SIZE);
+        HBox.setHgrow(campoBusca, Priority.ALWAYS);
+        HBox busca = new HBox(12, campoBusca, filtro, contagem);
+        busca.setAlignment(Pos.CENTER_LEFT);
+
+        tabela.setPlaceholder(vazia);
         tabela.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         tabela.getColumns().add(coluna("Data", l -> DATA.format(l.dh().criadaEm())));
         tabela.getColumns().add(coluna("Unidade gestora", l -> l.dh().ug()));
@@ -120,7 +144,7 @@ public final class DhsLancadasView extends StackPane {
         HBox acoes = new HBox(12, campoNp, botaoInformarNp, botaoNaoRegistrada, botaoApagar);
         acoes.setAlignment(Pos.CENTER_LEFT);
 
-        conteudo = new VBox(14, titulo, nota, tabela, acoes, mensagem);
+        conteudo = new VBox(14, titulo, nota, busca, tabela, acoes, mensagem);
         conteudo.setPadding(new Insets(32, 48, 24, 48));
         getChildren().add(conteudo);
         painel = AvisoPanel.sobre(this);
@@ -132,80 +156,6 @@ public final class DhsLancadasView extends StackPane {
     public void habilitarCatalogo(CatalogoNpPanel catalogo) {
         catalogo.usarPainel(painel);
         conteudo.getChildren().add(conteudo.getChildren().indexOf(mensagem), catalogo);
-    }
-
-    /** Mostra os botões Exportar dados e Importar dados. Sem isto a tela não os tem. */
-    public void habilitarTransferencia(Transferencia transferencia, Arquivos arquivos) {
-        this.transferencia = transferencia;
-        this.arquivos = arquivos;
-        Button exportar = new Button("Exportar dados…");
-        Button importar = new Button("Importar dados…");
-        exportar.getStyleClass().add("botao-secundario");
-        importar.getStyleClass().add("botao-secundario");
-        exportar.setOnAction(e -> exportar());
-        importar.setOnAction(e -> escolherParaImportar());
-        botaoExportar = exportar;
-        botaoImportar = importar;
-        Label aviso = new Label("O arquivo exportado tem CNPJs e NFs: trate-o como dado do órgão. Importar substitui os "
-                + "dados deste computador (a ferramenta guarda uma cópia de segurança antes).");
-        aviso.setWrapText(true);
-        aviso.getStyleClass().add("rotulo-campo");
-        HBox linha = new HBox(12, exportar, importar);
-        linha.setAlignment(Pos.CENTER_LEFT);
-        conteudo.getChildren().add(conteudo.getChildren().indexOf(mensagem), new VBox(6, linha, aviso));
-    }
-
-    private void exportar() {
-        Path destino = arquivos.paraSalvar("dados-" + java.time.LocalDate.now() + ".db");
-        if (destino == null) {
-            return;
-        }
-        transferir(() -> {
-            transferencia.exportar(destino);
-            return "Dados exportados para " + destino.getFileName() + ". Guarde o arquivo como dado do órgão.";
-        });
-    }
-
-    private void escolherParaImportar() {
-        Path origem = arquivos.paraAbrir();
-        if (origem == null) {
-            return;
-        }
-        armazenamento.execute(() -> {
-            try {
-                Comparacao c = transferencia.comparar(origem);
-                naTela.execute(() -> painel.perguntar("Importar dados",
-                        "Isto SUBSTITUI os dados deste computador pelos do arquivo. Não há mesclagem.\n\n"
-                                + "Agora: " + c.atual().texto() + "\nArquivo: " + c.novo().texto()
-                                + "\n\nAntes da troca a ferramenta guarda uma cópia de segurança ao lado do banco.",
-                        List.of("Cancelar", "Importar e substituir"), 0, resposta -> {
-                            if (resposta == 1) {
-                                transferir(() -> {
-                                    Path backup = transferencia.importar(origem);
-                                    return "Dados importados."
-                                            + (backup == null ? "" : " Cópia de segurança: " + backup.getFileName() + ".");
-                                });
-                            }
-                        }));
-            } catch (RuntimeException e) {
-                naTela.execute(() -> mostrar(e.getMessage(), true));
-            }
-        });
-    }
-
-    /** Roda a operação fora da thread da janela; o texto devolvido ou o motivo da falha vai para a tela. */
-    private void transferir(java.util.function.Supplier<String> operacao) {
-        armazenamento.execute(() -> {
-            try {
-                String texto = operacao.get();
-                naTela.execute(() -> {
-                    mostrar(texto, false);
-                    atualizar();
-                });
-            } catch (RuntimeException e) {
-                naTela.execute(() -> mostrar(e.getMessage() == null ? "Não consegui concluir." : e.getMessage(), true));
-            }
-        });
     }
 
     /** Lê os dados locais (fora da thread da janela) e refaz a tabela. */
@@ -221,19 +171,73 @@ public final class DhsLancadasView extends StackPane {
                     novas.add(new Linha(dh, nome));
                 }
                 naTela.execute(() -> {
-                    Long selecionada = tabela.getSelectionModel().getSelectedItem() == null ? null
-                            : tabela.getSelectionModel().getSelectedItem().dh().id();
+                    Long selecionada = idSelecionado();
                     linhas.setAll(novas);
-                    if (selecionada != null) {
-                        novas.stream().filter(l -> l.dh().id() == selecionada).findFirst()
-                                .ifPresent(l -> tabela.getSelectionModel().select(l));
-                    }
-                    atualizarBotoes();
+                    mostrarSelecionando(selecionada);
                 });
             } catch (RuntimeException e) {
                 naTela.execute(() -> mostrar("Não consegui ler os dados locais.", true));
             }
         });
+    }
+
+    /** Mostra só os documentos do filtro, sem busca (usado pelas pendências da tela inicial). */
+    public void filtrar(Filtro novo) {
+        campoBusca.clear();
+        filtro.setValue(novo);
+    }
+
+    private void aplicarFiltro() {
+        Long selecionada = idSelecionado();
+        String[] palavras = simples(campoBusca.getText()).split(" ");
+        Filtro escolhido = filtro.getValue();
+        visiveis.setPredicate(l -> {
+            if (!escolhido.aceita(l.dh())) return false;
+            String texto = textoDeBusca(l);
+            for (String palavra : palavras) {
+                if (!texto.contains(palavra)) return false;
+            }
+            return true;
+        });
+        mostrarSelecionando(selecionada);
+    }
+
+    private Long idSelecionado() {
+        Linha l = tabela.getSelectionModel().getSelectedItem();
+        return l == null ? null : l.dh().id();
+    }
+
+    /**
+     * Depois de a lista mudar, mantém escolhido o mesmo documento, ou nenhum se ele saiu da vista: a tabela sozinha
+     * passaria a escolha para a linha vizinha, e os botões agiriam no documento errado.
+     */
+    private void mostrarSelecionando(Long id) {
+        tabela.getSelectionModel().clearSelection();
+        if (id != null) {
+            visiveis.stream().filter(l -> l.dh().id() == id).findFirst()
+                    .ifPresent(l -> tabela.getSelectionModel().select(l));
+        }
+        contagem.setText(linhas.isEmpty() ? "" : visiveis.size() + " de " + linhas.size());
+        vazia.setText(linhas.isEmpty() ? SEM_DOCUMENTOS : "Nenhum documento com essa busca");
+        atualizarBotoes();
+    }
+
+    /** Tudo o que a busca olha, com e sem pontuação: "8400,00", "8.400,00", "NE333" e "2026NE000333" acham igual. */
+    private static String textoDeBusca(Linha l) {
+        DhLancada dh = l.dh();
+        String valor = dinheiro(dh);
+        return simples(String.join(" ", dh.ne(), curto(dh.ne()), l.credor(), dh.cnpj(), cnpjFormatado(dh.cnpj()),
+                dh.np() == null ? "" : dh.np() + " " + curto(dh.np()), valor, valor.replace(".", ""), dh.ug()));
+    }
+
+    /** "2026NE000333" vira "NE333"; outro formato fica como está. */
+    private static String curto(String documento) {
+        return documento.replaceFirst("^\\d{4}([A-Z]{2})0*", "$1");
+    }
+
+    private static String simples(String texto) {
+        return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).strip().replaceAll("\\s+", " ");
     }
 
     /** Um aviso vindo de fora (por exemplo, o banco local não abriu). */
@@ -378,6 +382,18 @@ public final class DhsLancadasView extends StackPane {
         return tabela;
     }
 
+    public TextField campoBusca() {
+        return campoBusca;
+    }
+
+    public ComboBox<Filtro> filtro() {
+        return filtro;
+    }
+
+    public String contagem() {
+        return contagem.getText();
+    }
+
     public TextField campoNp() {
         return campoNp;
     }
@@ -392,14 +408,6 @@ public final class DhsLancadasView extends StackPane {
 
     public Button botaoApagar() {
         return botaoApagar;
-    }
-
-    public Button botaoExportar() {
-        return botaoExportar;
-    }
-
-    public Button botaoImportar() {
-        return botaoImportar;
     }
 
     public String mensagem() {

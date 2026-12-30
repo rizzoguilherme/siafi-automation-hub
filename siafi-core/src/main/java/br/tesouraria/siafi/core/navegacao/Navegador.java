@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import br.tesouraria.siafi.core.seletores.Seletores;
 import br.tesouraria.siafi.core.texto.Texto;
 
@@ -648,11 +649,12 @@ public final class Navegador {
         // Uma mensagem que já estava na tela (ex.: AT0053 de uma pesquisa sem resultado, que quem chamou tratou) some
         // quando a transação abre: espera sumir, para não confundi-la com uma resposta nova. Se não sumir, vale a regra
         // de sempre (a mensagem do SIAFI vence e a ferramenta para).
-        boolean haviaMensagem = existe("siafi.mensagem");
+        // Vale para os dois lugares onde o SIAFI mostra mensagem: a página e o iframe do CONNE.
+        List<String> mensagensAntigas = Stream.of("siafi.mensagem", "conne.mensagem").filter(this::existe).toList();
         digitar("menu.comando", transacao);
         clicar("menu.botao_ir");
-        if (haviaMensagem) {
-            aguardar("siafi.mensagem", localizar("siafi.mensagem", null).first(), WaitForSelectorState.DETACHED, limite);
+        for (String chave : mensagensAntigas) {
+            aguardar(chave, localizar(chave, null).first(), WaitForSelectorState.DETACHED, limite);
         }
         aguardarResultado(switch (transacao) {
             case "condh" -> "condh.filtro.localizar_contendo_documento";

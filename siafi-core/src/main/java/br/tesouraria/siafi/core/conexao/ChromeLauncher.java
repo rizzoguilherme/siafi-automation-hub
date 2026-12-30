@@ -75,29 +75,36 @@ public final class ChromeLauncher {
     }
 
     private static final java.util.regex.Pattern ABA_DE_PAGINA =
-            java.util.regex.Pattern.compile("\"type\"\\s*:\\s*\"page\"");
+            java.util.regex.Pattern.compile("\"type\"\\s*:\\s*\"page\"(?:\\s*,\\s*\"url\"\\s*:\\s*\"([^\"]*)\")?");
 
     /**
      * Quantas abas de página o Chrome da porta tem aberta, ou vazio se a porta não responder. Zero com a porta viva
      * é um Chrome sem janela (o Chrome pode seguir em segundo plano depois de a janela ser fechada).
      */
     public static java.util.Optional<Integer> abasDePagina(int porta, Duration timeout) {
-        HttpClient cliente = HttpClient.newBuilder().connectTimeout(timeout).build();
+        return enderecosDasAbas(porta, timeout).map(List::size);
+    }
+
+    /**
+     * O endereço de cada aba de página do Chrome da porta (vazio quando a aba não diz o dela), ou nada se a porta não
+     * responder. Só pergunta a lista ao Chrome: não se liga às abas nem mexe nelas.
+     */
+    public static java.util.Optional<List<String>> enderecosDasAbas(int porta, Duration timeout) {
         HttpRequest requisicao = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + "/json/list"))
                 .timeout(timeout)
                 .GET()
                 .build();
-        try {
+        try (HttpClient cliente = HttpClient.newBuilder().connectTimeout(timeout).build()) {
             HttpResponse<String> resposta = cliente.send(requisicao, HttpResponse.BodyHandlers.ofString());
             if (resposta.statusCode() != 200) {
                 return java.util.Optional.empty();
             }
             java.util.regex.Matcher m = ABA_DE_PAGINA.matcher(resposta.body());
-            int abas = 0;
+            List<String> enderecos = new java.util.ArrayList<>();
             while (m.find()) {
-                abas++;
+                enderecos.add(m.group(1) == null ? "" : m.group(1));
             }
-            return java.util.Optional.of(abas);
+            return java.util.Optional.of(List.copyOf(enderecos));
         } catch (IOException e) {
             return java.util.Optional.empty();
         } catch (InterruptedException e) {

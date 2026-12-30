@@ -92,9 +92,6 @@ public interface LiquidacaoView {
 
     void limparDetalhes();
 
-    /** O Chrome da ferramenta está abrindo: Abrir Chrome e Conectar ficam desabilitados até acabar. */
-    void conexaoOcupada(boolean ocupada);
-
     /** O {@code JanelaController} mudou: a tela reaplica botões, etapa e andamento. */
     void estadoMudou();
 

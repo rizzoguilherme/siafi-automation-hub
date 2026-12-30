@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Etapa 2: os dados da DH e a tabela de NFs. Sem regra de negócio: só repassa os textos a EntradaDh.deTextos. */
 public final class PedidoStep extends VBox {
@@ -68,6 +69,8 @@ public final class PedidoStep extends VBox {
     private final VBox blocoDivisao = new VBox(8);
     private final Label mensagem = new Label(" ");
     private final Label dicaNe = new Label();
+    private final Label avisoAno = new Label();
+    private java.util.function.Supplier<java.time.LocalDate> hoje = java.time.LocalDate::now;
     private final VBox dicaOrigem = new VBox(6);
     private final Label tituloDicaOrigem = new Label("NPs já feitas para este CNPJ (escolha uma para usar como origem):");
     private final Label notaDicaOrigem = new Label(
@@ -92,7 +95,7 @@ public final class PedidoStep extends VBox {
         grade.getColumnConstraints().addAll(metade, metade);
         // Rótulos curtos: o formato aparece em cinza dentro do campo vazio e a explicação, na dica do mouse.
         // Sem campo de subelemento: ele sempre vem da nota de empenho (CONNE) e é conferido lá.
-        campo(grade, 0, 0, "ne", "Nota de empenho", "333 ou 2026NE000333");
+        campo(grade, 0, 0, "ne", "Nota de empenho", "333 ou " + anoAtual() + "NE000333");
         campo(grade, 1, 0, "dhOrigem", "Documento hábil de origem", "vazio: busca pelo CNPJ");
         campo(grade, 0, 1, "cnpj", "CPF ou CNPJ do credor", "CPF ou 00.000.000/0000-00");
         campo(grade, 1, 1, "apelido", "Apelido", "ex.: DINO-TRANSP");
@@ -157,6 +160,10 @@ public final class PedidoStep extends VBox {
         dicaNe.getStyleClass().add("rotulo-campo");
         dicaNe.setVisible(false);
         dicaNe.setManaged(false);
+        avisoAno.setWrapText(true);
+        avisoAno.getStyleClass().add("rotulo-campo");
+        atualizarAvisoAno();
+        campos.get("ne").textProperty().addListener((o, antes, agora) -> atualizarAvisoAno());
         tituloDicaOrigem.getStyleClass().add("valor-dado");
         notaDicaOrigem.getStyleClass().add("rotulo-campo");
         notaDicaOrigem.setWrapText(true);
@@ -194,7 +201,7 @@ public final class PedidoStep extends VBox {
             campos.get(chave).textProperty().addListener((o, antes, agora) -> atualizarDicaOrigem());
         }
         VBox.setVgrow(tabela, Priority.SOMETIMES);
-        getChildren().addAll(grade, dicaNe, dicaOrigem, tabela, new HBox(12, adicionar, remover), dividir, blocoDivisao,
+        getChildren().addAll(grade, avisoAno, dicaNe, dicaOrigem, tabela, new HBox(12, adicionar, remover), dividir, blocoDivisao,
                 mensagem);
         setPadding(new Insets(20));
     }
@@ -282,7 +289,8 @@ public final class PedidoStep extends VBox {
     }
 
     private void dicasDosCampos() {
-        Dicas.em(campos.get("ne"), "A ferramenta completa o ano e os zeros: 333 vira 2026NE000333.");
+        Dicas.em(campos.get("ne"), "A ferramenta completa o ano e os zeros: 333 vira " + anoAtual() + "NE000333. "
+                + "Nota de outro ano: digite com o ano na frente.");
         Dicas.em(campos.get("dhOrigem"), "O documento hábil que será copiado no incdh. Vazio: a ferramenta procura o "
                 + "desta nota de empenho no CONDH e, sem ele, a nota de pagamento Optante do mesmo CNPJ.");
         Dicas.em(campos.get("cnpj"), "CPF ou CNPJ do favorecido. Para uma nota de empenho já usada antes, aparece sozinho.");
@@ -558,7 +566,7 @@ public final class PedidoStep extends VBox {
     /** Mostra a dica só se a NE que o campo tem agora é a mesma da resposta; texto vazio esconde. */
     public void mostrarNeLembrada(String neFormatada, String texto) {
         boolean mostrar = texto != null && !texto.isBlank() && neFormatada != null
-                && br.tesouraria.siafi.core.texto.NumeroNE.interpretar(texto("ne"), java.time.LocalDate.now().getYear())
+                && br.tesouraria.siafi.core.texto.NumeroNE.interpretar(texto("ne"), anoAtual())
                         .map(br.tesouraria.siafi.core.texto.NumeroNE::formatado).filter(neFormatada::equals).isPresent();
         dicaNe.setText(mostrar ? texto : "");
         dicaNe.setVisible(mostrar);
@@ -585,7 +593,7 @@ public final class PedidoStep extends VBox {
     }
 
     private void atualizarDicaOrigem() {
-        String neDoCampo = br.tesouraria.siafi.core.texto.NumeroNE.interpretar(texto("ne"), java.time.LocalDate.now().getYear())
+        String neDoCampo = br.tesouraria.siafi.core.texto.NumeroNE.interpretar(texto("ne"), anoAtual())
                 .map(br.tesouraria.siafi.core.texto.NumeroNE::formatado).orElse("");
         boolean valeAindaAResposta = neDoCampo.equals(neDaSugestao) && soDigitos(texto("cnpj")).equals(cnpjDaSugestao);
         String noCampo = texto("dhOrigem").strip();
@@ -620,6 +628,28 @@ public final class PedidoStep extends VBox {
         return botoesUsarOrigem.get(0);
     }
 
+    private int anoAtual() {
+        return hoje.get().getYear();
+    }
+
+    /** No começo do ano, mostra que ano vai valer para a NE digitada sem ano. */
+    private void atualizarAvisoAno() {
+        Optional<String> aviso = br.tesouraria.siafi.core.texto.NumeroNE.avisoDeInicioDeAno(texto("ne"), hoje.get());
+        avisoAno.setText(aviso.orElse(""));
+        avisoAno.setVisible(aviso.isPresent());
+        avisoAno.setManaged(aviso.isPresent());
+    }
+
+    /** Só para os testes: a data que a etapa usa como hoje. */
+    void usarHoje(java.time.LocalDate data) {
+        hoje = () -> data;
+        atualizarAvisoAno();
+    }
+
+    Label avisoAno() {
+        return avisoAno;
+    }
+
     public Label dicaNe() {
         return dicaNe;
     }
@@ -629,7 +659,7 @@ public final class PedidoStep extends VBox {
      * Nunca sobrescreve o que o usuário digitou.
      */
     public void sugerirCnpj(String neFormatada, String cnpj) {
-        String neDoCampo = br.tesouraria.siafi.core.texto.NumeroNE.interpretar(texto("ne"), java.time.LocalDate.now().getYear())
+        String neDoCampo = br.tesouraria.siafi.core.texto.NumeroNE.interpretar(texto("ne"), anoAtual())
                 .map(br.tesouraria.siafi.core.texto.NumeroNE::formatado).orElse("");
         if (neDoCampo.equals(neFormatada) && soDigitos(texto("cnpj")).isEmpty() && cnpj != null && !cnpj.isBlank()) {
             campos.get("cnpj").setText(cnpj);

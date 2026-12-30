@@ -4,7 +4,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import br.tesouraria.siafi.app.ui.FxTeste;
 import br.tesouraria.siafi.app.ui.tema.Movimento;
-import br.tesouraria.siafi.core.conexao.ConexaoController;
 import br.tesouraria.siafi.core.conexao.LogErros;
 import br.tesouraria.siafi.core.navegacao.ExecutorSiafi;
 import br.tesouraria.siafi.core.navegacao.Navegador;
@@ -87,7 +86,7 @@ class LiquidacaoPaneTest {
         LiquidacaoPane fluxo = FxTeste.naThread(() -> new LiquidacaoPane(estado));
         executor = new ExecutorSiafi(SessaoFalsa::new);
         LiquidacaoController c = new LiquidacaoController(estado,
-                () -> new ConexaoController.Mensagem(true, "ok"), executor, operacoes, fluxo, Runnable::run,
+                executor, operacoes, fluxo, Runnable::run,
                 new LogErros(Path.of("target", "erros-teste.log")));
         FxTeste.naThread(() -> { fluxo.ligar(c); return null; });
         return new Montagem(fluxo, estado, c);
@@ -107,7 +106,7 @@ class LiquidacaoPaneTest {
         LiquidacaoPane fluxo = FxTeste.naThread(() -> new LiquidacaoPane(estado));
         executor = new ExecutorSiafi(SessaoFalsa::new);
         LiquidacaoController c = new LiquidacaoController(estado,
-                () -> new ConexaoController.Mensagem(true, "ok"), executor, operacoes, fluxo, Runnable::run,
+                executor, operacoes, fluxo, Runnable::run,
                 new LogErros(Path.of("target", "erros-teste.log")), br.tesouraria.siafi.dh.dados.CredorRepository.semBanco(),
                 br.tesouraria.siafi.dh.dados.NeRepository.semBanco(), dhs, Runnable::run);
         FxTeste.naThread(() -> { fluxo.ligar(c); return null; });
@@ -149,7 +148,7 @@ class LiquidacaoPaneTest {
         LiquidacaoPane fluxo = FxTeste.naThread(() -> new LiquidacaoPane(estado));
         executor = new ExecutorSiafi(SessaoFalsa::new);
         LiquidacaoController c = new LiquidacaoController(estado,
-                () -> new ConexaoController.Mensagem(true, "ok"), executor, operacoes, fluxo, Runnable::run,
+                executor, operacoes, fluxo, Runnable::run,
                 new LogErros(Path.of("target", "erros-teste.log")), br.tesouraria.siafi.dh.dados.CredorRepository.semBanco(), memoria,
                 new br.tesouraria.siafi.dh.dados.InMemoryDhLancadaRepository(), Runnable::run);
         FxTeste.naThread(() -> { fluxo.ligar(c); return null; });
@@ -158,7 +157,7 @@ class LiquidacaoPaneTest {
         FxTeste.naThread(() -> { fluxo.estadoMudou(); return null; });
         var pedidoNo = fluxo.pedidoNo();
 
-        FxTeste.naThread(() -> { pedidoNo.campo("ne").setText("333"); return null; });
+        FxTeste.naThread(() -> { pedidoNo.campo("ne").setText("2026NE000333"); return null; });
         assertEquals("11.222.333/0001-81", FxTeste.naThread(() -> pedidoNo.campo("cnpj").getText()),
                 "o credor da NE lido no CONNE, e não o CNPJ digitado numa vez");
 

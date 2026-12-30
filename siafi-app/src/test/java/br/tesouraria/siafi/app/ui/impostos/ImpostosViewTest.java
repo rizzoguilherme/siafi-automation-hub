@@ -57,7 +57,6 @@ class ImpostosViewTest {
     private final EstadoImpostos estado = new EstadoImpostos(Unidade.MATRIZ);
     private final EstadoImpostos estadoSec = new EstadoImpostos(Unidade.SECUNDARIA);
     private UnidadesImpostos unidades;
-    private final AtomicInteger aberturasDoChrome = new AtomicInteger();
     private final AtomicLong relogio = new AtomicLong(1_000_000L);
     private final DialogoFx dialogo = new DialogoFx();
     @TempDir Path pasta;
@@ -77,7 +76,20 @@ class ImpostosViewTest {
     }
 
     private ImpostosView telaComAcoes(EnumMap<Fase, AcaoFase> acoes, java.util.function.Function<String, Path> seletor) throws Exception {
-        return telaComAcoes(acoes, seletor, Runnable::run);
+        return telaComAcoes(acoes, seletor, ImpostosViewTest::naTelaEsperando);
+    }
+
+    /** Como no app, só a thread do JavaFX mexe na tela; quem pediu espera, e o teste já lê a tela atualizada. */
+    private static void naTelaEsperando(Runnable tarefa) {
+        if (javafx.application.Platform.isFxApplicationThread()) {
+            tarefa.run();
+            return;
+        }
+        try {
+            FxTeste.naThread(() -> { tarefa.run(); return null; });
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** {@code naTela}: os testes da caixa usam a thread do JavaFX de verdade (o fluxo pede de outra thread). */
@@ -88,10 +100,7 @@ class ImpostosViewTest {
         controladorMatriz = controladores.get(Unidade.MATRIZ);
         controladores.put(Unidade.SECUNDARIA, new ImpostosController(estadoSec, acoes, executor));
         unidades = new UnidadesImpostos(controladores, UnidadesConfig.carregar(null), pasta.resolve("unidades.properties"));
-        return FxTeste.naThread(() -> new ImpostosView(unidades, () -> {
-            aberturasDoChrome.incrementAndGet();
-            return new ConexaoController.Mensagem(true, "Chrome aberto.");
-        }, dialogo, Runnable::run, naTela, seletor, relogio::get));
+        return FxTeste.naThread(() -> new ImpostosView(unidades, dialogo, naTela, seletor, relogio::get));
     }
 
 
@@ -213,18 +222,6 @@ class ImpostosViewTest {
         String detalhes = FxTeste.naThread(() -> FxTeste.textos(tela.cartao(Fase.PLANILHA).detalhesTecnicos().getContent()));
         assertTrue(detalhes.contains("ER0001 inválido"), detalhes);
         assertTrue(FxTeste.naThread(() -> tela.cartao(Fase.PLANILHA).rotuloTexto().getStyleClass()).contains("estado-parou"));
-    }
-
-    @Test
-    void abrirChromeUsaOAbridorEMostraAMensagem() throws Exception {
-        assumeTrue(FxTeste.disponivel());
-        Movimento.definirLigado(false);
-        ImpostosView tela = tela((e, in, nav) -> { }, null);
-        FxTeste.naThread(() -> { tela.abrirChrome().fire(); return null; });
-        assertEquals(1, aberturasDoChrome.get());
-        assertEquals(ImpostosView.TEXTO_CHROME_ABERTO, FxTeste.naThread(() -> tela.rotuloMensagem().getText()));
-        assertFalse(ImpostosView.TEXTO_CHROME_ABERTO.contains("Conectar"), "aqui não existe o botão Conectar");
-        assertFalse(FxTeste.naThread(() -> tela.abrirChrome().isDisable()));
     }
 
     @Test
@@ -759,7 +756,7 @@ class ImpostosViewTest {
         assertTrue(FxTeste.naThread(() -> resumo.isExpanded() && visivel(resumo)));
         assertTrue(FxTeste.naThread(() -> FxTeste.textos(resumo.getContent())).contains("PLANO-XYZ"));
         // ordem: situação, passos, caixa, resumo
-        List<Node> filhos = FxTeste.naThread(() -> List.copyOf(c.getChildren()));
+        List<Node> filhos = FxTeste.naThread(() -> List.copyOf(c.corpo().getChildren()));
         int iTexto = filhos.indexOf(c.rotuloTexto());
         int iPassos = filhos.indexOf(c.painelPassos());
         int iCaixa = filhos.indexOf(c.caixa());
@@ -1192,5 +1189,114 @@ class ImpostosViewTest {
         assertFalse(FxTeste.naThread(() -> tela.painelAviso().aberto()));
         for (int i = 0; i < 100 && reaproveitar.size() < 2; i++) Thread.sleep(50);
         assertEquals(List.of(false, true), reaproveitar);
+    }
+
+    @Test
+    void novoPagamentoPerguntaLimpaOsCartoesETrocaOsPassosDaDctfweb() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        FxTeste.naThread(() -> { tela.atualizar(); return null; });
+        assertEquals("1º pagamento de imposto de 09/2026", tela.pagamentos().titulo().getText());
+        assertFalse(tela.pagamentos().anteriores().isVisible());
+        FxTeste.naThread(() -> { tela.cartao(Fase.PLANILHA).escolher().fire(); return null; });
+        FxTeste.naThread(() -> { tela.cartao(Fase.DCTFWEB).passos().get(0).fire(); return null; });
+        assertFalse(tela.cartao(Fase.PLANILHA).botao().isDisable());
+
+        FxTeste.naThread(() -> { tela.pagamentos().botaoNovo().fire(); return null; });
+        assertEquals(1, estado.numeroPagamento(), "só depois de confirmar");
+        responder(tela, 0);
+        assertEquals(2, estado.numeroPagamento());
+        assertEquals("2º pagamento de imposto de 09/2026", tela.pagamentos().titulo().getText());
+        assertTrue(tela.pagamentos().anteriores().getText().startsWith("1º pagamento:"));
+        assertTrue(tela.cartao(Fase.PLANILHA).botao().isDisable(), "a planilha do anterior não fica");
+        List<javafx.scene.control.CheckBox> caixas = tela.cartao(Fase.DCTFWEB).passos();
+        assertEquals(br.tesouraria.siafi.impostos.ui.OrientacaoDctfweb.passos(2).size(), caixas.size());
+        assertTrue(caixas.stream().noneMatch(javafx.scene.control.CheckBox::isSelected));
+        assertEquals(1, estadoSec.numeroPagamento(), "a outra unidade não muda");
+
+        assertTrue(tela.pagamentos().botaoVoltar().isVisible());
+        FxTeste.naThread(() -> { tela.pagamentos().botaoVoltar().fire(); return null; });
+        assertEquals(1, estado.numeroPagamento());
+        assertEquals(br.tesouraria.siafi.impostos.ui.OrientacaoDctfweb.passos().size(), tela.cartao(Fase.DCTFWEB).passos().size());
+        assertFalse(tela.pagamentos().botaoVoltar().isVisible());
+    }
+
+    @Test
+    void novoPagamentoCanceladoNaoMudaNada() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        estado.concluir(Fase.PLANILHA);
+        FxTeste.naThread(() -> { tela.pagamentos().botaoNovo().fire(); return null; });
+        responder(tela, 1);
+        assertEquals(1, estado.numeroPagamento());
+        assertEquals(Situacao.CONCLUIDO, estado.situacao(Fase.PLANILHA));
+    }
+
+    @Test
+    void capturaDoSegundoPagamento() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estado.dados(new DadosUnidade("11222333000181", "", "09/2026"));
+        estado.guiaPreenchida("DOC-1");
+        estado.novoPagamento();
+        FxTeste.naThread(() -> { tela.atualizar(); tela.setPrefSize(960, 1900); return null; });
+        Path png = Path.of("target", "visual", "impostos-segundo-pagamento.png");
+        FxTeste.capturar(tela, png);
+        assertTrue(Files.size(png) > 0);
+    }
+
+    private static List<Boolean> abertos(ImpostosView tela) throws Exception {
+        return FxTeste.naThread(() -> tela.cartoes().stream().map(CartaoImpostos::aberto).toList());
+    }
+
+    @Test
+    void soAEtapaAtualFicaAbertaEOUsuarioPodeAbrirOutra() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        assertEquals(List.of(true, false, false, false), abertos(tela));
+        FxTeste.naThread(() -> { tela.cartao(Fase.DCTFWEB).botaoAbrir().fire(); tela.atualizar(); return null; });
+        assertEquals(List.of(true, false, true, false), abertos(tela), "o relógio não fecha o que o usuário abriu");
+        estado.concluir(Fase.PLANILHA);
+        FxTeste.naThread(() -> { tela.atualizar(); return null; });
+        assertEquals(List.of(false, true, false, false), abertos(tela), "mudou a etapa: só a nova");
+        assertEquals("Concluído", FxTeste.naThread(() -> tela.cartao(Fase.PLANILHA).selo().getText()));
+        assertTrue(FxTeste.naThread(() -> tela.cartao(Fase.PLANILHA).selo().isVisible()));
+        assertEquals("Abrir", FxTeste.naThread(() -> tela.cartao(Fase.PLANILHA).botaoAbrir().getText()));
+        Path png = Path.of("target", "visual", "impostos-etapa-atual.png");
+        FxTeste.naThread(() -> { tela.setPrefSize(1000, 900); return null; });
+        FxTeste.capturar(tela, png);
+        assertTrue(Files.size(png) > 0);
+    }
+
+    @Test
+    void cartaoRecolhidoAbreSozinhoQuandoPara() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estado.iniciar(Fase.PLANILHA);
+        FxTeste.naThread(() -> { tela.atualizar(); tela.cartao(Fase.PLANILHA).botaoAbrir().fire(); tela.atualizar(); return null; });
+        assertEquals(List.of(false, false, false, false), abertos(tela), "recolheu durante a execução");
+        estado.parou(Fase.PLANILHA, "GERCOMP", "Pesquisar", "ER0001");
+        FxTeste.naThread(() -> { tela.atualizar(); return null; });
+        assertEquals(List.of(true, false, false, false), abertos(tela));
+        FxTeste.naThread(() -> { tela.cartao(Fase.PLANILHA).botaoAbrir().fire(); tela.atualizar(); return null; });
+        assertEquals(List.of(false, false, false, false), abertos(tela), "abre sozinho só uma vez por parada");
+    }
+
+    @Test
+    void oDiaGuardadoValeNoCartaoAindaNaoComecado() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        Movimento.definirLigado(false);
+        ImpostosView tela = tela((e, in, nav) -> { }, Path.of("planilha.xlsx"));
+        estadoSec.concluir(Fase.PLANILHA);
+        FxTeste.naThread(() -> { tela.diaPadrao(24); return null; });
+        assertEquals(24, FxTeste.naThread(() -> tela.cartoes(Unidade.MATRIZ).get(0).dia().getValue()));
+        assertEquals(22, FxTeste.naThread(() -> tela.cartoes(Unidade.SECUNDARIA).get(0).dia().getValue()));
     }
 }

@@ -247,32 +247,53 @@ class DhsLancadasViewTest {
         assertTrue(Files.size(png) > 0);
     }
 
+    private static List<String> nes(DhsLancadasView t) throws Exception {
+        return FxTeste.naThread(() -> t.tabela().getItems().stream().map(l -> l.dh().ne()).toList());
+    }
+
+    private static List<String> buscar(DhsLancadasView t, String texto) throws Exception {
+        FxTeste.naThread(() -> { t.campoBusca().setText(texto); return null; });
+        return nes(t);
+    }
+
     @Test
-    void importarPedeConfirmacaoComOCompararEOCancelarNaoTrocaNada() throws Exception {
+    void aBuscaAchaPorEmpenhoCredorCnpjNotaDePagamentoEValor() throws Exception {
         assumeTrue(FxTeste.disponivel());
+        dhs.informarNp(dh(301, CNPJ, "1", "8400.00"), "2026NP000555");
+        dh(333, OUTRO, "2", "1250.00");
         DhsLancadasView t = tela();
-        List<String> chamadas = new java.util.ArrayList<>();
-        var resumo = new br.tesouraria.siafi.app.dados.DadosTransferService.ResumoDados(1, 2, 3);
-        FxTeste.naThread(() -> {
-            t.habilitarTransferencia(new DhsLancadasView.Transferencia() {
-                @Override public void exportar(Path destino) { chamadas.add("exportar"); }
-                @Override public br.tesouraria.siafi.app.dados.DadosTransferService.Comparacao comparar(Path origem) {
-                    chamadas.add("comparar");
-                    return new br.tesouraria.siafi.app.dados.DadosTransferService.Comparacao(resumo, resumo);
-                }
-                @Override public Path importar(Path origem) { chamadas.add("importar"); return null; }
-            }, new DhsLancadasView.Arquivos() {
-                @Override public Path paraSalvar(String nome) { return Path.of(nome); }
-                @Override public Path paraAbrir() { return Path.of("x.db"); }
-            });
-            return null;
-        });
-        FxTeste.naThread(() -> { t.botaoImportar().fire(); return null; });
-        assertEquals(List.of("comparar"), chamadas);
-        assertTrue(FxTeste.naThread(() -> t.painel().aberto()), "pede confirmação");
-        FxTeste.naThread(() -> { t.painel().fecharComPadrao(); return null; });
-        assertEquals(List.of("comparar"), chamadas, "Cancelar é o padrão e não importa");
-        FxTeste.naThread(() -> { t.botaoExportar().fire(); return null; });
-        assertEquals(List.of("comparar", "exportar"), chamadas);
+        assertEquals("2 de 2", FxTeste.naThread(t::contagem));
+        for (String texto : List.of("acme", "2026NE000301", "ne301", "11222333", "11.222.333/0001-81", "NP555", "8400,00",
+                "8.400,00", " Acme  8400 ")) {
+            assertEquals(List.of("2026NE000301"), buscar(t, texto), texto);
+        }
+        assertEquals("1 de 2", FxTeste.naThread(t::contagem));
+        assertEquals(List.of(), buscar(t, "acme 1250"), "todas as palavras precisam bater");
+        assertEquals("0 de 2", FxTeste.naThread(t::contagem));
+        assertEquals(2, buscar(t, "").size());
+    }
+
+    @Test
+    void oFiltroSeparaPorSituacaoENuncaPassaAEscolhaParaOutroDocumento() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        dhs.informarNp(dh(1, CNPJ, "1", "1.00"), "2026NP000555");
+        dhs.marcarNaoRegistrada(dh(2, CNPJ, "2", "1.00"));
+        dh(3, CNPJ, "3", "1.00");
+        dh(4, CNPJ, "4", "1.00");
+        DhsLancadasView t = tela();
+        FxTeste.naThread(() -> { t.filtrar(DhsLancadasView.Filtro.SEM_NP); return null; });
+        assertEquals(List.of("2026NE000004", "2026NE000003"), nes(t));
+        escolher(t, 1);
+        FxTeste.naThread(() -> { t.campoBusca().setText("NE3"); return null; });
+        assertEquals("2026NE000003", FxTeste.naThread(() -> t.tabela().getSelectionModel().getSelectedItem().dh().ne()),
+                "continua no mesmo documento");
+        FxTeste.naThread(() -> { t.campoBusca().clear(); t.campoNp().setText("2026NP000777"); t.botaoInformarNp().fire(); return null; });
+        assertEquals(List.of("2026NE000004"), nes(t), "saiu do filtro ao ganhar a nota de pagamento");
+        assertTrue(FxTeste.naThread(() -> t.tabela().getSelectionModel().isEmpty()), "a escolha não pula para o vizinho");
+        assertTrue(FxTeste.naThread(() -> t.botaoApagar().isDisable()));
+        FxTeste.naThread(() -> { t.filtro().setValue(DhsLancadasView.Filtro.REGISTRADOS); return null; });
+        assertEquals(List.of("2026NE000003", "2026NE000001"), nes(t));
+        FxTeste.naThread(() -> { t.filtro().setValue(DhsLancadasView.Filtro.NAO_REGISTRADOS); return null; });
+        assertEquals(List.of("2026NE000002"), nes(t));
     }
 }

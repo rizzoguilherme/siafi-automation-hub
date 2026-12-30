@@ -1,7 +1,6 @@
 package br.tesouraria.siafi.app.ui.liquidacao;
 
 import br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoView.Tom;
-import br.tesouraria.siafi.core.conexao.ConexaoController;
 import br.tesouraria.siafi.core.conexao.LogErros;
 import br.tesouraria.siafi.core.navegacao.ExecutorSiafi;
 import br.tesouraria.siafi.core.navegacao.ParadaNoSiafiException;
@@ -24,7 +23,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
-import java.util.function.Supplier;
 
 /**
  * A lógica da janela de Liquidação Automática, sem toolkit de tela. É a mesma que a janela Swing tinha: o estado fica
@@ -33,7 +31,6 @@ import java.util.function.Supplier;
  */
 public final class LiquidacaoController {
     private final JanelaController estado;
-    private final Supplier<ConexaoController.Mensagem> abridorDeChrome;
     private final ExecutorSiafi executor;
     private final OperacoesDh operacoes;
     private final LiquidacaoView vista;
@@ -55,20 +52,19 @@ public final class LiquidacaoController {
     private Resumo resumo;
     /** O id da DH lançada pelo último Preencher (na lista "DHs lançadas"); -1 se não há. Só na thread de armazenamento. */
     private long idLancada = -1;
-    private volatile boolean abrindoChrome;
     private boolean confirmandoPreencher;
 
-    public LiquidacaoController(JanelaController estado, Supplier<ConexaoController.Mensagem> abridorDeChrome,
+    public LiquidacaoController(JanelaController estado,
                                  ExecutorSiafi executor, OperacoesDh operacoes, LiquidacaoView vista,
                                  Executor naTela, LogErros log) {
-        this(estado, abridorDeChrome, executor, operacoes, vista, naTela, log, CredorRepository.semBanco(), NeRepository.semBanco(),
+        this(estado, executor, operacoes, vista, naTela, log, CredorRepository.semBanco(), NeRepository.semBanco(),
                 DhLancadaRepository.semBanco(), Runnable::run);
     }
 
-    public LiquidacaoController(JanelaController estado, Supplier<ConexaoController.Mensagem> abridorDeChrome,
+    public LiquidacaoController(JanelaController estado,
                                  ExecutorSiafi executor, OperacoesDh operacoes, LiquidacaoView vista,
                                  Executor naTela, LogErros log, CredorRepository credores, NeRepository nes, Executor armazenamento) {
-        this(estado, abridorDeChrome, executor, operacoes, vista, naTela, log, credores, nes, DhLancadaRepository.semBanco(),
+        this(estado, executor, operacoes, vista, naTela, log, credores, nes, DhLancadaRepository.semBanco(),
                 armazenamento);
     }
 
@@ -76,7 +72,7 @@ public final class LiquidacaoController {
      * {@code credores} e {@code armazenamento} são os dados locais: o acesso a eles roda no executor
      * {@code armazenamento} (fora da thread da janela e da do SIAFI) e uma falha nunca atrapalha o fluxo.
      */
-    public LiquidacaoController(JanelaController estado, Supplier<ConexaoController.Mensagem> abridorDeChrome,
+    public LiquidacaoController(JanelaController estado,
                                  ExecutorSiafi executor, OperacoesDh operacoes, LiquidacaoView vista,
                                  Executor naTela, LogErros log, CredorRepository credores, NeRepository nes, DhLancadaRepository dhsLancadas,
                                  Executor armazenamento) {
@@ -85,7 +81,6 @@ public final class LiquidacaoController {
         this.dhsLancadas = dhsLancadas;
         this.armazenamento = armazenamento;
         this.estado = estado;
-        this.abridorDeChrome = abridorDeChrome;
         this.executor = executor;
         this.operacoes = operacoes;
         this.vista = vista;
@@ -95,35 +90,7 @@ public final class LiquidacaoController {
 
     // ---- conexão --------------------------------------------------------------------------------------------
 
-    public CompletableFuture<Void> abrirChrome() {
-        if (abrindoChrome) {
-            return CompletableFuture.completedFuture(null);
-        }
-        abrindoChrome = true;
-        vista.conexaoOcupada(true);
-        vista.mensagemConexao("Aguarde...", Tom.NEUTRO);
-        return CompletableFuture.supplyAsync(abridorDeChrome).handle((mensagem, erro) -> {
-            naTela.execute(() -> {
-                abrindoChrome = false;
-                vista.conexaoOcupada(false);
-                if (erro == null) {
-                    vista.mensagemConexao((mensagem.ok() ? "" : "PAROU: ") + mensagem.texto(),
-                            mensagem.ok() ? Tom.OK : Tom.ERRO);
-                } else {
-                    log.registrar("ERRO_INESPERADO_UI", erro.getCause() != null ? erro.getCause() : erro);
-                    vista.mensagemConexao("PAROU: erro inesperado. Veja o log técnico.", Tom.ERRO);
-                }
-                vista.estadoMudou();
-            });
-            return null;
-        });
-    }
-
     public CompletableFuture<Void> conectar() {
-        if (abrindoChrome) {
-            // Conectar espera o Chrome abrir: a mensagem de "Chrome aberto" não pode ser atropelada.
-            return CompletableFuture.completedFuture(null);
-        }
         estado.iniciouConexao();
         vista.avisoRodape("", Tom.NEUTRO);
         vista.mensagemConexao("Aguarde...", Tom.NEUTRO);

@@ -4,6 +4,7 @@ import javafx.scene.control.ToggleButton;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import br.tesouraria.siafi.app.ui.CampoCnpj;
 import br.tesouraria.siafi.app.ui.FxTeste;
 import br.tesouraria.siafi.app.ui.tema.Movimento;
 import br.tesouraria.siafi.core.navegacao.ExecutorSiafi;
@@ -52,44 +53,17 @@ class UnidadePanelTest {
         return new UnidadesImpostos(m, UnidadesConfig.carregar(null), pasta.resolve("unidades.properties"));
     }
 
-    private static void preencher(UnidadePanel p, String cnpj, String ug, String periodo) {
-        p.campoCnpj().setText(cnpj);
-        p.campoUg().setText(ug);
-        p.campoPeriodo().setText(periodo);
-    }
-
     @Test
-    void aplicarValidoGravaEMostraAviso() throws Exception {
+    void aplicarGuardaSoOPeriodoEMantemCnpjEUg() throws Exception {
         assumeTrue(FxTeste.disponivel());
         Movimento.definirLigado(false);
         UnidadesImpostos u = unidades();
+        u.controlador(Unidade.MATRIZ).estado().dados(new DadosUnidade(CNPJ_A, "160001", "08/2026"));
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { preencher(p, CNPJ_A, "160001", "09/2026"); p.aplicar().fire(); return null; });
+        FxTeste.naThread(() -> { p.campoPeriodo().setText("09/2026"); p.aplicar().fire(); return null; });
         assertEquals(new DadosUnidade(CNPJ_A, "160001", "09/2026"), u.controlador(Unidade.MATRIZ).estado().dados());
         assertTrue(java.nio.file.Files.isRegularFile(pasta.resolve("unidades.properties")));
         assertFalse(FxTeste.naThread(() -> p.mensagem().getStyleClass().contains("estado-parou")));
-    }
-
-    @Test
-    void cnpjComMascaraEAceito() throws Exception {
-        assumeTrue(FxTeste.disponivel());
-        Movimento.definirLigado(false);
-        UnidadesImpostos u = unidades();
-        UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { preencher(p, "11.222.333/0001-81", "", "09/2026"); p.aplicar().fire(); return null; });
-        assertEquals(CNPJ_A, u.controlador(Unidade.MATRIZ).estado().dados().cnpj());
-    }
-
-    @Test
-    void cnpjInvalidoMostraErroENaoAltera() throws Exception {
-        assumeTrue(FxTeste.disponivel());
-        Movimento.definirLigado(false);
-        UnidadesImpostos u = unidades();
-        UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { preencher(p, "123", "", "09/2026"); p.aplicar().fire(); return null; });
-        assertEquals(DadosUnidade.VAZIO, u.controlador(Unidade.MATRIZ).estado().dados());
-        assertTrue(FxTeste.naThread(() -> p.mensagem().getText()).contains("14 números"));
-        assertTrue(FxTeste.naThread(() -> p.mensagem().getStyleClass().contains("estado-parou")));
     }
 
     @Test
@@ -98,23 +72,29 @@ class UnidadePanelTest {
         Movimento.definirLigado(false);
         UnidadesImpostos u = unidades();
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { preencher(p, CNPJ_A, "", "13/2026"); p.aplicar().fire(); return null; });
+        FxTeste.naThread(() -> { p.campoPeriodo().setText("13/2026"); p.aplicar().fire(); return null; });
         assertEquals(DadosUnidade.VAZIO, u.controlador(Unidade.MATRIZ).estado().dados());
         assertTrue(FxTeste.naThread(() -> p.mensagem().getText()).contains("MM/AAAA"));
     }
 
     @Test
-    void mudarCnpjComBeneficiariosAvisaQueZerou() throws Exception {
+    void mostraCnpjEUgEOBotaoDeAlterarLevaAsConfiguracoes() throws Exception {
         assumeTrue(FxTeste.disponivel());
         Movimento.definirLigado(false);
         UnidadesImpostos u = unidades();
-        EstadoImpostos estado = u.controlador(Unidade.MATRIZ).estado();
-        estado.dados(new DadosUnidade(CNPJ_A, "", "09/2026"));
-        estado.concluirBeneficiario(2);
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { preencher(p, CNPJ_B, "", "09/2026"); p.aplicar().fire(); return null; });
-        assertTrue(estado.proximoBeneficiario().isEmpty());
-        assertTrue(FxTeste.naThread(() -> p.mensagem().getText()).contains("zerado"));
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains("CNPJ não informado"));
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains("UG não informada"));
+        assertFalse(FxTeste.naThread(() -> p.botaoAlterar().isVisible()), "sem a tela, o botão não aparece");
+        List<String> chamadas = new ArrayList<>();
+        FxTeste.naThread(() -> { p.aoAlterar(() -> chamadas.add("abriu")); p.botaoAlterar().fire(); return null; });
+        assertTrue(FxTeste.naThread(() -> p.botaoAlterar().isVisible()));
+        assertEquals(List.of("abriu"), chamadas);
+        // guardado em Configurações: o relógio da tela mostra o novo valor sozinho
+        u.controlador(Unidade.MATRIZ).estado().dados(new DadosUnidade(CNPJ_A, "160001", ""));
+        FxTeste.naThread(() -> { p.atualizar(); return null; });
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains(CampoCnpj.formatar(CNPJ_A)));
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains("160001"));
     }
 
     @Test
@@ -125,8 +105,7 @@ class UnidadePanelTest {
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
         u.controlador(Unidade.SECUNDARIA).estado().iniciar(Fase.PLANILHA);
         FxTeste.naThread(() -> { p.atualizar(); return null; });
-        assertTrue(FxTeste.naThread(() -> p.campoCnpj().isDisable() && p.campoUg().isDisable()
-                && p.campoPeriodo().isDisable() && p.aplicar().isDisable()));
+        assertTrue(FxTeste.naThread(() -> p.campoPeriodo().isDisable() && p.aplicar().isDisable()));
     }
 
     @Test
@@ -150,15 +129,15 @@ class UnidadePanelTest {
         u.controlador(Unidade.SECUNDARIA).estado().dados(new DadosUnidade(CNPJ_B, "", "08/2026"));
         List<Unidade> trocas = new ArrayList<>();
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, trocas::add));
-        assertEquals(br.tesouraria.siafi.app.ui.CampoCnpj.formatar(CNPJ_A), FxTeste.naThread(() -> p.campoCnpj().getText()));
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains(CampoCnpj.formatar(CNPJ_A)));
         FxTeste.naThread(() -> { p.botaoUnidade(Unidade.SECUNDARIA).fire(); return null; });
         assertEquals(Unidade.SECUNDARIA, p.selecionada());
-        assertEquals(br.tesouraria.siafi.app.ui.CampoCnpj.formatar(CNPJ_B), FxTeste.naThread(() -> p.campoCnpj().getText()));
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains(CampoCnpj.formatar(CNPJ_B)));
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains("UG não informada"));
         assertEquals("08/2026", FxTeste.naThread(() -> p.campoPeriodo().getText()));
-        assertEquals("", FxTeste.naThread(() -> p.campoUg().getText()));
         assertEquals(List.of(Unidade.SECUNDARIA), trocas);
         FxTeste.naThread(() -> { p.botaoUnidade(Unidade.MATRIZ).fire(); return null; });
-        assertEquals(br.tesouraria.siafi.app.ui.CampoCnpj.formatar(CNPJ_A), FxTeste.naThread(() -> p.campoCnpj().getText()));
+        assertTrue(FxTeste.naThread(() -> p.identificacao().getText()).contains(CampoCnpj.formatar(CNPJ_A)));
     }
 
     @Test
@@ -168,8 +147,8 @@ class UnidadePanelTest {
         UnidadesImpostos u = unidades();
         u.controlador(Unidade.SECUNDARIA).estado().dados(new DadosUnidade("", "160002", ""));
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        assertEquals("Sem unidade gestora definida: confira à mão que o SIAFI está na UG de Matriz (ou defina a UG aqui para o app "
-                + "conferir e trocar).", FxTeste.naThread(() -> p.avisoUg().getText()));
+        assertEquals("Sem unidade gestora definida: confira à mão que o SIAFI está na UG de Matriz (ou informe a UG em "
+                + "Configurações para o app conferir e trocar).", FxTeste.naThread(() -> p.avisoUg().getText()));
         FxTeste.naThread(() -> { p.botaoUnidade(Unidade.SECUNDARIA).fire(); return null; });
         assertEquals("O app confere a UG do SIAFI (UG 160002, Secundária) antes dos cartões 1 e 4 e só troca com a sua "
                 + "confirmação.",
@@ -183,24 +162,22 @@ class UnidadePanelTest {
         Movimento.definirLigado(false);
         UnidadesImpostos u = unidades();
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { preencher(p, CNPJ_A, "160001", "09/2026"); p.atualizar(); p.atualizar(); return null; });
-        assertEquals(br.tesouraria.siafi.app.ui.CampoCnpj.formatar(CNPJ_A), FxTeste.naThread(() -> p.campoCnpj().getText()));
-        assertEquals("160001", FxTeste.naThread(() -> p.campoUg().getText()));
+        FxTeste.naThread(() -> { p.campoPeriodo().setText("09/2026"); p.atualizar(); p.atualizar(); return null; });
         assertEquals("09/2026", FxTeste.naThread(() -> p.campoPeriodo().getText()));
     }
 
     @Test
-    void depoisDeAplicarOuTrocarDeUnidadeOsCamposMostramOQueEstaGuardado() throws Exception {
+    void depoisDeAplicarOuTrocarDeUnidadeOCampoMostraOQueEstaGuardado() throws Exception {
         assumeTrue(FxTeste.disponivel());
         Movimento.definirLigado(false);
         UnidadesImpostos u = unidades();
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { preencher(p, "11.222.333/0001-81", "", "09/2026"); p.aplicar().fire(); p.atualizar(); return null; });
-        assertEquals(br.tesouraria.siafi.app.ui.CampoCnpj.formatar(CNPJ_A), FxTeste.naThread(() -> p.campoCnpj().getText()));
-        FxTeste.naThread(() -> { p.campoCnpj().setText("999"); p.botaoUnidade(Unidade.SECUNDARIA).fire(); return null; });
-        assertEquals("", FxTeste.naThread(() -> p.campoCnpj().getText()));
+        FxTeste.naThread(() -> { p.campoPeriodo().setText("09/2026"); p.aplicar().fire(); p.atualizar(); return null; });
+        assertEquals("09/2026", FxTeste.naThread(() -> p.campoPeriodo().getText()));
+        FxTeste.naThread(() -> { p.campoPeriodo().setText("1"); p.botaoUnidade(Unidade.SECUNDARIA).fire(); return null; });
+        assertEquals("", FxTeste.naThread(() -> p.campoPeriodo().getText()));
         FxTeste.naThread(() -> { p.botaoUnidade(Unidade.MATRIZ).fire(); return null; });
-        assertEquals(br.tesouraria.siafi.app.ui.CampoCnpj.formatar(CNPJ_A), FxTeste.naThread(() -> p.campoCnpj().getText()));
+        assertEquals("09/2026", FxTeste.naThread(() -> p.campoPeriodo().getText()));
     }
 
     @Test
@@ -209,10 +186,10 @@ class UnidadePanelTest {
         Movimento.definirLigado(false);
         UnidadesImpostos u = unidades();
         UnidadePanel p = FxTeste.naThread(() -> new UnidadePanel(u, x -> { }));
-        FxTeste.naThread(() -> { p.campoCnpj().setText(CNPJ_A); return null; });
+        FxTeste.naThread(() -> { p.campoPeriodo().setText("09/2026"); return null; });
         u.controlador(Unidade.MATRIZ).estado().iniciar(Fase.PLANILHA);
         FxTeste.naThread(() -> { p.atualizar(); return null; });
-        assertTrue(FxTeste.naThread(() -> p.campoCnpj().isDisable()));
-        assertEquals(br.tesouraria.siafi.app.ui.CampoCnpj.formatar(CNPJ_A), FxTeste.naThread(() -> p.campoCnpj().getText()));
+        assertTrue(FxTeste.naThread(() -> p.campoPeriodo().isDisable()));
+        assertEquals("09/2026", FxTeste.naThread(() -> p.campoPeriodo().getText()));
     }
 }

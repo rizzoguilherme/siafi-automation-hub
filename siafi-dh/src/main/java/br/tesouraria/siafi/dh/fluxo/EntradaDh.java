@@ -79,7 +79,7 @@ public record EntradaDh(String ne, String dhOrigem, String cnpj, String apelido,
     public Optional<String> validar() {
         Optional<NumeroNE> numero = numeroNe();
         if (numero.isEmpty()) {
-            return Optional.of("\"" + ne + "\" não parece um número de NE (use 333, NE333 ou 2026NE000333).");
+            return Optional.of("\"" + ne + "\" não parece um número de NE (use 333, NE333 ou " + Year.now().getValue() + "NE000333).");
         }
         if (!ugDaNota.isEmpty() && !ugDaNota.matches("\\d{6}")) {
             return Optional.of("a UG da nota deve ter 6 números (ou ficar vazia para usar a UG atual do SIAFI).");

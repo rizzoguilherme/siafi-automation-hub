@@ -138,6 +138,18 @@ public final class ConexaoController {
         };
     }
 
+    /** Como estão o Chrome da ferramenta e a página do SIAFI agora. Só olha: não abre, não conecta e não registra. */
+    public EstadoDoChrome estado() {
+        Optional<List<String>> enderecos = ChromeLauncher.enderecosDasAbas(porta, Duration.ofSeconds(1));
+        if (enderecos.isEmpty()) {
+            return EstadoDoChrome.FECHADO;
+        }
+        if (!portaEhDoChromeDaFerramenta()) {
+            return new EstadoDoChrome(EstadoDoChrome.Chrome.PORTA_DE_OUTRO_PROGRAMA, EstadoDoChrome.Siafi.FECHADO);
+        }
+        return EstadoDoChrome.dasAbas(enderecos.get());
+    }
+
     private Mensagem portaDeOutroPrograma() {
         log.registrar("PORTA_DE_OUTRO_PROGRAMA", null);
         return new Mensagem(false, "A porta " + porta + " está em uso por outro programa, "

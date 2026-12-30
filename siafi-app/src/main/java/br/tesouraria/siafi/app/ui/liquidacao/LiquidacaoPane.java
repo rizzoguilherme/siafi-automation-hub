@@ -110,7 +110,8 @@ public final class LiquidacaoPane extends StackPane implements LiquidacaoView {
         faixaParada.setVisible(false);
         faixaParada.setManaged(false);
         VBox topo = new VBox(12, trilho, faixaParada);
-        topo.setPadding(new Insets(20, 48, 12, 48));
+        topo.setPadding(new Insets(20, 26, 12, 26));
+        VBox.setMargin(trilho, new Insets(0, 22, 0, 22));
         conteudo.setCenter(rolagem);
         conteudo.setTop(topo);
         conteudo.setBottom(rodape);
@@ -127,7 +128,6 @@ public final class LiquidacaoPane extends StackPane implements LiquidacaoView {
     /** Liga os botões ao coordenador. Tem de ser chamado antes de a janela abrir. */
     public void ligar(LiquidacaoController c) {
         this.coordenador = c;
-        conectar.abrirChrome().setOnAction(e -> c.abrirChrome());
         conectar.conectar().setOnAction(e -> c.conectar());
         botaoLimpar.setOnAction(e -> c.limparPedido());
         botaoConferir.setOnAction(e -> c.conferir());
@@ -381,7 +381,7 @@ public final class LiquidacaoPane extends StackPane implements LiquidacaoView {
         botao.setDisable(!habilitado);
     }
 
-    @Override
+    /** O Chrome está abrindo (pela barra de conexão): Conectar espera. */
     public void conexaoOcupada(boolean ocupada) {
         chromeOcupado = ocupada;
         conectar.habilitar(estado.barraDeConexaoAtiva() && !ocupada);

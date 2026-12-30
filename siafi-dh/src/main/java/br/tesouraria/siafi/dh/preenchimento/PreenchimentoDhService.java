@@ -103,16 +103,16 @@ public final class PreenchimentoDhService {
         itens.add(new Conferencia("Tipo de Documento", TIPO_DOCUMENTO, tipo, OK));
 
         tela.abrirPainelCopiarDe();
-        // UG Emitente e Ano já vêm preenchidos pelo SIAFI: só são lidos e exibidos. O Ano precisa ser o da origem.
+        // UG Emitente e Ano já vêm preenchidos pelo SIAFI. A UG só é lida e exibida. O Ano precisa ser o da origem: se
+        // ela é do exercício anterior, a ferramenta digita o Ano (ok do usuário em 29/12/2026).
         String ug = navegador.valor("incdh.copiar_de.ug").strip();
+        boolean digitouAno = pedido.anoOrigem().isPresent() && tela.informarAnoCopiarDe(pedido.anoOrigem().getAsInt());
         String ano = navegador.valor("incdh.copiar_de.ano").strip();
-        if (pedido.anoOrigem().isPresent() && !String.valueOf(pedido.anoOrigem().getAsInt()).equals(ano)) {
-            throw new ParadaNoSiafiException("O Ano do Copiar de no SIAFI (" + ano + ") não é o ano da DH de origem ("
-                    + pedido.anoOrigem().getAsInt() + ").", null);
-        }
         itens.add(new Conferencia("UG Emitente (Copiar de)", "", ug, INFO));
-        itens.add(new Conferencia("Ano (Copiar de)", "", ano, INFO));
-        // O campo só recebe o número de sequência (6 dígitos, numérico): o ano e o "NP" não são digitados.
+        itens.add(digitouAno
+                ? new Conferencia("Ano (Copiar de)", String.valueOf(pedido.anoOrigem().getAsInt()), ano, OK)
+                : new Conferencia("Ano (Copiar de)", "", ano, INFO));
+        // O campo só recebe o número de sequência (6 dígitos, numérico): o "NP" não é digitado.
         tela.informarNumeroCopiarDe(pedido.sequenciaOrigem());
         itens.add(new Conferencia("DH de origem", pedido.sequenciaOrigem(),
                 navegador.valor("incdh.copiar_de.numero_dh").strip(), OK));

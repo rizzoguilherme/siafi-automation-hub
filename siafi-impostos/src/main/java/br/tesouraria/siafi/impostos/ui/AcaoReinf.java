@@ -48,7 +48,7 @@ public final class AcaoReinf implements AcaoFase {
     public void executar(EstadoImpostos estado, Entrada entrada, Navegador navegador) {
         DadosUnidade dados = estado.dados();
         if (!dados.prontoParaReinf()) {
-            throw new ParadaNoSiafiException("Reinf: defina o CNPJ e o período da unidade no topo da tela e clique em Aplicar. "
+            throw new ParadaNoSiafiException("Reinf: informe o CNPJ da unidade em Configurações e o período no topo da tela. "
                     + "Nada foi aberto na Receita.", null);
         }
         Path planilha = estado.planilhaConferida().orElseThrow(() -> new ParadaNoSiafiException(

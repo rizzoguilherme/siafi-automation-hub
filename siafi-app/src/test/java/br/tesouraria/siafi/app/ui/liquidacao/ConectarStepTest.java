@@ -21,17 +21,17 @@ class ConectarStepTest {
         ConectarStep etapa = nova();
         String textos = FxTeste.naThread(() -> FxTeste.textos(etapa));
         assertTrue(textos.contains(Navegador.AVISO_ABA_UNICA), textos);
-        assertEquals("Clique em \"Abrir Chrome\", faça login com o token e depois em \"Conectar\".",
+        assertEquals("Abra o Chrome na barra do topo, faça login com o token e clique em \"Conectar\".",
                 FxTeste.naThread(() -> etapa.rotuloMensagem().getText()));
     }
 
     @Test
-    void habilitarFalsoDesabilitaOsDoisBotoes() throws Exception {
+    void habilitarFalsoDesabilitaOConectar() throws Exception {
         ConectarStep etapa = nova();
         FxTeste.naThread(() -> { etapa.habilitar(false); return null; });
-        assertTrue(FxTeste.naThread(() -> etapa.abrirChrome().isDisable() && etapa.conectar().isDisable()));
+        assertTrue(FxTeste.naThread(() -> etapa.conectar().isDisable()));
         FxTeste.naThread(() -> { etapa.habilitar(true); return null; });
-        assertFalse(FxTeste.naThread(() -> etapa.abrirChrome().isDisable() || etapa.conectar().isDisable()));
+        assertFalse(FxTeste.naThread(() -> etapa.conectar().isDisable()));
     }
 
     @Test

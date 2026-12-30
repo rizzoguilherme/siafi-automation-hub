@@ -1,5 +1,6 @@
 package br.tesouraria.siafi.app.ui.inicio;
 
+import br.tesouraria.siafi.impostos.Unidade;
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
 import org.junit.jupiter.api.Test;
@@ -159,5 +160,59 @@ class InicioViewTest {
         assertTrue(!FxTeste.naThread(() -> FxTeste.textos(tela.cartaoImposto())).contains("Em breve"));
         FxTeste.naThread(() -> { tela.cartaoImposto().fire(); return null; });
         assertEquals(1, aberturas.get());
+    }
+
+    @Test
+    void tresCartoesFicamLadoALadoComMesmoTamanho() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        double[] m = FxTeste.naThread(() -> {
+            InicioView tela = new InicioView(() -> {}, () -> {}, () -> {});
+            javafx.scene.Scene cena = new javafx.scene.Scene(tela, 960, 720);
+            br.tesouraria.siafi.app.ui.tema.Tema.aplicar(cena);
+            tela.applyCss();
+            tela.layout();
+            return new double[] {
+                    tela.cartaoLiquidacao().getLayoutX(),
+                    tela.cartaoLancadas().getLayoutX(),
+                    tela.cartaoImposto().getLayoutX(),
+                    tela.cartaoLiquidacao().getWidth(),
+                    tela.cartaoLancadas().getWidth(),
+                    tela.cartaoImposto().getWidth(),
+                    tela.cartaoLiquidacao().getHeight(),
+                    tela.cartaoLancadas().getHeight(),
+                    tela.cartaoImposto().getHeight()
+            };
+        });
+        assertTrue(m[0] < m[1] && m[1] < m[2], "três cartões lado a lado");
+        assertEquals(m[3], m[4], 1.0, "mesma largura: Liquidação e Lançadas");
+        assertEquals(m[3], m[5], 1.0, "mesma largura: Liquidação e Impostos");
+        assertEquals(m[6], m[7], 1.0, "mesma altura: Liquidação e Lançadas");
+        assertEquals(m[6], m[8], 1.0, "mesma altura: Liquidação e Impostos");
+    }
+
+    @Test
+    void pendenciasViramLinhasClicaveisESemPendenciaNadaAparece() throws Exception {
+        assumeTrue(FxTeste.disponivel());
+        AtomicInteger semNp = new AtomicInteger();
+        List<Unidade> abertas = new ArrayList<>();
+        InicioView tela = FxTeste.naThread(() -> new InicioView(() -> {}, () -> {}, () -> {}));
+        assertEquals(List.of(), FxTeste.naThread(tela::linhasDePendencia));
+        FxTeste.naThread(() -> {
+            tela.pendencias(new Pendencias(3, List.of(
+                    new Pendencias.Imposto(Unidade.MATRIZ, "Impostos de 11/2026, Matriz: nada registrado pela ferramenta ainda"),
+                    new Pendencias.Imposto(Unidade.SECUNDARIA,
+                            "Impostos de 11/2026, Secundária (2º pagamento): Reinf já declarado, falta preencher a DARF"))),
+                    semNp::incrementAndGet, abertas::add);
+            return null;
+        });
+        assertEquals("3 documentos sem nota de pagamento informada",
+                FxTeste.naThread(() -> tela.linhasDePendencia().get(0).getText()));
+        FxTeste.naThread(() -> { tela.linhasDePendencia().forEach(javafx.scene.control.Button::fire); return null; });
+        assertEquals(1, semNp.get());
+        assertEquals(List.of(Unidade.MATRIZ, Unidade.SECUNDARIA), abertas);
+        FxTeste.capturar(tela, Path.of("target", "visual", "inicio-pendencias.png"));
+        FxTeste.naThread(() -> { tela.pendencias(Pendencias.NENHUMA, () -> {}, u -> {}); return null; });
+        assertEquals(List.of(), FxTeste.naThread(tela::linhasDePendencia));
+        assertTrue(!FxTeste.naThread(() -> FxTeste.textos(tela)).contains("Pendências"));
     }
 }

@@ -1,5 +1,7 @@
 package br.tesouraria.siafi.app.ui;
 
+import java.util.concurrent.Executors;
+import java.util.concurrent.Executor;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -11,20 +13,24 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import br.tesouraria.siafi.app.ui.conexao.BarraConexao;
+import br.tesouraria.siafi.app.ui.configuracoes.BackupPanel;
+import br.tesouraria.siafi.app.ui.configuracoes.ConfiguracoesView;
 import br.tesouraria.siafi.app.ui.inicio.InicioView;
+import br.tesouraria.siafi.app.ui.inicio.Pendencias;
 import br.tesouraria.siafi.app.ui.lancadas.DhsLancadasView;
 import br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoController;
 import br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoPane;
 import br.tesouraria.siafi.app.ui.liquidacao.OperacoesDh;
 import br.tesouraria.siafi.app.ui.tema.Movimento;
 import br.tesouraria.siafi.app.ui.tema.Dicas;
-import br.tesouraria.siafi.app.ui.tema.OpcaoMovimento;
-import br.tesouraria.siafi.app.ui.tema.OpcaoTema;
-import br.tesouraria.siafi.app.ui.tema.PreferenciaTema;
+import br.tesouraria.siafi.app.ui.tema.Preferencias;
 import br.tesouraria.siafi.app.ui.tema.Tema;
 import br.tesouraria.siafi.app.dados.Armazenamento;
 import br.tesouraria.siafi.app.dados.SqliteDatabase;
+import br.tesouraria.siafi.core.calendario.ArquivosDeFeriados;
 import br.tesouraria.siafi.core.conexao.ChromeLauncher;
 import br.tesouraria.siafi.core.conexao.ChromeLocator;
 import br.tesouraria.siafi.core.conexao.ConexaoController;
@@ -62,7 +68,13 @@ public final class SiafiAutomationHubApplication extends Application {
     private ExecutorSiafi executor;
     private br.tesouraria.siafi.app.ui.lancadas.CatalogoNpPanel catalogoNp;
     private ImpostosView impostos;
+    private DialogoFx dialogoImpostos;
+    private UnidadesImpostos unidades;
+    private ConfiguracoesView configuracoes;
+    private final Preferencias preferencias = Preferencias.padrao();
+    private final javafx.scene.control.Button botaoConfiguracoes = new javafx.scene.control.Button("Configurações");
     private String avisoDoBanco;
+    private BarraConexao barra;
 
     public static void iniciar(String[] args) {
         Application.launch(SiafiAutomationHubApplication.class, args);
@@ -72,9 +84,6 @@ public final class SiafiAutomationHubApplication extends Application {
     public void start(Stage palco) {
         this.palco = palco;
         Label titulo = new Label("Siafi Automation Hub");
-        Label versao = new Label("v" + VersaoApp.atual());
-        versao.getStyleClass().add("versao-app");
-        Dicas.em(versao, "Versão em execução do aplicativo.");
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
         for (javafx.scene.control.Button seta : new javafx.scene.control.Button[] {botaoVoltar, botaoAvancar}) {
@@ -84,20 +93,26 @@ public final class SiafiAutomationHubApplication extends Application {
         botaoAvancar.setOnAction(e -> exibir(historico.avancar()));
         Dicas.em(botaoVoltar, "Volta à tela anterior. O que já foi digitado continua lá.");
         Dicas.em(botaoAvancar, "Avança para a tela de onde você voltou.");
-        PreferenciaTema preferencia = PreferenciaTema.padrao();
+        botaoConfiguracoes.getStyleClass().add("botao-cabecalho");
+        botaoConfiguracoes.setOnAction(e -> abrirConfiguracoes());
+        Dicas.em(botaoConfiguracoes, "Unidades, vencimento, feriados, aparência e cópia de segurança.");
+        if (preferencias.reduzirAnimacoes()) {
+            Movimento.definirLigado(false);
+        }
         HBox setas = new HBox(6, botaoVoltar, botaoAvancar);
         setas.setAlignment(Pos.CENTER_LEFT);
-        HBox marca = new HBox(10, Tema.iconeDoCabecalho(), titulo, versao);
+        HBox marca = new HBox(10, Tema.iconeDoCabecalho(), titulo);
         marca.setAlignment(Pos.CENTER_LEFT);
-        HBox cabecalho = new HBox(16, setas, marca, espaco, OpcaoTema.botao(preferencia), OpcaoMovimento.caixa());
+        HBox cabecalho = new HBox(16, setas, marca, espaco, botaoConfiguracoes);
         cabecalho.setAlignment(Pos.CENTER_LEFT);
         cabecalho.getStyleClass().add("cabecalho");
         BorderPane raiz = new BorderPane(conteudo);
-        raiz.setTop(cabecalho);
+        barra = barraDeConexao();
+        raiz.setTop(new VBox(cabecalho, barra));
         raiz.getStyleClass().add("janela");
         Scene cena = new Scene(raiz, 960, 720);
         Tema.aplicar(cena);
-        Tema.definirEscuro(cena, preferencia.escuro());
+        Tema.definirEscuro(cena, preferencias.escuro());
         palco.getIcons().setAll(Tema.icones());
         palco.setTitle("Siafi Automation Hub");
         palco.setScene(cena);
@@ -114,6 +129,18 @@ public final class SiafiAutomationHubApplication extends Application {
         palco.show();
     }
 
+    /** O estado da conexão e o botão Abrir Chrome, no topo de todas as telas. */
+    private static BarraConexao barraDeConexao() {
+        ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
+                ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), LogErros.padrao());
+        Executor emFundo = Executors.newCachedThreadPool(tarefa -> {
+            Thread thread = new Thread(tarefa, "barra-conexao");
+            thread.setDaemon(true);
+            return thread;
+        });
+        return new BarraConexao(conexao::estado, conexao::abrirChrome, emFundo, Platform::runLater);
+    }
+
     /** Abre a Liquidação; se já foi aberta antes, volta a ela como estava (formulário e conexão intactos). */
     void abrirLiquidacao() {
         historico.ir(Historico.Tela.LIQUIDACAO);
@@ -126,19 +153,19 @@ public final class SiafiAutomationHubApplication extends Application {
             return;
         }
         LogErros log = LogErros.padrao();
-        ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
-                ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), log);
         ExecutorSiafi executor = executor();
         JanelaController estado = new JanelaController();
         fluxo = new LiquidacaoPane(estado);
         LiquidacaoPane tela = fluxo;
         Armazenamento dados = armazenamento();
-        fluxo.ligar(new LiquidacaoController(estado, conexao::abrirChrome, executor,
+        fluxo.ligar(new LiquidacaoController(estado, executor,
                 OperacoesDh.reais(dados.catalogoEmOutraThread()), fluxo,
                 Platform::runLater, log, dados, dados, dados, dados.executor()));
         if (avisoDoBanco != null) {
             tela.avisoRodape(avisoDoBanco, br.tesouraria.siafi.app.ui.liquidacao.LiquidacaoView.Tom.NEUTRO);
         }
+        barra.abrindoProperty().addListener((o, antes, agora) -> fluxo.conexaoOcupada(agora));
+        fluxo.conexaoOcupada(barra.abrindoProperty().get());
         fluxo.naoPodeSairProperty().addListener((o, antes, agora) -> atualizarSetas());
         mostrarLiquidacao();
     }
@@ -161,11 +188,12 @@ public final class SiafiAutomationHubApplication extends Application {
             case LIQUIDACAO -> exibirLiquidacao();
             case LANCADAS -> exibirLancadas();
             case IMPOSTOS -> exibirImpostos();
+            case CONFIGURACOES -> exibirConfiguracoes();
         }
     }
 
     /**
-     * Setas desligadas quando não há para onde ir, e as duas enquanto a Liquidação não pode ser deixada (algo roda
+     * Setas desligadas quando não há para onde ir; elas e o botão Configurações, enquanto a Liquidação não pode ser deixada (algo roda
      * ou há uma pergunta aberta).
      */
     private void atualizarSetas() {
@@ -173,10 +201,28 @@ public final class SiafiAutomationHubApplication extends Application {
                 && fluxo.naoPodeSairProperty().get();
         botaoVoltar.setDisable(preso || !historico.podeVoltar());
         botaoAvancar.setDisable(preso || !historico.podeAvancar());
+        botaoConfiguracoes.setDisable(preso);
     }
 
     private InicioView menu() {
-        return new InicioView(this::abrirLiquidacao, this::abrirLancadas, this::abrirImpostos);
+        InicioView inicio = new InicioView(this::abrirLiquidacao, this::abrirLancadas, this::abrirImpostos);
+        Armazenamento dados = armazenamento();
+        // Lido de novo a cada volta ao menu, na thread dos dados locais: a janela aparece na hora e as linhas depois.
+        dados.executor().execute(() -> {
+            Pendencias p = Pendencias.ler(dados, UnidadesConfig.caminhoPadrao());
+            Platform.runLater(() -> inicio.pendencias(p, this::abrirLancadasSemNp, this::abrirImpostosDa));
+        });
+        return inicio;
+    }
+
+    void abrirLancadasSemNp() {
+        abrirLancadas();
+        lancadas.filtrar(DhsLancadasView.Filtro.SEM_NP);
+    }
+
+    void abrirImpostosDa(Unidade u) {
+        abrirImpostos();
+        impostos.selecionar(u);
     }
 
     /**
@@ -206,30 +252,64 @@ public final class SiafiAutomationHubApplication extends Application {
 
     private void exibirImpostos() {
         if (impostos == null) {
+            UnidadesImpostos dasUnidades = unidades();
+            impostos = new ImpostosView(dasUnidades, dialogoImpostos);
+            impostos.diaPadrao(preferencias.diaVencimento());
+            impostos.aoAbrirConfiguracoes(this::abrirConfiguracoes);
+        }
+        impostos.atualizar();
+        mostrar(impostos);
+    }
+
+    /** As unidades e os controladores dos Impostos, os mesmos para a tela Impostos e para as Configurações. */
+    private UnidadesImpostos unidades() {
+        if (unidades == null) {
             LogErros log = LogErros.padrao();
-            ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
-                    ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), log);
-            DialogoFx dialogo = new DialogoFx();
+            dialogoImpostos = new DialogoFx();
             java.nio.file.Path arquivoUnidades = UnidadesConfig.caminhoPadrao();
             EnumMap<Unidade, ImpostosController> controladores = new EnumMap<>(Unidade.class);
-            // a ação do cartão 4 precisa das unidades para reconhecer o CNPJ da guia: referência adiada
-            UnidadesImpostos[] caixa = new UnidadesImpostos[1];
             for (Unidade u : Unidade.values()) {
                 EnumMap<Fase, AcaoFase> acoes = new EnumMap<>(Fase.class);
-                acoes.put(Fase.PLANILHA, AcaoPlanilha.real(dialogo));
-                acoes.put(Fase.REINF, AcaoReinf.real(ChromeLauncher.PORTA_PADRAO, dialogo));
-                acoes.put(Fase.GUIA_NP, AcaoGuia.real(dialogo, cnpj -> caixa[0].unidadeDoCnpj(cnpj)));
-                ImpostosController controlador = new ImpostosController(new EstadoImpostos(u), acoes, executor(),
+                acoes.put(Fase.PLANILHA, AcaoPlanilha.real(dialogoImpostos));
+                acoes.put(Fase.REINF, AcaoReinf.real(ChromeLauncher.PORTA_PADRAO, dialogoImpostos));
+                // o cartão 4 precisa das unidades para reconhecer o CNPJ da guia: só lidas quando ele roda
+                acoes.put(Fase.GUIA_NP, AcaoGuia.real(dialogoImpostos, cnpj -> unidades.unidadeDoCnpj(cnpj)));
+                ImpostosController controlador = new ImpostosController(
+                        new EstadoImpostos(u, arquivoUnidades.getParent()), acoes, executor(),
                         ImpostosPermissions.padrao(), log);
                 controlador.permissoesDaFase(Fase.GUIA_NP, ImpostosPermissions.darf());
                 controladores.put(u, controlador);
             }
-            UnidadesImpostos unidades = new UnidadesImpostos(controladores, UnidadesConfig.carregar(arquivoUnidades),
-                    arquivoUnidades);
-            caixa[0] = unidades;
-            impostos = new ImpostosView(unidades, conexao::abrirChrome, dialogo);
+            unidades = new UnidadesImpostos(controladores, UnidadesConfig.carregar(arquivoUnidades), arquivoUnidades);
         }
-        mostrar(impostos);
+        return unidades;
+    }
+
+    /** As Configurações; se já foram abertas, voltam como estavam (o que foi digitado continua lá). */
+    void abrirConfiguracoes() {
+        historico.ir(Historico.Tela.CONFIGURACOES);
+        exibirConfiguracoes();
+    }
+
+    private void exibirConfiguracoes() {
+        if (configuracoes == null) {
+            Armazenamento dados = armazenamento();
+            configuracoes = new ConfiguracoesView(unidades(), preferencias, ArquivosDeFeriados.padrao(), dia -> {
+                if (impostos != null) {
+                    impostos.diaPadrao(dia);
+                }
+            });
+            configuracoes.habilitarBackup(transferencia(dados), arquivosDeBackup(), dados.executor(), Platform::runLater);
+            if (avisoDoBanco != null) {
+                configuracoes.backup().avisar(avisoDoBanco);
+            }
+        }
+        configuracoes.atualizar();
+        mostrar(configuracoes);
+    }
+
+    ConfiguracoesView configuracoes() {
+        return configuracoes;
     }
 
     ImpostosView impostos() {
@@ -247,6 +327,9 @@ public final class SiafiAutomationHubApplication extends Application {
                 if (lancadas != null) {
                     lancadas.avisar(mensagem);
                 }
+                if (configuracoes != null) {
+                    configuracoes.backup().avisar(mensagem);
+                }
             }));
         }
         return armazenamento;
@@ -261,7 +344,16 @@ public final class SiafiAutomationHubApplication extends Application {
     private void exibirLancadas() {
         Armazenamento dados = armazenamento();
         lancadas = new DhsLancadasView(dados, dados, dados.executor(), Platform::runLater);
-        lancadas.habilitarTransferencia(new DhsLancadasView.Transferencia() {
+        lancadas.habilitarCatalogo(catalogo(dados));
+        if (avisoDoBanco != null) {
+            lancadas.avisar(avisoDoBanco);
+        }
+        lancadas.atualizar();
+        mostrar(lancadas);
+    }
+
+    private static BackupPanel.Transferencia transferencia(Armazenamento dados) {
+        return new BackupPanel.Transferencia() {
             @Override
             public void exportar(java.nio.file.Path destino) {
                 dados.exportar(destino);
@@ -276,7 +368,11 @@ public final class SiafiAutomationHubApplication extends Application {
             public java.nio.file.Path importar(java.nio.file.Path origem) {
                 return dados.importar(origem);
             }
-        }, new DhsLancadasView.Arquivos() {
+        };
+    }
+
+    private BackupPanel.Arquivos arquivosDeBackup() {
+        return new BackupPanel.Arquivos() {
             @Override
             public java.nio.file.Path paraSalvar(String nomeSugerido) {
                 javafx.stage.FileChooser escolha = escolhaDeBanco("Exportar dados");
@@ -290,13 +386,7 @@ public final class SiafiAutomationHubApplication extends Application {
                 java.io.File arquivo = escolhaDeBanco("Importar dados").showOpenDialog(palco);
                 return arquivo == null ? null : arquivo.toPath();
             }
-        });
-        lancadas.habilitarCatalogo(catalogo(dados));
-        if (avisoDoBanco != null) {
-            lancadas.avisar(avisoDoBanco);
-        }
-        lancadas.atualizar();
-        mostrar(lancadas);
+        };
     }
 
     /**
@@ -305,13 +395,11 @@ public final class SiafiAutomationHubApplication extends Application {
      */
     private br.tesouraria.siafi.app.ui.lancadas.CatalogoNpPanel catalogo(Armazenamento dados) {
         if (catalogoNp == null) {
-            ConexaoController conexao = new ConexaoController(ChromeLocator.candidatosPadrao(),
-                    ChromeLauncher.PORTA_PADRAO, ChromeLauncher.perfilPadrao(), LogErros.padrao());
             br.tesouraria.siafi.dh.catalogo.NpCatalogoRepository repositorio = dados.catalogoEmOutraThread();
             catalogoNp = new br.tesouraria.siafi.app.ui.lancadas.CatalogoNpPanel(
                     new br.tesouraria.siafi.app.ui.lancadas.AtualizacaoCatalogo(executor(), repositorio),
                     () -> alvosDoCatalogo(UnidadesConfig.carregar(UnidadesConfig.caminhoPadrao())), repositorio::todas,
-                    conexao::abrirChrome, tarefa -> new Thread(tarefa, "abrir-chrome").start(), Platform::runLater);
+                    tarefa -> new Thread(tarefa, "catalogo-np").start(), Platform::runLater);
         }
         return catalogoNp;
     }
@@ -346,12 +434,20 @@ public final class SiafiAutomationHubApplication extends Application {
         return fluxo;
     }
 
+    javafx.scene.control.Button botaoConfiguracoes() {
+        return botaoConfiguracoes;
+    }
+
     javafx.scene.control.Button botaoVoltar() {
         return botaoVoltar;
     }
 
     javafx.scene.control.Button botaoAvancar() {
         return botaoAvancar;
+    }
+
+    BarraConexao barra() {
+        return barra;
     }
 
     StackPane conteudo() {

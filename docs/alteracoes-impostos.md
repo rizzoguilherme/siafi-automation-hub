@@ -33,3 +33,12 @@ Python em `scripts/` (laboratório), fase 2 (EFD-Reinf) e fase 3 (NP da DARF) em
 
 ## Mudanças que fiz nesta montagem
 - `siafi-core/src/test/resources/seletores-v1-golden.properties`: acrescentei 8 chaves que a branch de impostos criou e o arquivo não tinha (`reinf.legenda_contribuinte`, `reinf.url_caminho`, `reinf.url_site`, `trocaug.confirmar`, `trocaug.menu_configurar`, `trocaug.menu_trocar`, `trocaug.select`, `trocaug.ug_atual`). Sem isso `SeletoresPorTelaTest.padraoTemAsMesmasChavesEValoresDeAntes` falhava (já falhava na branch de impostos; na `main` passa). Nenhum valor antigo mudou.
+
+## Mais de um pagamento de imposto no mesmo mês (29/12/2026, sem teste no real)
+Antes, cada unidade guardava uma planilha e uma guia só, e o cartão 3 orientava sempre a declaração original. Agora:
+- **Painel "Nº pagamento de imposto de MM/AAAA"**, abaixo da unidade. **Novo pagamento neste mês** pergunta, guarda o anterior e limpa os cartões; **Voltar ao pagamento anterior** desfaz só enquanto o novo estiver vazio.
+- **EFD-Reinf:** as notas de pagamento já declaradas no mês ficam de fora. Beneficiário já enviado que ganhou nota nova **não é preenchido**: a ferramenta avisa e ele fica para o usuário retificar à mão. Sem nada novo, para antes de abrir a Receita.
+- **DCTFWeb (cartão 3, manual):** do 2º pagamento em diante, 6 passos da **retificadora** (reabrir e fechar o R-4099, conferir o total do mês inteiro, vincular a DARF já paga, emitir só a diferença).
+- **Pagamento da DARF:** guia que já chegou ao Pré-Doc no mês gera pergunta antes de abrir o `incdh`; o padrão é parar.
+- **Registro do mês (`RegistroDoMes`):** arquivo `impostos-<unidade>-AAAA-MM-<resumo>.properties` ao lado do `unidades.properties`. Guarda só o número do pagamento e resumos SHA-256, sem CNPJ, valor nem número de documento. Arquivo ilegível: avisa, não sobrescreve e o fluxo segue.
+- **Limite:** o registro começa vazio. O que foi declarado ou pago antes desta versão, ou em outro computador, ele não conhece.

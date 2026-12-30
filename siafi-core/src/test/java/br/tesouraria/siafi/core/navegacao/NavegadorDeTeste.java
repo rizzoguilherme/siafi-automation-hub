@@ -66,7 +66,8 @@ public final class NavegadorDeTeste implements AutoCloseable {
     /** Abre docs/telas-siafi/arquivo com os seletores padrão da ferramenta. */
     public Aba fixture(String arquivo) {
         Aba aba = novaAba(Seletores.padrao(), permissoesPadrao);
-        aba.pagina().navigate(Path.of("docs", "telas-siafi", arquivo).toAbsolutePath().toUri().toString());
+        aba.pagina().navigate(Path.of("docs", "telas-siafi", arquivo).toAbsolutePath().toUri().toString(),
+                new Page.NavigateOptions().setTimeout(30_000));
         return aba;
     }
 

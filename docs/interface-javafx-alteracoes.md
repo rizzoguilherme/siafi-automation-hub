@@ -24,6 +24,14 @@ Três lacunas, achadas lendo o código e reproduzidas com um Chrome real de test
 3. **Chrome vivo sem janela (hipótese, só no Windows).** Depois de fechar a janela, o Chrome pode seguir em segundo plano com a porta de depuração viva e nenhuma aba. *Abrir Chrome* dizia "já está aberto" e não abria janela, e *Conectar* dizia "nenhuma aba". Agora `ConexaoController.abrirChrome()` consulta `ChromeLauncher.abasDePagina(porta)` (HTTP `/json/list`, sem Playwright) e, se a porta responde com **zero abas de página**, abre o mesmo perfil de novo: o pedido vai para o Chrome que já roda, que abre uma janela nova (não nasce um segundo Chrome). Espera até 10 s por uma aba; se não vier, manda fechar o `chrome.exe` do perfil da ferramenta pelo Gerenciador de Tarefas. **Não foi possível reproduzir no Linux; confirmar no Windows.** Se não era essa a causa do relato do usuário, os itens 1 e 2 já cobrem o caminho de volta.
 - **Testes.** `JanelaControllerTest.usuarioVoltaParaAConexaoSoDeConectadaOuComResumo`; `LiquidacaoControllerTest` (`sessaoIndisponivelAvisaNoRodapeQueNaoEstaConectado`, `usuarioPodeVoltarParaAConexaoMantendoOFormulario`, `voltarParaAConexaoNaoFazNadaQuandoJaEstaDesconectada`); `LiquidacaoPaneTest` (botão e aviso do rodapé); `ConexaoControllerTest.chromeVivoSemNenhumaJanelaEhReabertoEmVezDeDizerQueJaEstaAberto`.
 
+## Visual da v5 (29/12/2026)
+Pedido do usuário: a janela estava "com cara de IA". Mudou só a aparência, nenhum fluxo.
+- **Saíram:** degradês, etiquetas arredondadas, barrinha colorida ao lado dos blocos, caixa dentro de caixa e a versão no cabeçalho.
+- **Ficaram:** as cores do SIAFI, o tema escuro e o dourado, agora só no botão principal de cada tela.
+- **Início:** os três cartões voltaram lado a lado, com fundo liso (sem degradê), borda fina, cantos quase retos e os três do mesmo tamanho. As pendências ficam em lista simples logo abaixo.
+- **Seções:** separadas por uma linha fina. A classe CSS `cartao` continua com esse nome, mas não desenha mais uma caixa.
+- **Versão:** no fim de Configurações, sem o "-SNAPSHOT" (`VersaoApp.paraExibir()`).
+
 ## 4. Como o diagnóstico foi feito (método)
 Para qualquer defeito de interface ou de conexão: reproduzir primeiro com um teste ou medição (JavaFX sem tela, `AnimationTimer` para ver quadro a quadro; Chrome headless real para a conexão), achar a causa, corrigir uma coisa por vez e deixar um teste de regressão que falha sem a correção. Para rodar Chrome como root no Linux, use `--no-sandbox` e `SIAFI_TESTE_CHROME=/caminho/do/chrome`.
 

@@ -8,6 +8,7 @@ import java.util.function.Function;
 import br.tesouraria.siafi.core.navegacao.Navegador;
 import br.tesouraria.siafi.core.navegacao.ParadaNoSiafiException;
 import br.tesouraria.siafi.impostos.Unidade;
+import br.tesouraria.siafi.impostos.darf.Guia;
 import br.tesouraria.siafi.impostos.darf.GuiaException;
 import br.tesouraria.siafi.impostos.darf.DarfService;
 
@@ -59,7 +60,7 @@ public final class AcaoGuia implements AcaoFase {
                 "Cartão 4: conclua o cartão 3 (DCTFWeb) e informe o PDF da guia. Nada foi aberto no SIAFI.", null));
         String cnpj = estado.dados().cnpj();
         if (cnpj.isBlank()) {
-            throw new ParadaNoSiafiException("Guia: defina o CNPJ da unidade no topo da tela e clique em Aplicar. "
+            throw new ParadaNoSiafiException("Guia: informe o CNPJ da unidade em Configurações. "
                     + "Nada foi aberto no SIAFI.", null);
         }
         LocalDate hoje = relogio.get();
@@ -100,6 +101,23 @@ public final class AcaoGuia implements AcaoFase {
             public void antesDeTocarNoSiafi() {
                 UgDaUnidade.garantir(estado, Fase.GUIA_NP, navegador, garantiaDeUg, dialogo); // o do usuário, não o "origem"
             }
+
+            /** A mesma guia duas vezes viraria dois pagamentos: só segue com um Sim. */
+            public void antesDeUsarGuia(Guia guia) {
+                var antes = estado.pagamentoDaGuia(guia.docN());
+                if (antes.isEmpty()) return;
+                String pergunta = "Esta guia já foi preenchida no SIAFI por esta ferramenta (" + antes.getAsInt()
+                        + "º pagamento do mês). Se a NP dela foi registrada, preencher de novo paga a mesma DARF duas "
+                        + "vezes. Preencher mesmo assim?";
+                estado.passo(Fase.GUIA_NP, "guia", EstadoPasso.ESPERANDO_VOCE, pergunta);
+                if (!dialogo.confirmar(pergunta)) {
+                    throw new ParadaNoSiafiException("Guia: esta DARF já foi preenchida no " + antes.getAsInt()
+                            + "º pagamento do mês. Informe o PDF da nova guia. Nada foi aberto no SIAFI.", null);
+                }
+                estado.passo(Fase.GUIA_NP, "guia", EstadoPasso.OK, "");
+            }
+
+            public void guiaPreenchida(Guia guia) { estado.guiaPreenchida(guia.docN()); }
 
             public boolean confirmar(String pergunta) {
                 estado.passo(Fase.GUIA_NP, "origem", EstadoPasso.ESPERANDO_VOCE, pergunta);

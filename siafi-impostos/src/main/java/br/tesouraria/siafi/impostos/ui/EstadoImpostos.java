@@ -10,8 +10,10 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.LongSupplier;
 import br.tesouraria.siafi.impostos.DadosUnidade;
+import br.tesouraria.siafi.impostos.RegistroDoMes;
 import br.tesouraria.siafi.impostos.Unidade;
 import br.tesouraria.siafi.impostos.conferencia.Andamento;
+import br.tesouraria.siafi.impostos.planilha.RegistroReinf;
 
 /**
  * Estado em memória dos 4 cartões e dos dados compartilhados entre eles. Todos os métodos são
@@ -31,6 +33,9 @@ public final class EstadoImpostos {
     private Integer beneficiarioAtual;
     private Integer proximoBeneficiario;
     private Path guiaPdf;
+    private final Path pastaDoRegistro;
+    private RegistroDoMes registro = RegistroDoMes.emMemoria();
+    private int geracao;
     private String andEtapa = "";
     private int andTotal;
     private final List<Andamento.NpLida> andLidas = new ArrayList<>();
@@ -49,7 +54,13 @@ public final class EstadoImpostos {
 
     /** Um estado por unidade: planilha, guia e beneficiários de uma não aparecem na outra. */
     public EstadoImpostos(Unidade unidade) {
+        this(unidade, null);
+    }
+
+    /** {@code pastaDoRegistro}: onde guardar o {@link RegistroDoMes} da unidade; nula, ele vale só nesta sessão. */
+    public EstadoImpostos(Unidade unidade, Path pastaDoRegistro) {
         this.unidade = Objects.requireNonNull(unidade);
+        this.pastaDoRegistro = pastaDoRegistro;
         for (Fase f : Fase.values()) {
             situacoes.put(f, Situacao.PENDENTE);
             desatualizadas.put(f, false);
@@ -67,6 +78,26 @@ public final class EstadoImpostos {
 
     /** Concluída, mas uma fase anterior foi refeita depois: o resultado pode estar velho. */
     public synchronized boolean desatualizada(Fase f) { return desatualizadas.get(f); }
+
+    /**
+     * A etapa em que o usuário está: a que roda; senão a última já mexida que não terminou (parou ou espera o
+     * usuário); com ela concluída, a primeira que ficou desatualizada ou a seguinte. Tudo concluído: a última.
+     */
+    public synchronized Fase etapaAtual() {
+        Fase ultima = null;
+        for (Fase f : Fase.values()) {
+            if (situacoes.get(f) == Situacao.EM_ANDAMENTO) return f;
+            if (situacoes.get(f) != Situacao.PENDENTE) ultima = f;
+        }
+        if (ultima == null) return Fase.PLANILHA;
+        if (situacoes.get(ultima) != Situacao.CONCLUIDO) return ultima;
+        if (desatualizadas.containsValue(true)) {
+            for (Fase f : Fase.values()) {
+                if (situacoes.get(f) != Situacao.CONCLUIDO || desatualizadas.get(f)) return f;
+            }
+        }
+        return Fase.values()[Math.min(ultima.ordinal() + 1, Fase.values().length - 1)];
+    }
 
     public synchronized void iniciar(Fase f) {
         // Fora de ordem é permitido: quem decide (e pede a confirmação do usuário) é o controlador com a tela.
@@ -332,7 +363,81 @@ public final class EstadoImpostos {
 
     /** CNPJ, UG e período desta unidade (nunca nulo; campos vazios se não preenchidos). */
     public synchronized DadosUnidade dados() { return dados; }
-    public synchronized void dados(DadosUnidade d) { this.dados = Objects.requireNonNull(d); }
+    /** CNPJ ou período diferentes trazem o registro de pagamentos daquele mês. */
+    public synchronized void dados(DadosUnidade d) {
+        boolean outroProcesso = !dados.mesmoProcessoQue(Objects.requireNonNull(d));
+        this.dados = d;
+        if (outroProcesso) registro = RegistroDoMes.abrir(pastaDoRegistro, unidade, d);
+    }
+
+    // Mais de um pagamento (DARF) no mesmo mês
+
+    /** Número do pagamento em curso no mês (1 no primeiro). */
+    public synchronized int numeroPagamento() { return registro.numero(); }
+
+    /** Sobe a cada troca de pagamento: a tela compara para saber quando limpar os campos dela. */
+    public synchronized int geracao() { return geracao; }
+
+    /** Algo já foi feito no pagamento em curso, nesta sessão ou numa anterior. */
+    public synchronized boolean pagamentoComecou() {
+        return registro.temAlgoNoAtual() || planilhaConferida != null || guiaPdf != null
+                || situacoes.values().stream().anyMatch(s -> s != Situacao.PENDENTE);
+    }
+
+    /** Começa outro pagamento do mesmo mês: cartões, planilha e guia em branco; os dados da unidade e o registro ficam. */
+    public synchronized void novoPagamento() {
+        registro.novoPagamento();
+        limparCartoes();
+    }
+
+    /** Volta ao pagamento anterior quando o em curso foi aberto por engano (nada feito nele). */
+    public synchronized void voltarAoPagamentoAnterior() {
+        registro.voltarAoAnterior();
+        limparCartoes();
+    }
+
+    private void limparCartoes() {
+        geracao++;
+        for (Fase f : Fase.values()) {
+            mudar(f, Situacao.PENDENTE);
+            desatualizadas.put(f, false);
+            resumos.remove(f);
+            passos.put(f, new ArrayList<>(CatalogoDePassos.de(f)));
+        }
+        planilhaConferida = null;
+        guiaPdf = null;
+        reiniciarBeneficiarios();
+        limparAndamentoPlanilha();
+    }
+
+    /** Uma linha por pagamento anterior do mês, sem CNPJ nem valor. */
+    public synchronized List<String> pagamentosAnteriores() { return registro.resumoDosAnteriores(); }
+
+    /** O registro do mês não pôde ser lido ou guardado; vazio se está tudo certo. */
+    public synchronized String avisoDoRegistro() { return registro.aviso(); }
+
+    /** Em qual pagamento do mês esta guia já foi preenchida no SIAFI; vazio se em nenhum. */
+    public synchronized OptionalInt pagamentoDaGuia(String docN) { return registro.pagamentoDaGuia(docN); }
+
+    public synchronized void guiaPreenchida(String docN) { registro.guiaPreenchida(docN); }
+
+    public synchronized void declaradas(List<RegistroReinf> linhas) { registro.declaradas(linhas); }
+
+    /** A linha foi declarada num pagamento anterior do mês (o em curso não conta: a retomada dele não muda de lista). */
+    public synchronized boolean declaradaAntes(RegistroReinf linha) {
+        return registro.pagamentoDaLinha(linha).orElse(registro.numero()) < registro.numero();
+    }
+
+    public synchronized boolean beneficiarioDeclaradoAntes(String cnpj) {
+        return registro.pagamentoDoBeneficiario(cnpj).orElse(registro.numero()) < registro.numero();
+    }
+
+    /** O beneficiário já foi enviado no pagamento em curso. */
+    public synchronized boolean beneficiarioDeclaradoNoAtual(String cnpj) {
+        return registro.pagamentoDoBeneficiario(cnpj).orElse(0) == registro.numero();
+    }
+
+    public synchronized boolean temDeclaradoAntes() { return registro.temDeclaradoAntes(); }
 
     /** Período (MM/AAAA) dos dados da unidade; vazio se em branco. */
     public synchronized Optional<String> periodo() {

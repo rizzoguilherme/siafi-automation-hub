@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import br.tesouraria.siafi.app.ui.FxTeste;
 import br.tesouraria.siafi.app.ui.tema.Movimento;
 import br.tesouraria.siafi.app.ui.tema.OpcaoMovimento;
-import br.tesouraria.siafi.core.conexao.ConexaoController;
 import br.tesouraria.siafi.core.conexao.LogErros;
 import br.tesouraria.siafi.core.navegacao.ExecutorSiafi;
 import br.tesouraria.siafi.core.navegacao.Navegador;
@@ -72,7 +71,7 @@ class MovimentoNoFluxoTest {
         LiquidacaoPane fluxo = FxTeste.naThread(() -> new LiquidacaoPane(estado));
         executor = new ExecutorSiafi(SessaoFalsa::new);
         LiquidacaoController c = new LiquidacaoController(estado,
-                () -> new ConexaoController.Mensagem(true, "ok"), executor, operacoes, fluxo, Runnable::run,
+                executor, operacoes, fluxo, Runnable::run,
                 new LogErros(Path.of("target", "erros-teste.log")));
         FxTeste.naThread(() -> { fluxo.ligar(c); return null; });
         return new Montagem(fluxo, estado, c);
@@ -166,7 +165,7 @@ class MovimentoNoFluxoTest {
     void caixaReduzirAnimacoesDesligaMovimento() throws Exception {
         assumeTrue(FxTeste.disponivel());
         Movimento.definirLigado(true);
-        javafx.scene.control.CheckBox caixa = FxTeste.naThread(OpcaoMovimento::caixa);
+        javafx.scene.control.CheckBox caixa = FxTeste.naThread(() -> OpcaoMovimento.caixa());
         assertEquals("Reduzir animações", FxTeste.naThread(caixa::getText));
         assertFalse(FxTeste.naThread(caixa::isSelected));
         FxTeste.naThread(() -> { caixa.setSelected(true); return null; });

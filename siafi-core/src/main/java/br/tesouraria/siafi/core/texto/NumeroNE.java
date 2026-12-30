@@ -1,5 +1,6 @@
 package br.tesouraria.siafi.core.texto;
 
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -23,6 +24,18 @@ public record NumeroNE(int ano, int numero) {
         }
         int ano = m.group(1) != null ? Integer.parseInt(m.group(1)) : anoPadrao;
         return Optional.of(new NumeroNE(ano, numero));
+    }
+
+    /**
+     * De janeiro a março as notas do ano passado ainda são usadas. Se o texto não traz o ano, devolve o aviso com o número
+     * que vai valer e como digitar a do ano passado. O ano nunca é trocado sozinho.
+     */
+    public static Optional<String> avisoDeInicioDeAno(String texto, LocalDate hoje) {
+        if (hoje.getMonthValue() > 3 || texto == null || texto.toUpperCase(Locale.ROOT).matches("\\s*(\\d\\s*){4}NE.*")) {
+            return Optional.empty();
+        }
+        return interpretar(texto, hoje.getYear()).map(ne -> "Vai valer a " + ne.formatado() + ". Se a nota é do ano passado, digite "
+                + new NumeroNE(ne.ano() - 1, ne.numero()).formatado() + ".");
     }
 
     public String formatado() {

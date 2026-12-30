@@ -4,7 +4,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import br.tesouraria.siafi.core.conexao.ConexaoController;
 import br.tesouraria.siafi.core.conexao.LogErros;
 import br.tesouraria.siafi.core.navegacao.ExecutorSiafi;
 import br.tesouraria.siafi.core.navegacao.Navegador;
@@ -58,8 +57,6 @@ class LiquidacaoControllerTest {
     private boolean confirmacaoManual;
     private Consumer<Boolean> respostaPendente;
     private Runnable antesDeResponder;
-    private java.util.function.Supplier<ConexaoController.Mensagem> abridor = () -> new ConexaoController.Mensagem(true, "Chrome aberto.");
-    private int aberturasDeChrome;
     private ConfirmadorOrigem confirmadorDoTeste = ConfirmadorOrigem.SEMPRE_USAR;
 
     private static PedidoDh pedido() {
@@ -132,7 +129,6 @@ class LiquidacaoControllerTest {
         @Override public void detalheDeTela(String texto) { chamadas.add("detalhe:" + texto); }
         @Override public void limparDetalhes() { chamadas.add("limparDetalhes"); }
         @Override public void estadoMudou() { chamadas.add("estadoMudou"); }
-        @Override public void conexaoOcupada(boolean ocupada) { chamadas.add("conexaoOcupada:" + ocupada); }
         @Override public void pedirConfirmacaoDoPreencher(Consumer<Boolean> resposta) {
             pedidosDeConfirmacao++;
             if (confirmacaoManual) { respostaPendente = resposta; return; }
@@ -189,8 +185,7 @@ class LiquidacaoControllerTest {
     void montar() {
         estado = new JanelaController();
         executor = new ExecutorSiafi(SessaoFalsa::new);
-        coordenador = new LiquidacaoController(estado,
-                () -> { aberturasDeChrome++; return abridor.get(); }, executor, operacoes, vista,
+        coordenador = new LiquidacaoController(estado, executor, operacoes, vista,
                 Runnable::run, new LogErros(dir.resolve("erros.log")), credores, nes, dhsLancadas, Runnable::run);
     }
 
@@ -220,7 +215,7 @@ class LiquidacaoControllerTest {
     void conectarQuePerdeASessaoVoltaADesconectada() throws Exception {
         executor.close();
         executor = new ExecutorSiafi(() -> { throw new ParadaNoSiafiException("O Chrome da ferramenta não está aberto.", null); });
-        coordenador = new LiquidacaoController(estado, () -> new ConexaoController.Mensagem(true, "x"), executor,
+        coordenador = new LiquidacaoController(estado, executor,
                 operacoes, vista, Runnable::run, new LogErros(dir.resolve("erros.log")));
         coordenador.conectar().get();
         assertEquals(JanelaController.Estado.DESCONECTADA, estado.estado());
@@ -311,7 +306,7 @@ class LiquidacaoControllerTest {
     void neDigitadaConhecidaMostraADescricaoLembradaSoComoInformacao() {
         nesLembradas.put("2026NE000333", new br.tesouraria.siafi.dh.dados.NeRepository.NeLembrada("2026NE000333", "11222333000181",
                 "MATERIAL DE CONSUMO", "01", new BigDecimal("1500.00"), LocalDate.of(2026, 10, 10)));
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         String ne = chamadas.stream().filter(c -> c.startsWith("ne:2026NE000333:")).findFirst().orElse("");
         assertTrue(ne.contains("MATERIAL DE CONSUMO"), chamadas.toString());
         assertTrue(ne.contains("10/10/2026"), ne);
@@ -321,7 +316,7 @@ class LiquidacaoControllerTest {
 
     @Test
     void neDesconhecidaOuInvalidaLimpaADica() {
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         assertTrue(chamadas.contains("ne:2026NE000333:"), chamadas.toString());
         chamadas.clear();
         coordenador.neDigitada("abc");
@@ -612,7 +607,7 @@ class LiquidacaoControllerTest {
     @Test
     void comNeECnpjValidosAJanelaRecebeANpDaUltimaDhRegistrada() {
         dhRegistrada(333, "11222333000181", "2026NP000555");
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         coordenador.cnpjDigitado("11222333000181");
         assertTrue(chamadas.contains("origem:2026NE000333:11222333000181:2026NP000555"), chamadas.toString());
     }
@@ -620,14 +615,14 @@ class LiquidacaoControllerTest {
     @Test
     void semOCnpjCompletoNaoHaSugestao() {
         dhRegistrada(333, "11222333000181", "2026NP000555");
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         coordenador.cnpjDigitado("112223330001");
         assertTrue(chamadas.stream().noneMatch(c -> c.startsWith("origem:") && !c.endsWith(":::")), chamadas.toString());
     }
 
     @Test
     void semDhRegistradaParaOPedidoEscondeADica() {
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         coordenador.cnpjDigitado("11222333000181");
         assertTrue(chamadas.contains("origem:2026NE000333:11222333000181:"), chamadas.toString());
         assertTrue(chamadas.stream().noneMatch(c -> c.startsWith("origem:") && c.endsWith(":2026NP000555")));
@@ -635,7 +630,7 @@ class LiquidacaoControllerTest {
 
     @Test
     void reavaliarSugestoesConsultaDeNovoPorqueANpPodeTerSidoInformadaNaLista() {
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         coordenador.cnpjDigitado("11222333000181");
         chamadas.clear();
         dhRegistrada(333, "11222333000181", "2026NP000555");
@@ -659,7 +654,7 @@ class LiquidacaoControllerTest {
             }
         };
         montar();
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         coordenador.cnpjDigitado("11222333000181");
         coordenador.reavaliarSugestoes();
         long avisos = mensagens.stream().filter(m -> m.startsWith("rodape:NEUTRO:Não consegui usar os dados locais")).count();
@@ -684,7 +679,7 @@ class LiquidacaoControllerTest {
             }
         };
         montar();
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         coordenador.cnpjDigitado("11222333000181");
         assertEquals("sem filtro", filtros.get(filtros.size() - 1), filtros.toString());
 
@@ -723,7 +718,7 @@ class LiquidacaoControllerTest {
     void neConhecidaComCredorLembradoSugereOCnpj() {
         nesLembradas.put("2026NE000333", new br.tesouraria.siafi.dh.dados.NeRepository.NeLembrada("2026NE000333", "11222333000181",
                 "MATERIAL", "01", new BigDecimal("1500.00"), LocalDate.of(2026, 10, 10), "99888777000166"));
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         assertTrue(chamadas.contains("cnpj:2026NE000333:99888777000166"), chamadas.toString());
         String dica = chamadas.stream().filter(c -> c.startsWith("ne:2026NE000333:")).findFirst().orElse("");
         assertTrue(dica.contains("Credor da NE (CONNE): 99888777000166"), dica);
@@ -733,13 +728,13 @@ class LiquidacaoControllerTest {
     void neConhecidaSemCredorLidoNaoSugereCnpj() {
         nesLembradas.put("2026NE000333", new br.tesouraria.siafi.dh.dados.NeRepository.NeLembrada("2026NE000333", "11222333000181",
                 "MATERIAL", "01", new BigDecimal("1500.00"), LocalDate.of(2026, 10, 10)));
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         assertTrue(chamadas.stream().noneMatch(c -> c.startsWith("cnpj:")), chamadas.toString());
     }
 
     @Test
     void neDesconhecidaNaoSugereCnpj() {
-        coordenador.neDigitada("333");
+        coordenador.neDigitada("2026NE000333");
         assertTrue(chamadas.stream().noneMatch(c -> c.startsWith("cnpj:")), chamadas.toString());
     }
 
@@ -810,12 +805,6 @@ class LiquidacaoControllerTest {
     }
 
     @Test
-    void abrirChromeMostraAMensagemDoControlador() throws Exception {
-        coordenador.abrirChrome().get();
-        assertTrue(mensagens.contains("conexao:OK:Chrome aberto."), mensagens.toString());
-    }
-
-    @Test
     void confirmacaoVelhaNaoQuebraNemApagaOAndamento() throws Exception {
         comResumo();
         antesDeResponder = coordenador::formularioMudou; // o resumo some enquanto a pergunta está aberta
@@ -837,22 +826,6 @@ class LiquidacaoControllerTest {
         primeira.get();
         assertEquals(1, preencherChamadas);
     }
-
-    @Test
-    void abrirChromeDuasVezesSoAbreUmaEBloqueiaOsBotoesEnquantoIsso() throws Exception {
-        CompletableFuture<Void> destrava = new CompletableFuture<>();
-        abridor = () -> { destrava.join(); return new ConexaoController.Mensagem(true, "Chrome aberto."); };
-        CompletableFuture<Void> primeira = coordenador.abrirChrome();
-        coordenador.abrirChrome();
-        assertTrue(chamadas.contains("conexaoOcupada:true"));
-        coordenador.conectar();
-        assertEquals(JanelaController.Estado.DESCONECTADA, estado.estado(), "Conectar espera o Chrome abrir");
-        destrava.complete(null);
-        primeira.get();
-        assertTrue(chamadas.contains("conexaoOcupada:false"));
-        assertEquals(1, aberturasDeChrome);
-    }
-
 
     @Test
     void naoOptanteNaoEMaisBloqueado() throws Exception {
