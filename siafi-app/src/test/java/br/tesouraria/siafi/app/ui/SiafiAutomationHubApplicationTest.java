@@ -69,8 +69,13 @@ class SiafiAutomationHubApplicationTest {
             Stage palco = FxTeste.naThread(() -> { Stage s = new Stage(); app.start(s); return s; });
             FxTeste.naThread(() -> { br.tesouraria.siafi.app.ui.tema.Tema.definirEscuro(palco.getScene(), true); return null; });
             foto(palco, "janela-inicio-escuro.png");
-            FxTeste.naThread(() -> { app.abrirConfiguracoes(); return null; });
-            assertTrue(FxTeste.naThread(() -> FxTeste.textos(palco.getScene().getRoot())).contains("Modo claro"),
+            // O conteúdo da rolagem só entra na janela na montagem: sem montar aqui, a leitura dependia da sorte.
+            assertTrue(FxTeste.naThread(() -> {
+                app.abrirConfiguracoes();
+                palco.getScene().getRoot().applyCss();
+                palco.getScene().getRoot().layout();
+                return FxTeste.textos(palco.getScene().getRoot());
+            }).contains("Modo claro"),
                     "no escuro, o botão oferece voltar ao claro");
             foto(palco, "janela-configuracoes-escuro.png");
             FxTeste.naThread(() -> { app.abrirLiquidacao(); return null; });

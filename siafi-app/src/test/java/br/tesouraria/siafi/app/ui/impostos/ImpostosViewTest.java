@@ -76,7 +76,20 @@ class ImpostosViewTest {
     }
 
     private ImpostosView telaComAcoes(EnumMap<Fase, AcaoFase> acoes, java.util.function.Function<String, Path> seletor) throws Exception {
-        return telaComAcoes(acoes, seletor, Runnable::run);
+        return telaComAcoes(acoes, seletor, ImpostosViewTest::naTelaEsperando);
+    }
+
+    /** Como no app, só a thread do JavaFX mexe na tela; quem pediu espera, e o teste já lê a tela atualizada. */
+    private static void naTelaEsperando(Runnable tarefa) {
+        if (javafx.application.Platform.isFxApplicationThread()) {
+            tarefa.run();
+            return;
+        }
+        try {
+            FxTeste.naThread(() -> { tarefa.run(); return null; });
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** {@code naTela}: os testes da caixa usam a thread do JavaFX de verdade (o fluxo pede de outra thread). */
